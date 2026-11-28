@@ -1,5 +1,5 @@
 name: Postal Edge complete Human Touch reel
-run-name: Postal Edge • Human Touch reel • 1080×1920
+run-name: Postal Edge • Human Touch reel • Reviewed edit • 1080×1920
 on:
   push:
     branches: ['preview/syllabus-demo']
