@@ -1,0 +1,78 @@
+name: Postal Edge five-second wide-shot preview
+run-name: Postal Edge • Five-second hook • Locked Voice #18 and wide scene
+on:
+  push:
+    branches: ['preview/syllabus-demo']
+    paths: ['.github/workflows/postal_syllabus_attention.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          token: ${{ secrets.CORE_TOKEN }}
+          sparse-checkout: |
+            /postal_edge_puppet.py
+            /postal_edge_lip_shapes.py
+            /previews/postal-office-scene-assets.zip
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46164698917
+          name: Postal_Edge_Bhaiya_Voice18
+          path: /tmp/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up animation tools
+        run: |
+          command -v ffmpeg >/dev/null && test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core)
+          python -m pip install -q numpy scipy pillow
+          mkdir -p /tmp/office /tmp/preview
+          unzip -jo core/previews/postal-office-scene-assets.zip '*office1.jpg' -d /tmp/office
+      - name: Render with the exact Voice 18 recording and original animated props
+        env:
+          PYTHONPATH: core
+        run: |
+          python oneoffs/postal_syllabus_attention/wide_hook.py --office /tmp/office/office1.jpg --voice /tmp/voice/Postal_Edge_Bhaiya_Voice18.wav --output /tmp/preview/Postal_Edge_5s_Hook_Wide_Scene.mp4
+          test "$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/preview/Postal_Edge_5s_Hook_Wide_Scene.mp4)" = 5.000000
+          ffmpeg -v error -xerror -i /tmp/preview/Postal_Edge_5s_Hook_Wide_Scene.mp4 -f null -
+          ffmpeg -v error -i /tmp/preview/Postal_Edge_5s_Hook_Wide_Scene.mp4 -vf 'fps=1,scale=180:320,tile=5x1' -frames:v 1 -q:v 5 -y /tmp/scene-check.jpg
+          base64 -w 0 /tmp/scene-check.jpg > oneoffs/postal_syllabus_attention/scene-check.b64
+      - uses: actions/upload-artifact@v4
+        id: video
+        with:
+          name: Postal_Edge_5s_Hook_Wide_Scene
+          path: /tmp/preview/Postal_Edge_5s_Hook_Wide_Scene.mp4
+          if-no-files-found: error
+      - name: Record preview results
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.video.outputs.artifact-url }}
+          ARTIFACT_ID: ${{ steps.video.outputs.artifact-id }}
+          RENDER_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          Path("oneoffs/postal_syllabus_attention/result.json").write_text(json.dumps({
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "artifact_url": os.environ["ARTIFACT_URL"],
+              "artifact_id": os.environ["ARTIFACT_ID"],
+              "status": os.environ["RENDER_STATUS"],
+          }, indent=2)+"\n")
+          PY
+          git add oneoffs/postal_syllabus_attention/result.json
+          if test -f oneoffs/postal_syllabus_attention/scene-check.b64; then git add oneoffs/postal_syllabus_attention/scene-check.b64; fi
+          git -c user.name="Postal Edge Preview" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record wide scene preview results [skip ci]"
+          git push origin HEAD:refs/heads/preview/syllabus-demo
