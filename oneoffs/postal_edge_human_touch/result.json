@@ -1,0 +1,25 @@
+{
+  "run_id": "46170915340",
+  "artifact_id": "15272933952",
+  "artifact_url": "https://github.com/r40706876-stack/CHATPATE-NEWS/actions/runs/46170915340/artifacts/15272933952",
+  "status": "success",
+  "video": {
+    "programs": [],
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "30/1"
+      },
+      {
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "29.221333"
+    }
+  }
+}
