@@ -220,8 +220,6 @@ def lesson_notes(im,t):
     type_at(d,360,383,"डाकघर के प्रकार",38,CREAM)
     for i,(abbr,desc) in enumerate((("HO","प्रधान डाकघर"),("SO","उप डाकघर"),("BO","शाखा डाकघर"))):
         p=at(t,i*.20,i*.20+.32)
-        if p==0:
-            continue
         x=178+i*182
         y=511+round(26*(1-p))
         rect(d,(x-70,y-62,x+70,y+62),PALE,16)
