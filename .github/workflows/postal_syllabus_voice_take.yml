@@ -1,0 +1,69 @@
+name: Postal Edge locked Bhaiya voice take
+run-name: Postal Edge • Approved Bhaiya voice • Five-second dialogue
+on:
+  push:
+    branches: ['preview/syllabus-demo']
+    paths: ['.github/workflows/postal_syllabus_voice_take.yml']
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          path: core
+          token: ${{ secrets.CORE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up existing voice renderer
+        run: |
+          command -v ffmpeg >/dev/null
+          python -m pip install -q numpy scipy pillow requests pypdf edge-tts playwright pymupdf
+          mkdir -p /tmp/syllabus/voice /tmp/voice-take
+      - name: Record only the approved hook dialogue
+        env:
+          K1: ${{ secrets.GEMINI_API_KEY4 }}
+          K2: ${{ secrets.GEMINI_API_KEY3 }}
+          K3: ${{ secrets.GEMINI_API_KEY2 }}
+          K4: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python oneoffs/postal_syllabus_voice_take/record.py hook
+          duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/syllabus/voice/line0.wav)
+          echo "Lock-confirmed voice length: $duration seconds"
+          factor=$(awk -v d="$duration" 'BEGIN { if (d < 2.65 || d > 6.8) exit 1; printf "%.6f", (d > 4.78 ? d/4.78 : 1) }')
+          ffmpeg -v error -y -i /tmp/syllabus/voice/line0.wav -af "atempo=$factor" -ar 48000 /tmp/voice-take/Postal_Edge_Bhaiya_Voice18.wav
+      - uses: actions/upload-artifact@v4
+        id: audio
+        with:
+          name: Postal_Edge_Bhaiya_Voice18
+          path: /tmp/voice-take/Postal_Edge_Bhaiya_Voice18.wav
+          if-no-files-found: error
+      - name: Record the run and download link on the preview branch
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.audio.outputs.artifact-url }}
+          ARTIFACT_ID: ${{ steps.audio.outputs.artifact-id }}
+          RENDER_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          Path("oneoffs/postal_syllabus_voice_take/result.json").write_text(json.dumps({
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "run_url": os.environ["GITHUB_SERVER_URL"] + "/" + os.environ["GITHUB_REPOSITORY"] + "/actions/runs/" + os.environ["GITHUB_RUN_ID"],
+              "artifact_url": os.environ["ARTIFACT_URL"],
+              "artifact_id": os.environ["ARTIFACT_ID"],
+              "status": os.environ["RENDER_STATUS"],
+          }, indent=2) + "\n")
+          PY
+          git add oneoffs/postal_syllabus_voice_take/result.json
+          git -c user.name="Postal Edge Preview" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record locked voice preview result [skip ci]"
+          git push origin HEAD:refs/heads/preview/syllabus-demo
