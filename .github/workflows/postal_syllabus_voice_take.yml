@@ -23,7 +23,7 @@ jobs:
           python-version: '3.11'
       - name: Set up existing voice renderer
         run: |
-          command -v ffmpeg >/dev/null
+          command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           python -m pip install -q numpy scipy pillow requests pypdf edge-tts playwright pymupdf
           mkdir -p /tmp/syllabus/voice /tmp/voice-take
       - name: Record only the approved hook dialogue
