@@ -1,0 +1,101 @@
+name: Postal Edge complete Human Touch reel
+run-name: Postal Edge • Human Touch reel • 1080×1920
+on:
+  push:
+    branches: ['preview/syllabus-demo']
+    paths: ['.github/workflows/postal_edge_human_touch_render.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          token: ${{ secrets.CORE_TOKEN }}
+          sparse-checkout: |
+            /postal_edge_puppet.py
+            /postal_edge_lip_shapes.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46170495242
+          name: Postal_Edge_Human_Touch_Dialogue
+          path: /tmp/voice
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up animation and video tools
+        run: |
+          command -v ffmpeg >/dev/null && test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core)
+          python -m pip install -q numpy scipy pillow
+          mkdir -p /tmp/postal-complete /tmp/postal-final
+      - name: Render the new scenes with both locked voices
+        env:
+          PYTHONPATH: core
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = json.loads(Path('/tmp/voice/voice_timings.json').read_text())
+          assert [r['line'] for r in rows] == [1, 2, 3, 4, 5], rows
+          assert rows[0]['voice'] == 'hi-in-assistant-10', rows
+          assert all(r['voice']=='hi-in-concierge-10' for r in rows[1:]), rows
+          PY
+          python oneoffs/postal_edge_human_touch/body.py --audio-dir /tmp/voice --output /tmp/postal-complete/body.mp4
+      - name: Join the existing five-second hook to the completed reel
+        run: |
+          printf "file '%s/%s/assets/opening.mp4'\nfile '/tmp/postal-complete/body.mp4'\n" "$GITHUB_WORKSPACE" "oneoffs/postal_edge_human_touch" > /tmp/postal-complete/edits.txt
+          ffmpeg -v error -y -f concat -safe 0 -i /tmp/postal-complete/edits.txt -map 0:v:0 -map 0:a:0 -c copy -movflags +faststart /tmp/postal-final/Postal_Edge_Human_Touch_2027.mp4
+          ffmpeg -v error -xerror -i /tmp/postal-final/Postal_Edge_Human_Touch_2027.mp4 -f null -
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate,sample_rate -of json /tmp/postal-final/Postal_Edge_Human_Touch_2027.mp4 > /tmp/postal-complete/metadata.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          d=json.loads(Path('/tmp/postal-complete/metadata.json').read_text())
+          v,a=d["streams"]
+          assert 27 <= float(d["format"]["duration"]) < 34, d
+          assert (v["width"],v["height"],v["r_frame_rate"]) == (1080,1920,"30/1"), d
+          assert a["codec_type"] == "audio" and a["sample_rate"] == "48000", d
+          print("Verified output",d)
+          PY
+          ffmpeg -v error -i /tmp/postal-final/Postal_Edge_Human_Touch_2027.mp4 -vf 'fps=1/2,scale=160:284,tile=5x3' -frames:v 1 -q:v 6 -y /tmp/postal-complete/scene-check.jpg
+          base64 -w 0 /tmp/postal-complete/scene-check.jpg > oneoffs/postal_edge_human_touch/scene-check.b64
+      - uses: actions/upload-artifact@v4
+        id: video
+        with:
+          name: Postal_Edge_Human_Touch_2027
+          path: /tmp/postal-final/Postal_Edge_Human_Touch_2027.mp4
+          if-no-files-found: error
+      - name: Record review results
+        if: always()
+        env:
+          ARTIFACT_URL: ${{ steps.video.outputs.artifact-url }}
+          ARTIFACT_ID: ${{ steps.video.outputs.artifact-id }}
+          RENDER_STATUS: ${{ job.status }}
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          path=Path('/tmp/postal-complete/metadata.json')
+          result={
+              'run_id': os.environ['GITHUB_RUN_ID'],
+              'artifact_id': os.environ['ARTIFACT_ID'],
+              'artifact_url': os.environ['ARTIFACT_URL'],
+              'status': os.environ['RENDER_STATUS'],
+              'video': json.loads(path.read_text()) if path.exists() else None,
+          }
+          Path('oneoffs/postal_edge_human_touch/result.json').write_text(json.dumps(result,indent=2)+'\n')
+          PY
+          git add oneoffs/postal_edge_human_touch/result.json
+          if test -f oneoffs/postal_edge_human_touch/scene-check.b64; then git add oneoffs/postal_edge_human_touch/scene-check.b64; fi
+          git -c user.name="Postal Edge Preview" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Record full reel preview result [skip ci]"
+          git push origin HEAD:refs/heads/preview/syllabus-demo
