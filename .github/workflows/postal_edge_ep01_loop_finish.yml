@@ -1,0 +1,38 @@
+name: Postal Edge EP 01 final loop cut
+on:
+  push:
+    branches: ['preview/promotion-2027-hook']
+    paths: ['.github/workflows/postal_edge_ep01_loop_finish.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cut:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46297192070
+          name: Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut
+          path: source
+      - name: Preserve the final word and cut the remaining gap
+        run: |
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg
+          fi
+          mkdir delivery
+          name=Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
+          ffmpeg -v error -i "source/$name" -t 43.70 -map 0:v:0 -map 0:a:0 -c:v copy \
+            -af 'atrim=end=43.70,afade=t=out:st=43.66:d=0.04' -c:a aac -b:a 160k \
+            -movflags +faststart "delivery/$name"
+          ffmpeg -v error -xerror -i "delivery/$name" -f null -
+          ffprobe -v error -show_entries stream=codec_type,duration:format=duration -of compact "delivery/$name"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_GDS_Promotion_2027_EP01_Final
+          path: delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
+          compression-level: 0
+          if-no-files-found: error
