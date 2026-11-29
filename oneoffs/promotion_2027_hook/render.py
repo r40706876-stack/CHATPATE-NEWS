@@ -151,37 +151,46 @@ def calendar_base():
     d.text((round(x+a+18),94),right,font=hi,fill="#fff4e3",anchor="ls")
     return art
 
+OPENING_HIT=.63
+
+def opening_energy(t):
+    elapsed=t-OPENING_HIT
+    return math.exp(-elapsed*8.4) if elapsed>=0 else 0.
+
 def calendar(im,t,impact,second):
-    cue=ease((t-impact+.10)/.24)
+    cue=ease((t-OPENING_HIT)/.10)
+    jolt=opening_energy(t)
     hold=1-ease((t-second+.22)/.42)
     lift=pulse(t,impact,.31)
     art=calendar_base().copy()
     d=ImageDraw.Draw(art)
     focus=cue*hold
-    if focus>0:
-        accent=(round(252-4*focus),round(243-16*focus),round(230-12*focus))
-        box(d,(454,150,823,436),accent,20)
-        line=round(487+298*focus)
-        d.line((487,416,line,416),fill="#b44f47",width=4)
+    if focus>.05:
+        accent=(round(252-134*focus),round(243-210*focus),round(230-182*focus))
+        box(d,(454,150,823,436),accent,18)
+        h=416
+        d.line((494,h,787,h),fill="#e3b177",width=2)
     for x,day in ((227,"1"),(644,"2")):
-        ink="#9d2a39" if day=="2" and focus>.11 else "#392821"
-        label(d,day,(x,311),172,ink)
+        active=day=="2" and focus>.40
+        ink="#fff3df" if active else "#392821"
+        numeral=172+round(21*jolt) if day=="2" else 172
+        label(d,day,(x,311),numeral,ink)
         label(d,"जनवरी",(x,369),50,ink,True)
-        label(d,"2024",(x,421),43,"#69473c")
+        label(d,"2024",(x,407 if active else 421),42,"#f6d6a6" if active else "#69473c")
     # A slim page edge rolls over the selected date without hiding its numeral.
-    age=(t-impact+.16)/.30
+    age=(t-OPENING_HIT+.035)/.17
     if 0<age<1:
         swing=math.sin(math.pi*age)
         h=round(70*swing)
         flap=Image.new("RGBA",art.size)
         fd=ImageDraw.Draw(flap)
-        fd.polygon(((459,150),(819,150),(808,148+h),(472,154+h)),fill=(255,248,227,round(180*swing)))
+        fd.polygon(((459,150),(819,150),(808,148+h),(472,154+h)),fill=(255,248,227,round(110*swing)))
         fd.line((472,154+h,808,148+h),fill=(184,136,100,round(145*swing)),width=3)
         art.alpha_composite(flap)
-    scale=1+.021*lift-.08*(1-hold)
+    scale=1+.078*jolt+.016*lift-.08*(1-hold)
     art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS)
-    art=art.rotate(-1.55*(1-ease(t/.30))+.44*lift,resample=Image.Resampling.BICUBIC,expand=True)
-    y=545-21*lift-30*(1-hold)
+    art=art.rotate(-1.55*(1-ease(t/.30))+2.2*jolt*math.cos((t-OPENING_HIT)*32)+.44*lift,resample=Image.Resampling.BICUBIC,expand=True)
+    y=545-35*jolt-15*lift-30*(1-hold)
     xy=(round(540-art.width/2),round(y-art.height/2))
     shade=Image.new("RGBA",art.size,(42,17,14))
     shade.putalpha(art.getchannel("A").point(lambda a:int(a*.45)).filter(ImageFilter.GaussianBlur(17)))
@@ -240,13 +249,15 @@ def effect_mix(speech,impact,second):
         t=np.arange(round(.044*SR))/SR
         shape=(np.sin(t*math.tau*1007)*.020 + rng.uniform(-.007,.007,len(t)))*np.exp(-t*112)*np.minimum(t/.003,1)
         add(tick,shape)
-    t=np.arange(round(.34*SR))/SR
-    bell=np.sin(math.tau*(73*t-42*t*t))*.053*np.exp(-t*12)*np.minimum(t/.009,1)
-    add(impact,bell)
+    t=np.arange(round(.33*SR))/SR
+    phase=math.tau*(72*t-53*t*t)
+    attack=np.minimum(1,t/.007)
+    hit=(.14*np.sin(phase)+.05*np.sin(2*phase)+.017*np.sin(3.4*phase))*np.exp(-t*15)*attack
+    add(OPENING_HIT,hit)
     t=np.arange(round(.22*SR))/SR
     noise=rng.normal(0,1,len(t))
     rustle=np.convolve(noise,[.4,.3,.17,.09,.04],mode="same")
-    add(impact-.19,.020*rustle*np.sin(math.pi*t/.22)**1.8)
+    add(OPENING_HIT-.12,.020*rustle*np.sin(math.pi*t/.22)**1.8)
     t=np.arange(round(.13*SR))/SR
     add(second-.08,.015*np.sin(math.tau*(205*t+110*t*t))*np.sin(math.pi*t/.13)**2)
     peak=np.max(np.abs(mix))
@@ -254,7 +265,7 @@ def effect_mix(speech,impact,second):
 
 def frame(background,t,mouth,positions,impact,first_end,second_end):
     _,second=positions
-    zoom=1+.054*ease(t/1.3)+.021*pulse(t,impact,.36)
+    zoom=1+.049*ease(t/1.3)+.067*opening_energy(t)+.013*pulse(t,impact,.36)
     ox=round(W*(1-1/zoom)*.46)
     oy=round(H*(1-1/zoom)*.42)
     im=background.crop((ox,oy,ox+round(W/zoom),oy+round(H/zoom))).resize((W,H),Image.Resampling.BICUBIC)
@@ -290,7 +301,7 @@ def main():
             track.writeframes((enhanced*32767).astype("<i2").tobytes())
     else:
         mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
-    target=OUT/"Postal_Edge_EP01_Hook_Premium.mp4"
+    target=OUT/"Postal_Edge_EP01_Hook_Premium_Impact.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
@@ -298,7 +309,7 @@ def main():
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as ffmpeg:
         for i in range(5*FPS):
             im=frame(bg,i/FPS,mouth[i],positions,impact,first_end,second_end)
-            if i in (0,round(impact*FPS)-2,round(impact*FPS)+4,78,round(positions[1]*FPS)+8,148):
+            if i in (0,18,21,24,35,round(impact*FPS)+4,78,round(positions[1]*FPS)+8,148):
                 im.resize((324,576),Image.Resampling.LANCZOS).save(OUT/f"qc-{i:03d}.jpg",quality=92)
             ffmpeg.stdin.write(im.tobytes())
         ffmpeg.stdin.close()

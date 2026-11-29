@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 premium five-second preview
+name: Postal Edge EP 01 premium opening impact
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -48,7 +48,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render and verify the bilingual calendar using the existing voices
+      - name: Render the timed opening impact with the existing voices
         working-directory: core
         env:
           PYTHONPATH: ${{ github.workspace }}/core
@@ -60,7 +60,7 @@ jobs:
       - name: Verify five seconds at 1080 by 1920
         working-directory: core/promotion-hook-out
         run: |
-          file=Postal_Edge_EP01_Hook_Premium.mp4
+          file=Postal_Edge_EP01_Hook_Premium_Impact.mp4
           ffmpeg -v error -xerror -i "$file" -f null -
           ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of json "$file" > probe.json
           python - <<'PY'
@@ -71,11 +71,21 @@ jobs:
           assert (video['width'],video['height'],video['nb_frames'])==(1080,1920,'150'),info
           assert audio['codec_type']=='audio' and float(info['format']['duration'])==5.0,info
           print(info)
+          from PIL import Image
+          import base64, io
+          frames=[0,18,21,24,35,119]
+          sheet=Image.new('RGB',(120*len(frames),214))
+          for i, number in enumerate(frames):
+              tile=Image.open(f'qc-{number:03d}.jpg').resize((120,214))
+              sheet.paste(tile,(120*i,0))
+          jpeg=io.BytesIO()
+          sheet.save(jpeg,format='JPEG',quality=63)
+          print('POSTAL_QC_SHEET='+base64.b64encode(jpeg.getvalue()).decode('ascii'))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Hook_Premium
-          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_Premium.mp4
+          name: Postal_Edge_EP01_Hook_Premium_Impact
+          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_Premium_Impact.mp4
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
