@@ -68,11 +68,11 @@ def brand(im,mode):
     type_line(d,mode,540,291,33,"#fff7eb")
 
 def heading(im,top,bottom=None):
-    panel(im,(103,330,977,528),RED)
+    panel(im,(103,284,977,441),RED)
     d=ImageDraw.Draw(im)
-    type_line(d,top,540,422,62,CREAM,810)
+    type_line(d,top,540,361,59,CREAM,810)
     if bottom:
-        type_line(d,bottom,540,481,31,"#f2cea1",805)
+        type_line(d,bottom,540,408,31,"#f2cea1",805)
 
 def date_box(im,x,y,head,date,tag,alpha=1):
     y=round(y+26*(1-alpha))
@@ -87,33 +87,40 @@ def date_box(im,x,y,head,date,tag,alpha=1):
 
 def cutoff(im,t,duration):
     heading(im,"सर्विस कब तक गिनेगी?","अगर सामान्य नियम जारी रहे")
-    panel(im,(105,579,975,1061),CREAM)
+    panel(im,(105,475,975,919),CREAM)
     d=ImageDraw.Draw(im)
-    type_line(d,"जॉइनिंग से कटऑफ तक",540,664,37,RED)
-    start,end,y=191,881,848
-    stop=692
+    type_line(d,"जॉइनिंग से कटऑफ तक",540,558,37,RED)
+    start,end,y=214,875,710
+    stop=665
     d.line((start,y,end,y),fill="#d9bea2",width=7)
     x=round(start+(stop-start)*ease((t-.55)/max(.8,duration*.40)))
     d.line((start,y,x,y),fill="#a83242",width=8)
     d.ellipse((x-12,y-12,x+12,y+12),fill=RED)
-    type_line(d,"जॉइनिंग",208,927,32)
-    type_line(d,"1 जनवरी 2027",stop,792,48,RED)
+    type_line(d,"जॉइनिंग",213,790,32)
+    type_line(d,"1 जनवरी 2027",stop,650,57,RED)
     if t>duration*.48:
-        d.line((stop,y-44,stop,y+43),fill=RED,width=3)
-        type_line(d,"एग्ज़ाम का दिन",840,929,27,"#7b6858")
-        type_line(d,"सर्विस की गिनती यहाँ रुकती है",540,1014,32,RED)
+        d.line((stop,y-46,stop,y+46),fill=RED,width=3)
+        type_line(d,"एग्ज़ाम का दिन",838,791,27,"#7b6858")
+        type_line(d,"सर्विस की गिनती यहाँ रुकती है",540,865,39,RED)
 
 def save_dates(im,t,stage):
-    heading(im,"अपनी जॉइनिंग डेट मिलाओ","नियमित GDS सर्विस · अनुमानित कटऑफ 1 जनवरी 2027")
-    date_box(im,121,584,"GDS → MTS","1 जनवरी 2024","या पहले • 3 साल",ease(t/.36) if stage==1 else 1)
-    date_box(im,582,584,"GDS → Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43) if stage==2 else 0)
-    panel(im,(107,910,973,1049),CREAM)
+    heading(im,"अपनी जॉइनिंग डेट मिलाओ","नियमित GDS सर्विस · कटऑफ का उदाहरण")
+    if stage==1:
+        y=round(489+15*(1-ease(t/.31)))
+        panel(im,(158,y,922,y+277),CREAM)
+        d=ImageDraw.Draw(im)
+        box(d,(188,y+26,892,y+92),RED,14)
+        type_line(d,"GDS → MTS",540,y+72,40,CREAM)
+        type_line(d,"1 जनवरी 2024",540,y+180,74,INK)
+        type_line(d,"या पहले • 3 साल",540,y+247,36,RED)
+    else:
+        date_box(im,136,465,"GDS → MTS","1 जनवरी 2024","या पहले • 3 साल",1)
+        date_box(im,566,465,"GDS → Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43))
+    panel(im,(108,786,972,900),CREAM)
     d=ImageDraw.Draw(im)
-    type_line(d,"अगर सामान्य नियम जारी रहे",540,964,31,RED)
-    type_line(d,"2027 की अंतिम अधिसूचना मान्य होगी",540,1011,31,INK)
-    if stage==2 and t>.9:
-        box(d,(337,1082,743,1146),RED,17)
-        type_line(d,"सेव करें",540,1124,33,CREAM)
+    note="सेव करें • अगर सामान्य नियम जारी रहे" if stage==2 and t>3.8 else "अगर सामान्य नियम जारी रहे"
+    type_line(d,note,540,833,30,RED)
+    type_line(d,"2027 की अंतिम अधिसूचना मान्य होगी",540,876,32,INK)
 
 @lru_cache(maxsize=12)
 def proof_images(key):
@@ -122,28 +129,33 @@ def proof_images(key):
 def proof(im,t,key,title,note):
     heading(im,title,note)
     page,header,line=proof_images(key)
-    shift=(1-ease(t/.28))*27
-    panel(im,(111,566,969,1168),CREAM)
-    thumbnail=ImageOps.contain(page,(230,420),Image.Resampling.LANCZOS)
-    im.alpha_composite(thumbnail,(round(145-shift),609))
-    top=ImageOps.contain(header,(546,232),Image.Resampling.LANCZOS)
-    im.alpha_composite(top,(round(385+shift),615))
-    crop=ImageOps.contain(line,(560,174),Image.Resampling.LANCZOS)
-    xx=round(377+shift)
-    im.alpha_composite(crop,(xx,844))
+    panel(im,(102,472,978,1464),CREAM)
     d=ImageDraw.Draw(im)
-    box(d,(xx-3,841,xx+crop.width+3,847+crop.height),None,8,"#bc7750",4)
-    if key=="draft27":
-        type_line(d,"अंतिम फैसला 2027 की अधिसूचना से",540,1125,29,RED)
-    else:
-        type_line(d,"GDS से Postman के लिए 4 साल की सेवा",540,1125,29,RED)
+    d.line((143,1007,937,1007),fill="#d2b69a",width=2)
+    phase=ease((t-.13)/.54)
+    thumbnail=ImageOps.contain(page,(round(360-63*phase),448),Image.Resampling.LANCZOS)
+    im.alpha_composite(thumbnail,(143,514))
+    top=ImageOps.contain(header,(465,221),Image.Resampling.LANCZOS)
+    im.alpha_composite(top,(480,538))
+    d=ImageDraw.Draw(im)
+    type_line(d,"आदेश की संबंधित लाइन",691,886,32,RED,448)
+    zoom=ease((t-.03)/.45)
+    crop=ImageOps.contain(line,(round(765+64*zoom),248),Image.Resampling.LANCZOS)
+    xx=(W-crop.width)//2
+    yy=round(1030+14*(1-zoom))
+    im.alpha_composite(crop,(xx,yy))
+    d=ImageDraw.Draw(im)
+    box(d,(xx-5,yy-5,xx+crop.width+5,yy+crop.height+5),None,9,"#b57054",4)
+    info="अंतिम फैसला 2027 की अधिसूचना से" if key=="draft27" else "GDS से Postman के लिए 4 साल की सेवा"
+    type_line(d,info,540,1392,40,RED,809)
 
 def question(im,t):
-    heading(im,"Postman के लिए 4 साल हुए तो?","पहले पिछले सालों के आदेश देखो")
-    panel(im,(220,615,860,961),CREAM)
+    heading(im,"Postman के लिए 4 साल हुए तो?","पिछले सालों के आदेश देखते हैं")
+    y=round(493+13*(1-ease(t/.3)))
+    panel(im,(198,y,882,y+385),CREAM)
     d=ImageDraw.Draw(im)
-    type_line(d,"4 साल?",540,795,118,RED)
-    type_line(d,"गोलू का सवाल",540,900,36,INK)
+    type_line(d,"4 साल?",540,y+217,155,RED)
+    type_line(d,"गोलू का सवाल",540,y+319,44,INK)
 
 @lru_cache(maxsize=30)
 def demo_still(f):
@@ -151,35 +163,41 @@ def demo_still(f):
 
 def lesson(im,t,dur,frames):
     heading(im,"HO, SO, BO को चित्रों से समझो","Postal Edge की असली डेमो क्लास")
-    panel(im,(107,561,973,1260),CREAM)
+    panel(im,(91,471,989,1228),CREAM)
     n=min(len(frames)-1,max(0,round(ease(t/max(.1,dur-.6))*(len(frames)-1))))
-    photo=ImageOps.contain(demo_still(frames[n]),(824,638),Image.Resampling.LANCZOS)
-    im.alpha_composite(photo,((W-photo.width)//2,580))
-    if t>dur*.61:
+    photo=ImageOps.contain(demo_still(frames[n]),(850,703),Image.Resampling.LANCZOS)
+    im.alpha_composite(photo,((W-photo.width)//2,493+(708-photo.height)//2))
+    p=ease((t-dur*.50)/.48)
+    if p>.05:
+        y=round(1280+30*(1-p))
+        panel(im,(119,y,961,y+145),RED)
         d=ImageDraw.Draw(im)
-        box(d,(244,1275,836,1350),RED,19)
-        type_line(d,"फ्री डेमो · postaledge.in",540,1326,40,CREAM,563)
+        type_line(d,"फ्री डेमो · postaledge.in",540,y+89,54,CREAM,799)
 
 def envelope(im,t):
     heading(im,"अपने GDS साथी को भेजो","ताकि सर्विस की तारीख सही गिने")
-    x=round(190+208*ease(t/.9))
-    y=round(763-39*math.sin(math.pi*ease(t/.9)))
+    panel(im,(109,480,971,907),CREAM)
+    p=ease(t/.92)
+    x=round(173+267*p)
+    y=round(574-34*math.sin(math.pi*p))
     d=ImageDraw.Draw(im)
-    box(d,(x,y,x+310,y+185),CREAM,20,"#c19368",3)
-    d.line((x+12,y+17,x+154,y+111,x+298,y+17),fill=RED,width=5,joint="curve")
-    box(d,(x+190,y+121,x+277,y+149),RED,5)
-    d.line((x+343,y+78,x+469,y+78),fill=GOLD,width=9)
-    d.polygon(((x+443,y+56),(x+476,y+78),(x+443,y+101)),fill=GOLD)
+    d.line((208,805,866,805),fill="#dcc2a5",width=5)
+    d.line((208,805,round(208+658*p),805),fill=RED,width=5)
+    box(d,(x,y,x+335,y+196),"#fcf3e5",20,RED,3)
+    d.line((x+14,y+18,x+165,y+120,x+318,y+18),fill=RED,width=5,joint="curve")
+    box(d,(x+206,y+127,x+301,y+154),RED,5)
+    if p>.72:
+        d.polygon(((811,674),(869,692),(811,710)),fill=RED)
 
 def next_episode(im,t,answer):
     heading(im,"MTS या Postman?","EP 02 · कौन-सी नौकरी बेहतर है?")
-    date_box(im,125,603,"MTS","ऑफिस","अंदर की ड्यूटी",1)
-    date_box(im,578,603,"Postman","डिलीवरी","फील्ड की ड्यूटी",ease(t/.25) if answer else 1)
+    date_box(im,136,465,"MTS","ऑफिस","अंदर की ड्यूटी",1)
+    date_box(im,566,465,"Postman","डिलीवरी","फील्ड की ड्यूटी",ease(t/.25) if answer else 1)
     if answer:
-        panel(im,(143,935,937,1090),CREAM)
+        panel(im,(142,786,938,920),CREAM)
         d=ImageDraw.Draw(im)
-        type_line(d,"सैलरी और ड्यूटी",540,1005,45,RED)
-        type_line(d,"अगला एपिसोड • Follow Postal Edge",540,1054,32,INK)
+        type_line(d,"सैलरी और ड्यूटी",540,845,47,RED)
+        type_line(d,"अगला एपिसोड • Follow Postal Edge",540,891,32,INK)
 
 def caption(im,line):
     d=ImageDraw.Draw(im)
@@ -296,10 +314,10 @@ def main():
                     else:
                         cast(cast_layer,False,t,talk,(start,20.),end,0.,1.7)
                     clip=cast_layer.crop((0,770,W,1508))
-                    compact=scene in ("mts","postman")
-                    size=(round(W*(.49 if compact else .55)),round(738*(.49 if compact else .55)))
+                    scale=.84 if duo else .88
+                    size=(round(W*scale),round(738*scale))
                     clip=clip.resize(size,Image.Resampling.BILINEAR)
-                    at=((W-size[0])//2,1151 if compact else 1095)
+                    at=((W-size[0])//2,909 if duo else 872)
                     im.alpha_composite(clip,at)
                 caption(im,active_caption(index,t,start,end))
                 if i==total//2:

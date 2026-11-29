@@ -1,4 +1,4 @@
-name: Postal Edge complete EP 01
+name: Postal Edge EP 01 reframed final
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -51,7 +51,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Animate the episode with clear, unobstructed dates and department orders
+      - name: Render the larger cast and full-size information boards
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
