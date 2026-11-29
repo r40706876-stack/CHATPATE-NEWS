@@ -38,7 +38,7 @@ jobs:
       - name: Set up the renderer
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq fonts-noto-core
+          sudo apt-get install -y -qq fonts-noto-core ffmpeg
           python -m pip install -q pillow scipy
       - name: Render and validate the 6.4-second loop
         env:
