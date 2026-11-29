@@ -157,6 +157,65 @@ def opening_energy(t):
     elapsed=t-OPENING_HIT
     return math.exp(-elapsed*8.4) if elapsed>=0 else 0.
 
+FLIP_START=.33
+
+def flip_projection(art,points,size):
+    # Pillow samples target pixels back into the four corners of the original leaf.
+    rows=[]
+    answers=[]
+    width,height=art.size
+    for (x,y),(u,v) in zip(points,((0,0),(width,0),(width,height),(0,height))):
+        rows.extend(([x,y,1,0,0,0,-x*u,-y*u],[0,0,0,x,y,1,-x*v,-y*v]))
+        answers.extend((u,v))
+    coeffs=np.linalg.solve(np.asarray(rows,dtype=float),answers)
+    return art.transform(size,Image.Transform.PERSPECTIVE,tuple(coeffs),Image.Resampling.BICUBIC)
+
+@lru_cache(maxsize=2)
+def flip_leaf(day):
+    panel=Image.new("RGBA",(352,233))
+    d=ImageDraw.Draw(panel)
+    box(d,(0,0,351,232),"#f9edde",17,"#e6cdb4",2)
+    label(d,day,(176,159),172,"#392821")
+    label(d,"जनवरी",(176,209),50,"#392821",True)
+    return panel
+
+def rolling_day(art,t,focus,jolt):
+    d=ImageDraw.Draw(art)
+    if t>=OPENING_HIT:
+        selected=focus>.40
+        ink="#fff3df" if selected else "#392821"
+        label(d,"2",(644,311),172+round(18*jolt),ink)
+        label(d,"जनवरी",(644,369),50,ink,True)
+        label(d,"2024",(644,407 if selected else 421),42,"#f6d6a6" if selected else "#69473c")
+        return
+    if t<=FLIP_START:
+        label(d,"1",(644,311),172,"#392821")
+        label(d,"जनवरी",(644,369),50,"#392821",True)
+        label(d,"2024",(644,421),42,"#69473c")
+        return
+
+    p=(t-FLIP_START)/(OPENING_HIT-FLIP_START)
+    p=p*p*(3-2*p)
+    incoming=p>=.5
+    theta=math.pi*(p-1 if incoming else p)
+    breadth=abs(math.cos(theta))
+    tilt=math.sin(theta)
+    leaf_h=max(3,233*breadth)
+    middle=271
+    top,bottom=middle-leaf_h/2,middle+leaf_h/2
+    edge_top=12*tilt
+    x0,x1=468,820
+    points=((x0+edge_top,top),(x1-edge_top,top),(x1+edge_top,bottom),(x0-edge_top,bottom))
+    alpha=pulse(t,FLIP_START,OPENING_HIT-FLIP_START)
+    shade=Image.new("RGBA",art.size)
+    box(ImageDraw.Draw(shade),(484,round(middle-leaf_h*.37)+17,811,round(middle+leaf_h*.37)+23),
+        (88,42,25,round(104*alpha)),16)
+    art.alpha_composite(shade.filter(ImageFilter.GaussianBlur(10)))
+    art.alpha_composite(flip_projection(flip_leaf("2" if incoming else "1"),points,art.size))
+    d=ImageDraw.Draw(art)
+    d.line((480,middle,809,middle),fill=(147,106,77,round(158*alpha)),width=2)
+    label(d,"2024",(644,421),42,"#69473c")
+
 def calendar(im,t,impact,second):
     cue=ease((t-OPENING_HIT)/.10)
     jolt=opening_energy(t)
@@ -170,23 +229,10 @@ def calendar(im,t,impact,second):
         box(d,(454,150,823,436),accent,18)
         h=416
         d.line((494,h,787,h),fill="#e3b177",width=2)
-    for x,day in ((227,"1"),(644,"2")):
-        active=day=="2" and focus>.40
-        ink="#fff3df" if active else "#392821"
-        numeral=172+round(21*jolt) if day=="2" else 172
-        label(d,day,(x,311),numeral,ink)
-        label(d,"जनवरी",(x,369),50,ink,True)
-        label(d,"2024",(x,407 if active else 421),42,"#f6d6a6" if active else "#69473c")
-    # A slim page edge rolls over the selected date without hiding its numeral.
-    age=(t-OPENING_HIT+.035)/.17
-    if 0<age<1:
-        swing=math.sin(math.pi*age)
-        h=round(70*swing)
-        flap=Image.new("RGBA",art.size)
-        fd=ImageDraw.Draw(flap)
-        fd.polygon(((459,150),(819,150),(808,148+h),(472,154+h)),fill=(255,248,227,round(110*swing)))
-        fd.line((472,154+h,808,148+h),fill=(184,136,100,round(145*swing)),width=3)
-        art.alpha_composite(flap)
+    label(d,"1",(227,311),172,"#392821")
+    label(d,"जनवरी",(227,369),50,"#392821",True)
+    label(d,"2024",(227,421),42,"#69473c")
+    rolling_day(art,t,focus,jolt)
     scale=1+.078*jolt+.016*lift-.08*(1-hold)
     art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS)
     art=art.rotate(-1.55*(1-ease(t/.30))+2.2*jolt*math.cos((t-OPENING_HIT)*32)+.44*lift,resample=Image.Resampling.BICUBIC,expand=True)
@@ -273,7 +319,7 @@ def effect_mix(speech,impact,second):
     t=np.arange(round(.22*SR))/SR
     noise=rng.normal(0,1,len(t))
     rustle=np.convolve(noise,[.4,.3,.17,.09,.04],mode="same")
-    add(OPENING_HIT+.017,.012*rustle*np.sin(math.pi*t/.22)**1.8)
+    add(OPENING_HIT-.19,.023*rustle*np.sin(math.pi*t/.22)**1.8)
     t=np.arange(round(.13*SR))/SR
     add(second-.08,.015*np.sin(math.tau*(205*t+110*t*t))*np.sin(math.pi*t/.13)**2)
     peak=np.max(np.abs(mix))
@@ -317,7 +363,7 @@ def main():
             track.writeframes((enhanced*32767).astype("<i2").tobytes())
     else:
         mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
-    target=OUT/"Postal_Edge_EP01_Hook_Final.mp4"
+    target=OUT/"Postal_Edge_EP01_Hook_Calendar_Flip.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
@@ -325,7 +371,7 @@ def main():
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as ffmpeg:
         for i in range(5*FPS):
             im=frame(bg,i/FPS,mouth[i],positions,impact,first_end,second_end)
-            if i in (0,18,21,24,35,round(impact*FPS)+4,78,round(positions[1]*FPS)+8,148):
+            if i in (0,12,15,18,21,24,35,round(impact*FPS)+4,78,round(positions[1]*FPS)+8,148):
                 im.resize((324,576),Image.Resampling.LANCZOS).save(OUT/f"qc-{i:03d}.jpg",quality=92)
             ffmpeg.stdin.write(im.tobytes())
         ffmpeg.stdin.close()
