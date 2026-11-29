@@ -123,7 +123,7 @@ def proof(im,t,key,title,note):
     heading(im,title,note)
     page,header,line=proof_images(key)
     shift=(1-ease(t/.28))*27
-    panel(im,(111,566,969,1098),CREAM)
+    panel(im,(111,566,969,1168),CREAM)
     thumbnail=ImageOps.contain(page,(230,420),Image.Resampling.LANCZOS)
     im.alpha_composite(thumbnail,(round(145-shift),609))
     top=ImageOps.contain(header,(546,232),Image.Resampling.LANCZOS)
@@ -134,9 +134,9 @@ def proof(im,t,key,title,note):
     d=ImageDraw.Draw(im)
     box(d,(xx-3,841,xx+crop.width+3,847+crop.height),None,8,"#bc7750",4)
     if key=="draft27":
-        type_line(d,"अंतिम फैसला 2027 की अधिसूचना से",540,1072,29,RED)
+        type_line(d,"अंतिम फैसला 2027 की अधिसूचना से",540,1125,29,RED)
     else:
-        type_line(d,"GDS से Postman के लिए 4 साल की सेवा",540,1072,29,RED)
+        type_line(d,"GDS से Postman के लिए 4 साल की सेवा",540,1125,29,RED)
 
 def question(im,t):
     heading(im,"Postman के लिए 4 साल हुए तो?","पहले पिछले सालों के आदेश देखो")
@@ -283,14 +283,24 @@ def main():
                     envelope(im,t)
                 else:
                     next_episode(im,t,scene=="next_a")
-                if scene!="demo":
+                if scene not in ("orders","draft","demo"):
                     talk=mouth[min(count,len(mouth)-1)]
-                    # Reuse the hook's rig and poses. The non-speaker has a closed mouth.
+                    cast_layer=Image.new("RGBA",(W,H))
+                    duo=scene in ("cutoff","question","next_q","next_a")
                     if role=="golu":
-                        cast(im,True,t+3.7,talk,(0.,3.7+start),0.,3.7+end,1.7)
-                        cast(im,False,t+3.7,None,(20.,3.55),0.,0.,1.7)
+                        cast(cast_layer,True,t+3.7,talk,(0.,3.7+start),0.,3.7+end,1.7)
+                        cast(cast_layer,False,t+3.7,None,(20.,3.55),0.,0.,1.7)
+                    elif duo:
+                        cast(cast_layer,True,t+3.7,None,(0.,3.55),0.,0.,1.7)
+                        cast(cast_layer,False,t+3.7,talk,(3.7+start,3.55),3.7+end,0.,1.7)
                     else:
-                        cast(im,False,t,talk,(start,20.),end,0.,1.7)
+                        cast(cast_layer,False,t,talk,(start,20.),end,0.,1.7)
+                    clip=cast_layer.crop((0,770,W,1508))
+                    compact=scene in ("mts","postman")
+                    size=(round(W*(.49 if compact else .55)),round(738*(.49 if compact else .55)))
+                    clip=clip.resize(size,Image.Resampling.BILINEAR)
+                    at=((W-size[0])//2,1151 if compact else 1095)
+                    im.alpha_composite(clip,at)
                 caption(im,active_caption(index,t,start,end))
                 if i==total//2:
                     im.resize((270,480),Image.Resampling.LANCZOS).convert("RGB").save(out/f"qc-{index:02d}.jpg",quality=90)
