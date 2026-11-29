@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 focused dialogue pickups
+name: Postal Edge EP 01 cutoff and draft pronunciation
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
-      - name: Record four pickups in the approved Dakia Bhaiya voice
+      - name: Record two pickups in the approved Dakia Bhaiya voice
         working-directory: core
         env:
           POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
@@ -46,6 +46,6 @@ jobs:
           python -u "$script" "$reference" bhaiya
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Focused_Pickups
+          name: Postal_Edge_EP01_Pronunciation_Pickups
           path: /tmp/postal-ep-voice/*.wav
           if-no-files-found: error

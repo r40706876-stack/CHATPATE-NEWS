@@ -12,7 +12,7 @@ root=Path(__file__).resolve().parent
 voice.OUT=Path("/tmp/postal-ep-voice")
 voice.OUT.mkdir(exist_ok=True)
 rows=json.loads((root/"dialogue.json").read_text())
-selected={0,4,5,7}
+selected={0,5}
 voice.DIALOGUE=tuple((who if i in selected else 'reuse',line) for i,(who,_,line) in enumerate(rows))
 locked={"bhaiya":"hi-in-concierge-10","golu":"hi-in-assistant-10"}
 assert voice.VOICES[role][0]==locked[role]
