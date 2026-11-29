@@ -367,9 +367,9 @@ def main():
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
-         "-c:a","aac","-b:a","160k","-movflags","+faststart","-t","5",str(target)]
+         "-c:a","aac","-b:a","160k","-movflags","+faststart","-t","4.633333",str(target)]
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as ffmpeg:
-        for i in range(5*FPS):
+        for i in range(139):
             im=frame(bg,i/FPS,mouth[i],positions,impact,first_end,second_end)
             if i in (0,12,15,18,21,24,35,round(impact*FPS)+4,78,round(positions[1]*FPS)+8,148):
                 im.resize((324,576),Image.Resampling.LANCZOS).save(OUT/f"qc-{i:03d}.jpg",quality=92)

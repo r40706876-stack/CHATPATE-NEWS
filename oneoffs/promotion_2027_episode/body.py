@@ -21,20 +21,17 @@ W,H,FPS,RATE=1080,1920,24,48000
 CREAM,RED,INK,GOLD,PALE="#fff4e6","#772838","#342721","#ecc48e","#f1dfcb"
 ROWS=json.loads((HERE/"dialogue.json").read_text())
 # The narration is timed from the approved recordings. These floors reserve time to read key screens.
-EDIT = {
-    0: (1.23,.10,5.41), 1: (1.22,.10,None), 2: (1.18,.75,5.23),
-    3: (1.18,.105,None), 4: (1.19,.13,None), 5: (1.19,.11,5.87),
-    6: (1.15,.10,None), 8: (1.14,.11,None), 9: (1.14,.14,None),
-}
+HOOK_SECONDS=139/30
+PACE={0:1.23,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
 CAPTIONS=(
- ("गोलू, अगर यही नियम रहे,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।"),
+ ("गोलू, अगर यही नियम रहे,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।","एग्ज़ाम वाले दिन तक नहीं।"),
  ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
  ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("अब ड्राफ्ट में तीन साल का प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।"),
+ ("अब ड्राफ्ट में तीन साल का प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।","तब तक तैयारी शुरू रखो।"),
  ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
- ("अपने GDS साथी को भी भेजो,","कहीं वो सर्विस गिनने में गलती न कर दे!"),
+ ("इसे सेव कर लो।","अपने GDS साथी को भी भेजो,","कहीं वो सर्विस गिनने में गलती न कर दे!"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
  ("अगले एपिसोड में दोनों की","सैलरी और ड्यूटी का फर्क बताएँगे!"),
 )
@@ -126,7 +123,7 @@ def save_dates(im,t,stage):
         date_box(im,565,481,"GDS से Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43))
     d=ImageDraw.Draw(im)
     box(d,(109,805,971,910),"#2f211e",16,"#aa7656",2)
-    note="सेव करें • अगर सामान्य नियम जारी रहे" if stage==2 and t>3.0 else "अगर सामान्य नियम जारी रहे"
+    note="अगर सामान्य नियम जारी रहे"
     type_line(d,note,540,848,31,"#f4c990")
     type_line(d,"2027 की अंतिम अधिसूचना मान्य होगी",540,889,33,CREAM)
 
@@ -163,7 +160,7 @@ def proof(im,t,key,title,note):
     p=ease((t-.03)/.36)
     width=round((750 if draft else 798)+20*p)
     if draft:
-        wipe=ease((t-.94)/.36)
+        wipe=ease((t-.83)/.32)
         if wipe<1:
             plain=draft_plain().copy()
             split=round(line.width*wipe)
@@ -206,7 +203,7 @@ def lesson(im,t,dur,frames):
         type_line(d,"फ्री डेमो · postaledge.in",540,y+89,55,RED,799)
 
 def envelope(im,t):
-    heading(im,"अपने GDS साथी को भेजो","ताकि सर्विस की तारीख सही गिने")
+    heading(im,"सेव करो · अपने GDS साथी को भेजो","MTS और Postman की दोनों जॉइनिंग डेट")
     p=ease(t/.95)
     panel(im,(107,488,973,909),"#f8e9d7")
     d=ImageDraw.Draw(im)
@@ -236,12 +233,11 @@ def caption(im,line):
     box(d,(88,1518,992,1614),"#322421",20,"#88684b",2)
     type_line(d,line,540,1582,45,"#fff7ea",850)
 
-def audio(path,limit=None):
+def audio(path,limit=None,begin=0.):
     p=run("ffmpeg","-v","error","-i",str(path),"-ac","1","-ar",str(RATE),"-f","f32le","-",
           stdout=subprocess.PIPE).stdout
     wave_data=np.frombuffer(p,dtype="<f4")
-    if limit is not None:
-        wave_data=wave_data[:round(limit*RATE)]
+    wave_data=wave_data[round(begin*RATE):round(limit*RATE) if limit is not None else None]
     active=np.flatnonzero(np.abs(wave_data)>.006)
     assert active.size,path
     return wave_data[max(0,active[0]-650):min(len(wave_data),active[-1]+1410)]
@@ -253,22 +249,45 @@ def pace(line,speed):
           "-af",f"atempo={speed:.6f}","-f","f32le","-",input=line.tobytes(),stdout=subprocess.PIPE)
     return np.frombuffer(p.stdout,dtype="<f4")
 
+def compact_pauses(line):
+    # Cut the middle of verified quiet runs. Keep both speech edges and a short breath.
+    window=RATE//100
+    frames=line[:len(line)//window*window].reshape(-1,window)
+    rms=np.sqrt(np.mean(frames**2,axis=1))
+    quiet=rms<.0125
+    changes=np.flatnonzero(np.diff(np.r_[False,quiet,False])).reshape(-1,2)
+    clips=[]
+    start=0
+    for left,right in changes:
+        if left==0 or right>=len(frames) or right-left<11:
+            continue
+        a,b=(left+3)*window,(right-4)*window
+        clips.append(line[start:a])
+        start=b
+    clips.append(line[start:])
+    return np.concatenate(clips)
+
 def prepare(root,out):
     audio_frames=[]
     timings={}
-    for i,(speed,tail,limit) in EDIT.items():
-        line=pace(audio(root/f"voice{i}.wav",limit),speed).copy()
+    for i,speed in PACE.items():
+        lead=.022
+        tail=.11 if i in (1,2,4,5) else .046
+        source=audio(root/f"voice{i}.wav",5.22 if i==2 else None)
+        if i==7:
+            save=compact_pauses(audio(root/"voice2.wav",begin=5.25))
+            source=np.concatenate((save,np.zeros(round(.042*RATE),dtype=np.float32),source))
+        line=pace(compact_pauses(source),speed).copy()
         fade=min(len(line),round(.012*RATE))
         line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
-        voice_start=.078
-        count=math.ceil((voice_start+len(line)/RATE+tail)*FPS)
+        count=math.ceil((lead+len(line)/RATE+tail)*FPS)
         n=round(count*RATE/FPS)
-        start=round(voice_start*RATE)
+        offset=round(lead*RATE)
         clip=np.zeros(n,dtype=np.float32)
         gain=min(.81/max(.001,np.max(np.abs(line))),.107/max(.001,np.sqrt(np.mean(line**2))))
-        clip[start:start+len(line)]=line*gain
+        clip[offset:offset+len(line)]=line*gain
         audio_frames.append(clip)
-        timings[i]=(count,voice_start,voice_start+len(line)/RATE)
+        timings[i]=(count,lead,lead+len(line)/RATE)
     mix=np.concatenate(audio_frames)
     with wave.open(str(out/"body.wav"),"wb") as w:
         w.setparams((1,2,RATE,0,"NONE","not compressed"))
@@ -356,7 +375,7 @@ def main():
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as video:
         for index,(total,start,end) in timers.items():
             role,scene,_=ROWS[index]
-            offsets[scene]=round(count/FPS+5,3)
+            offsets[scene]=round(count/FPS+HOOK_SECONDS,3)
             print("Drawing",scene,total,"frames",flush=True)
             dur=total/FPS
             for i in range(total):
