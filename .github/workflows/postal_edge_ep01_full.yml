@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 clear dates and comment prompt
+name: Postal Edge EP 01 full dates and slow clear narration
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -35,12 +35,23 @@ jobs:
           run-id: 46288956100
           name: Postal_Edge_EP01_Focused_Pickups
           path: pickups
+      - name: Wait for the three revised narration takes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for check in $(seq 1 35); do
+            state=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46295282483 --jq '.status + ":" + (.conclusion // "")')
+            if [ "$state" = completed:success ]; then exit 0; fi
+            case "$state" in completed:*) exit 1;; esac
+            sleep 8
+          done
+          exit 1
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46291966663
-          name: Postal_Edge_EP01_Pronunciation_Pickups
-          path: pronunciation
+          run-id: 46295282483
+          name: Postal_Edge_EP01_Clear_Dates_Pickups
+          path: clear-dates
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -75,12 +86,12 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the narrated date comparison and mid-video comment prompt
+      - name: Render the exact narrated dates and verify the three changed lines
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          cp pickups/voice4.wav pickups/voice7.wav pronunciation/voice5.wav joining-date/voice0.wav joining-date/voice2.wav takes/
+          cp pickups/voice4.wav pickups/voice7.wav joining-date/voice2.wav clear-dates/voice0.wav clear-dates/voice1.wav clear-dates/voice5.wav takes/
           python -u oneoffs/promotion_2027_hook/render.py oneoffs/promotion_2027_hook/counter.webp /dev/null \
             original-audio/Postal_Edge_EP01_Hook_5s.mp4 original-timing/timing.json
           python -u oneoffs/promotion_2027_episode/body.py takes result \
@@ -98,10 +109,30 @@ jobs:
           p=json.loads(Path('qc/probe.json').read_text())
           v,a=p['streams']
           assert (v['width'],v['height'],v['r_frame_rate'])==(1080,1920,'30/1'),p
-          assert a['codec_type']=='audio' and 43.1<float(p['format']['duration'])<45.4,p
+          assert a['codec_type']=='audio' and 42<float(p['format']['duration'])<51,p
           print(p)
           PY
           cp result/chapters.json result/qc-*.jpg qc/
+          python - <<'PY'
+          import base64, io, json, subprocess
+          from pathlib import Path
+          from PIL import Image
+          times=json.loads(Path('qc/chapters.json').read_text())
+          frames=[times['cutoff']+.8,times['mts']+1.2,times['postman']-.6,times['draft']+1.5]
+          sheet=Image.new('RGB',(720,320))
+          video='delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4'
+          for i,t in enumerate(frames):
+              data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(t),'-i',video,'-frames:v','1','-vf','scale=180:320','-f','image2pipe','-vcodec','mjpeg','-'])
+              sheet.paste(Image.open(io.BytesIO(data)),(i*180,0))
+          buf=io.BytesIO()
+          sheet.save(buf,format='JPEG',quality=65)
+          print('QC_REVIEW='+base64.b64encode(buf.getvalue()).decode())
+          for key,end in (('cutoff',times['postman']),('draft',times['demo'])):
+              data=subprocess.check_output(['ffmpeg','-v','error','-ss',str(times[key]),'-i',video,'-t',str(end-times[key]),'-ac','1','-ar','8000','-c:a','pcm_u8','-f','wav','-'])
+              encoded=base64.b64encode(data).decode()
+              for i in range(0,len(encoded),3000):
+                  print('REEL_AUDIO_'+key+'='+encoded[i:i+3000])
+          PY
           ffmpeg -v error -i delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4 -vf 'fps=1/4,scale=180:320,tile=5x3' -frames:v 1 -update 1 -y qc/Contact_sheet.jpg
       - uses: actions/upload-artifact@v4
         with:

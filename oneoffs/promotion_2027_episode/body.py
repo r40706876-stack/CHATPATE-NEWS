@@ -22,14 +22,15 @@ CREAM,RED,INK,GOLD,PALE="#fff4e6","#772838","#342721","#ecc48e","#f1dfcb"
 ROWS=json.loads((HERE/"dialogue.json").read_text())
 # The narration is timed from the approved recordings. These floors reserve time to read key screens.
 HOOK_SECONDS=139/30
-PACE={0:1.16,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
+PACE={0:1.04,1:1.06,2:1.22,3:1.15,4:1.25,5:1.03,6:1.23,7:1.23,8:1.16,9:1.24}
+CLEAR_TAKES={0,1,5}
 CAPTIONS=(
- ("अगर यही नियम रहे, तो कटऑफ 1 जनवरी 2027।","1 जनवरी 2024 वालों के तीन साल पूरे।","2 जनवरी वालों का एक दिन कम।"),
- ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
+ ("गोलू, अगर यही नियम रहा,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।"),
+ ("1 जनवरी 2024 की जॉइनिंग? तीन साल पूरे।","2 जनवरी 2024 की जॉइनिंग?","एक दिन कम। इसलिए तीन साल पूरे नहीं।"),
  ("Postman के पाँच साल?","1 जनवरी 2022 या पहले।","अपनी जॉइनिंग डेट कमेंट में लिखो।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("तैयारी मत छोड़ो, गोलू।","2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("अब तीन साल का प्रस्ताव भी आया है।","पक्का फैसला 2027 की अधिसूचना से होगा।"),
+ ("तीन साल का प्रस्ताव आया है।","पक्का फैसला 2027 की अधिसूचना से होगा।"),
  ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
  ("सेव कर लो।","उस GDS साथी को भेजो,","कहीं सर्विस गिनने में गलती न कर दे।"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
@@ -85,7 +86,7 @@ def date_box(im,x,y,head,date,tag,alpha=1):
     type_line(d,date,x+189,y+168,50,INK,350)
     type_line(d,tag,x+189,y+236,27,RED,350)
 
-def cutoff(im,t,duration):
+def cutoff(im,t,duration,show_outcome):
     heading(im,"एक दिन से क्या फर्क?","MTS का उदाहरण · अगर सामान्य नियम जारी रहे")
     panel(im,(97,477,983,924),"#fbecda")
     d=ImageDraw.Draw(im)
@@ -96,12 +97,13 @@ def cutoff(im,t,duration):
     box(d,(146,y+30,512,y+211),"#f3dec7",17)
     box(d,(567,y+30,933,y+211),"#f3dec7",17)
     type_line(d,"1 जनवरी 2024",329,y+110,45,INK,347)
-    type_line(d,"3 साल पूरे",329,y+165,34,RED,347)
-    focus=ease((t-duration*.68)/.24)
+    if show_outcome:
+        type_line(d,"3 साल पूरे",329,y+165,34,RED,347)
+    focus=ease((t-duration*.42)/.24) if show_outcome else 0.
     if focus>.10:
         box(d,(567,y+30,933,y+211),RED,17)
         type_line(d,"2 जनवरी 2024",750,y+110,45,CREAM,347)
-        if t>duration*.74:
+        if t>duration*.69:
             type_line(d,"3 साल पूरे होने में 1 दिन कम",750,y+164,34,"#f5cd98",347)
     else:
         type_line(d,"2 जनवरी 2024",750,y+110,45,INK,347)
@@ -287,22 +289,12 @@ def compact_pauses(line):
     clips.append(line[start:])
     return np.concatenate(clips)
 
-def clarify_one_day(line):
-    # Pause at the quiet point between the short question and its answer.
-    hop=RATE//100
-    blocks=line[:len(line)//hop*hop].reshape(-1,hop)
-    rms=np.sqrt(np.mean(blocks**2,axis=1))
-    mids=np.arange(round(len(rms)*.68),round(len(rms)*.79))
-    quiet=mids[rms[mids]<.013]
-    if not len(quiet):
-        return line
-    midpoint=round(len(rms)*.735)
-    at=int(quiet[np.argmin(abs(quiet-midpoint))])*hop
-    return np.concatenate((line[:at],np.zeros(round(.13*RATE),dtype=np.float32),line[at:]))
-
 def prepare(root,out):
-    sources={i:compact_pauses(audio(root/f"voice{i}.wav")) for i in PACE}
-    target=44.0-HOOK_SECONDS
+    sources={}
+    for i in PACE:
+        take=audio(root/f"voice{i}.wav")
+        sources[i]=take if i in CLEAR_TAKES else compact_pauses(take)
+    target=45.0-HOOK_SECONDS
     lead=.024
     tails={i:(.09 if i in (1,2,4,5) else .047) for i in PACE}
     base=sum(len(v)/RATE/PACE[i] for i,v in sources.items())
@@ -312,9 +304,8 @@ def prepare(root,out):
     timings={}
     for i,speed in PACE.items():
         tail=tails[i]
-        line=pace(sources[i],min(1.32,speed*pacing)).copy()
-        if i==0:
-            line=clarify_one_day(line)
+        limit=1.16 if i in CLEAR_TAKES else 1.32
+        line=pace(sources[i],min(limit,speed*pacing)).copy()
         fade=min(len(line),round(.012*RATE))
         line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
         count=math.ceil((lead+len(line)/RATE+tail)*FPS)
@@ -335,7 +326,7 @@ def prepare(root,out):
 def active_caption(index,t,start,end):
     lines=CAPTIONS[index]
     total=sum(len(x) for x in lines)
-    bounds=([.43,.72,1.] if index==0 else [.29,.65,1.] if index==2 else [.22,.76,1.] if index==4 else [.16,.57,1.] if index==7 else np.cumsum([len(x) for x in lines])/total)
+    bounds=([.34,1.] if index==0 else [.42,.70,1.] if index==1 else [.29,.65,1.] if index==2 else [.22,.76,1.] if index==4 else [.16,.57,1.] if index==7 else np.cumsum([len(x) for x in lines])/total)
     n=np.searchsorted(bounds,max(0,(t-start)/max(.1,end-start)))
     return lines[min(n,len(lines)-1)]
 
@@ -419,10 +410,10 @@ def main():
                 t=i/FPS
                 im=moving_room(scene,t,dur)
                 brand(im,"GDS से MTS / Postman" if index<6 else "Postal Edge • Promotion 2027")
-                if scene=="cutoff":
-                    cutoff(im,t,dur)
-                elif scene in ("mts","postman"):
-                    save_dates(im,t,index,index==2 and t>=start+.65*(end-start))
+                if scene in ("cutoff","mts"):
+                    cutoff(im,t,dur,scene=="mts")
+                elif scene=="postman":
+                    save_dates(im,t,index,t>=start+.65*(end-start))
                 elif scene=="question":
                     question(im,t)
                 elif scene=="orders":
@@ -445,7 +436,7 @@ def main():
                 if scene not in ("orders","draft","demo") or (scene=="orders" and t<dur*.22):
                     talk=mouth[min(count,len(mouth)-1)]
                     cast_layer=Image.new("RGBA",(W,H))
-                    duo=scene in ("cutoff","question","orders","next_q","next_a")
+                    duo=scene in ("cutoff","mts","question","orders","next_q","next_a")
                     if role=="golu":
                         cast(cast_layer,True,t+3.7,talk,(0.,3.7+start),0.,3.7+end,1.7)
                         cast(cast_layer,False,t+3.7,None,(20.,3.55),0.,0.,1.7)
