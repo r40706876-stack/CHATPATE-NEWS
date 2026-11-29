@@ -34,6 +34,8 @@ jobs:
           run-id: 46294293370
           name: Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut
           path: review-original
+      - name: Install audio decoder
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Extract old cutoff and draft speech for comparison
         run: |
           source=review-original/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
