@@ -65,7 +65,7 @@ def brand(im,mode):
     box(d,(104,145,976,209),CREAM,14)
     label(d,"POSTAL EDGE",(259,189),31,RED)
     label(d,"postaledge.in",(826,188),28,"#5e4037")
-    type_line(d,mode,540,291,33,"#fff7eb")
+    type_line(d,mode,540,260,33,"#fff7eb")
 
 def heading(im,top,bottom=None):
     panel(im,(103,284,977,441),RED)
