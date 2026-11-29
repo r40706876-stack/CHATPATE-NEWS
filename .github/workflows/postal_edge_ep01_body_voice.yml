@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 cutoff and draft pronunciation
+name: Postal Edge EP 01 joining date comparison and comment dialogue
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -46,6 +46,6 @@ jobs:
           python -u "$script" "$reference" bhaiya
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Pronunciation_Pickups
+          name: Postal_Edge_EP01_Joining_Date_Pickups
           path: /tmp/postal-ep-voice/*.wav
           if-no-files-found: error
