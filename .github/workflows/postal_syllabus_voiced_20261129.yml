@@ -1,4 +1,4 @@
-name: Postal Edge voiced syllabus reel
+name: Postal Edge voiced syllabus reel - improved hook
 on:
   push:
     branches: [preview/postal-syllabus-dialogue-20261129]
@@ -43,9 +43,11 @@ jobs:
       - name: Render and validate the 6.4-second loop
         env:
           PYTHONPATH: core
-        run: python oneoffs/postal_syllabus_voiced_20261129.py
+        run: |
+          python oneoffs/postal_syllabus_voiced_20261129.py
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,avg_frame_rate -of compact syllabus_output/Postal_Edge_Syllabus_Reel_Voiced.mp4
       - uses: actions/upload-artifact@v4
         with:
-          name: postal-edge-voiced-syllabus-reel
+          name: postal-edge-voiced-syllabus-reel-v2
           path: syllabus_output/*
           if-no-files-found: error
