@@ -109,7 +109,7 @@ def cutoff(im,t,duration):
     if t>duration*.48:
         d.line((stop,y-37,stop,y+37),fill=RED,width=3)
         type_line(d,"एग्ज़ाम का दिन",838,804,27,"#795d4c")
-        type_line(d,"सर्विस की गिनती यहाँ रुकती है",540,874,39,RED)
+        type_line(d,"MTS · 1 जनवरी 2024 या पहले" if t>duration*.73 else "सर्विस की गिनती यहाँ रुकती है",540,874,39,RED)
 
 def save_dates(im,t,stage):
     heading(im,"अपनी जॉइनिंग डेट मिलाओ","नियमित GDS सर्विस · कटऑफ का उदाहरण")

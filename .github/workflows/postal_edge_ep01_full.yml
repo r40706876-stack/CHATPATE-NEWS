@@ -57,7 +57,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the 44-second edit with earlier eligibility and timed draft highlight
+      - name: Render and validate the earlier MTS answer in the 44-second edit
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
