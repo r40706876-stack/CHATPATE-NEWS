@@ -142,9 +142,9 @@ def calendar_base():
     for x in (99,775):
         d.ellipse((x-16,37,x+16,66),fill="#431922")
         d.arc((x-10,0,x+10,55),0,285,fill="#e2bd87",width=9)
-    left="MTS"
-    right="की जॉइनिंग डेट"
-    en,hi=font(46),font(49,True)
+    left="MTS 2027"
+    right="जॉइनिंग कब हुई?"
+    en,hi=font(42),font(45,True)
     a,b=d.textlength(left,font=en),d.textlength(right,font=hi)
     x=437-(a+18+b)/2
     d.text((round(x),94),left,font=en,fill="#fff4e3",anchor="ls")

@@ -21,14 +21,18 @@ W,H,FPS,RATE=1080,1920,24,48000
 CREAM,RED,INK,GOLD,PALE="#fff4e6","#772838","#342721","#ecc48e","#f1dfcb"
 ROWS=json.loads((HERE/"dialogue.json").read_text())
 # The narration is timed from the approved recordings. These floors reserve time to read key screens.
-FLOORS=(5.3,4.4,5.5,2.05,5.0,5.4,6.6,3.6,2.5,3.3)
+EDIT = {
+    0: (1.23,.10,5.41), 1: (1.22,.10,None), 2: (1.18,.75,5.23),
+    3: (1.18,.105,None), 4: (1.19,.13,None), 5: (1.19,.11,5.87),
+    6: (1.15,.10,None), 8: (1.14,.11,None), 9: (1.14,.14,None),
+}
 CAPTIONS=(
- ("गोलू, अगर यही नियम रहे,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।","एग्ज़ाम वाले दिन तक नहीं।"),
+ ("गोलू, अगर यही नियम रहे,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।"),
  ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
- ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।","इसे सेव कर लो।"),
+ ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("अब ड्राफ्ट में तीन साल का प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।","तब तक तैयारी शुरू रखो।"),
+ ("अब ड्राफ्ट में तीन साल का प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।"),
  ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
  ("अपने GDS साथी को भी भेजो,","कहीं वो सर्विस गिनने में गलती न कर दे!"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
@@ -122,13 +126,17 @@ def save_dates(im,t,stage):
         date_box(im,565,481,"GDS से Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43))
     d=ImageDraw.Draw(im)
     box(d,(109,805,971,910),"#2f211e",16,"#aa7656",2)
-    note="सेव करें • अगर सामान्य नियम जारी रहे" if stage==2 and t>3.8 else "अगर सामान्य नियम जारी रहे"
+    note="सेव करें • अगर सामान्य नियम जारी रहे" if stage==2 and t>3.0 else "अगर सामान्य नियम जारी रहे"
     type_line(d,note,540,848,31,"#f4c990")
     type_line(d,"2027 की अंतिम अधिसूचना मान्य होगी",540,889,33,CREAM)
 
 @lru_cache(maxsize=12)
 def proof_images(key):
     return tuple(Image.open(ASSETS/f"{key}-{part}.webp").convert("RGBA") for part in ("page","header","line"))
+
+@lru_cache(maxsize=1)
+def draft_plain():
+    return Image.open(ASSETS/"draft27-line-plain.webp").convert("RGBA")
 
 def proof(im,t,key,title,note):
     heading(im,title,note)
@@ -154,6 +162,14 @@ def proof(im,t,key,title,note):
 
     p=ease((t-.03)/.36)
     width=round((750 if draft else 798)+20*p)
+    if draft:
+        wipe=ease((t-.94)/.36)
+        if wipe<1:
+            plain=draft_plain().copy()
+            split=round(line.width*wipe)
+            if split:
+                plain.alpha_composite(line.crop((0,0,split,line.height)),(0,0))
+            line=plain
     crop=ImageOps.contain(line,(width,max_height),Image.Resampling.LANCZOS)
     xx=(W-crop.width)//2
     yy+=round(9*(1-p))
@@ -213,17 +229,19 @@ def next_episode(im,t,answer):
         d=ImageDraw.Draw(im)
         box(d,(121,811,959,919),"#2f211e",17,"#b0815e",2)
         type_line(d,"सैलरी और ड्यूटी",540,860,43,"#f4cca1")
-        type_line(d,"अगला एपिसोड • Follow Postal Edge",540,900,30,CREAM)
+        type_line(d,"EP 02 · शेयर करें · Follow Postal Edge",540,900,29,CREAM)
 
 def caption(im,line):
     d=ImageDraw.Draw(im)
     box(d,(88,1518,992,1614),"#322421",20,"#88684b",2)
     type_line(d,line,540,1582,45,"#fff7ea",850)
 
-def audio(path):
+def audio(path,limit=None):
     p=run("ffmpeg","-v","error","-i",str(path),"-ac","1","-ar",str(RATE),"-f","f32le","-",
           stdout=subprocess.PIPE).stdout
     wave_data=np.frombuffer(p,dtype="<f4")
+    if limit is not None:
+        wave_data=wave_data[:round(limit*RATE)]
     active=np.flatnonzero(np.abs(wave_data)>.006)
     assert active.size,path
     return wave_data[max(0,active[0]-650):min(len(wave_data),active[-1]+1410)]
@@ -236,31 +254,26 @@ def pace(line,speed):
     return np.frombuffer(p.stdout,dtype="<f4")
 
 def prepare(root,out):
-    raw=[audio(root/f"voice{i}.wav") for i in range(len(ROWS))]
-    # Leave a tail to look at the last save card; cap overall feed timing without abrupt audio cuts.
-    tails=(.10,.10,1.25,.13,.16,.17,.17,.11,.11,.20)
-    speed=1.0
-    predict=lambda p:sum(max(f,len(x)/RATE/p+tail+.09) for f,x,tail in zip(FLOORS,raw,tails))
-    while predict(speed)>49.4 and speed<1.28:
-        speed+=.025
-    raw=[pace(x,speed) for x in raw]
     audio_frames=[]
-    timings=[]
-    for i,(line,floor,tail) in enumerate(zip(raw,FLOORS,tails)):
+    timings={}
+    for i,(speed,tail,limit) in EDIT.items():
+        line=pace(audio(root/f"voice{i}.wav",limit),speed).copy()
+        fade=min(len(line),round(.012*RATE))
+        line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
         voice_start=.078
-        count=math.ceil(max(floor,voice_start+len(line)/RATE+tail)*FPS)
+        count=math.ceil((voice_start+len(line)/RATE+tail)*FPS)
         n=round(count*RATE/FPS)
         start=round(voice_start*RATE)
         clip=np.zeros(n,dtype=np.float32)
         gain=min(.81/max(.001,np.max(np.abs(line))),.107/max(.001,np.sqrt(np.mean(line**2))))
         clip[start:start+len(line)]=line*gain
         audio_frames.append(clip)
-        timings.append((count,voice_start,voice_start+len(line)/RATE))
+        timings[i]=(count,voice_start,voice_start+len(line)/RATE)
     mix=np.concatenate(audio_frames)
     with wave.open(str(out/"body.wav"),"wb") as w:
         w.setparams((1,2,RATE,0,"NONE","not compressed"))
         w.writeframes((room_tone(mix,timings)*32767).astype("<i2").tobytes())
-    print("Body duration",len(mix)/RATE,"tempos",speed,"line frames",timings,flush=True)
+    print("Body duration",len(mix)/RATE,"line frames",timings,flush=True)
     return timings,mix
 
 def active_caption(index,t,start,end):
@@ -304,7 +317,8 @@ def room_tone(mix,timings):
     fade=np.minimum(1,np.minimum(t/.62,(len(mix)/RATE-t)/.52))
     bed+=(.0028*np.sin(math.tau*110*t)+.0016*np.sin(math.tau*164.8*t))*fade
     begin=0
-    for i,(count,start,end) in enumerate(timings):
+    rng=np.random.default_rng(17)
+    for i,(count,start,end) in timings.items():
         a=round(begin+start*RATE)
         b=round(begin+end*RATE)
         bed[a:b]*=.40
@@ -313,6 +327,13 @@ def room_tone(mix,timings):
             x=np.arange(L,dtype=np.float32)/RATE
             tone=(.021*np.sin(math.tau*(175*x+70*x*x))+.012*np.sin(math.tau*263*x))*np.sin(math.pi*x/.31)**2
             bed[begin:begin+L]+=tone
+        if i in (4,5):
+            starts=(begin,begin+round(count*RATE/FPS*.48)) if i==4 else (begin,)
+            for edge in starts:
+                L=round(.185*RATE)
+                phase=np.linspace(0,math.pi,L)
+                noise=np.convolve(rng.normal(0,1,L),[.25,.28,.22,.15,.10],mode="same")
+                bed[edge:edge+L]+=.015*noise*np.sin(phase)**1.7
         begin+=round(count*RATE/FPS)
     return np.clip(mix+bed,-.96,.96)
 
@@ -321,7 +342,7 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     frames_dir=out/"demo-frames"
     frames_dir.mkdir(exist_ok=True)
-    run("ffmpeg","-y","-v","error","-ss","35.6","-i",str(demo),"-t","6.30",
+    run("ffmpeg","-y","-v","error","-ss","37.7","-i",str(demo),"-t","4.25",
         "-vf","crop=620:490:50:218,fps=18",str(frames_dir/"frame-%04d.jpg"))
     frames=sorted(frames_dir.glob("frame-*.jpg"))
     assert len(frames)>=75,"Real lesson excerpt not available"
@@ -331,11 +352,11 @@ def main():
          "-i",str(out/"body.wav"),"-vf","fps=30","-c:v","libx264","-preset","veryfast","-crf","18",
          "-pix_fmt","yuv420p","-threads","4","-c:a","aac","-ar","48000","-ac","1","-b:a","160k",str(out/"body.mp4"))
     count=0
-    offsets=[]
+    offsets={}
     with subprocess.Popen(cmd,stdin=subprocess.PIPE) as video:
-        for index,(total,start,end) in enumerate(timers):
-            offsets.append(round(count/FPS+5,3))
+        for index,(total,start,end) in timers.items():
             role,scene,_=ROWS[index]
+            offsets[scene]=round(count/FPS+5,3)
             print("Drawing",scene,total,"frames",flush=True)
             dur=total/FPS
             for i in range(total):
@@ -388,7 +409,7 @@ def main():
         video.stdin.close()
         if video.wait():
             raise RuntimeError("Body encode failed")
-    (out/"chapters.json").write_text(json.dumps(dict(zip((r[1] for r in ROWS),offsets)),ensure_ascii=False,indent=2))
+    (out/"chapters.json").write_text(json.dumps(offsets,ensure_ascii=False,indent=2))
 
 if __name__=="__main__":
     main()

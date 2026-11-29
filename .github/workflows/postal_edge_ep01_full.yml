@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 document-safe final
+name: Postal Edge EP 01 shorter retention cut
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -32,9 +32,15 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46270455829
-          name: Postal_Edge_EP01_Hook_Calendar_Flip
-          path: opening
+          run-id: 46262543111
+          name: Postal_Edge_EP01_Hook_5s
+          path: original-audio
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46262543111
+          name: Postal_Edge_EP01_Hook_QC
+          path: original-timing
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
@@ -51,39 +57,41 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render full-width official excerpts with no clipped columns
+      - name: Render the 44-second edit with earlier eligibility and timed draft highlight
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
         run: |
+          python -u oneoffs/promotion_2027_hook/render.py oneoffs/promotion_2027_hook/counter.webp /dev/null \
+            original-audio/Postal_Edge_EP01_Hook_5s.mp4 original-timing/timing.json
           python -u oneoffs/promotion_2027_episode/body.py takes result \
             lesson/Postal_Edge_Postman_50_50_Tree_Demo.mp4 oneoffs/promotion_2027_hook/counter.webp
-      - name: Join the exact approved hook and validate final video
+      - name: Join the calendar hook and validate the shorter cut
         run: |
           mkdir -p delivery qc
-          printf "file '%s/opening/Postal_Edge_EP01_Hook_Calendar_Flip.mp4'\nfile '%s/result/body.mp4'\n" "$PWD" "$PWD" > result/concat.txt
-          ffmpeg -v error -y -f concat -safe 0 -i result/concat.txt -map 0:v:0 -map 0:a:0 -c:v copy -c:a aac -b:a 160k -movflags +faststart delivery/Postal_Edge_GDS_Promotion_2027_EP01.mp4
-          ffmpeg -v error -xerror -i delivery/Postal_Edge_GDS_Promotion_2027_EP01.mp4 -f null -
-          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of json delivery/Postal_Edge_GDS_Promotion_2027_EP01.mp4 > qc/probe.json
+          printf "file '%s/promotion-hook-out/Postal_Edge_EP01_Hook_Calendar_Flip.mp4'\nfile '%s/result/body.mp4'\n" "$PWD" "$PWD" > result/concat.txt
+          ffmpeg -v error -y -f concat -safe 0 -i result/concat.txt -map 0:v:0 -map 0:a:0 -c:v copy -c:a aac -b:a 160k -movflags +faststart delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
+          ffmpeg -v error -xerror -i delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4 -f null -
+          ffprobe -v error -show_entries stream=codec_type,width,height,r_frame_rate:format=duration -of json delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4 > qc/probe.json
           python - <<'PY'
           import json
           from pathlib import Path
           p=json.loads(Path('qc/probe.json').read_text())
           v,a=p['streams']
           assert (v['width'],v['height'],v['r_frame_rate'])==(1080,1920,'30/1'),p
-          assert a['codec_type']=='audio' and 48<float(p['format']['duration'])<61,p
+          assert a['codec_type']=='audio' and 42<float(p['format']['duration'])<46,p
           print(p)
           PY
           cp result/chapters.json result/qc-*.jpg qc/
-          ffmpeg -v error -i delivery/Postal_Edge_GDS_Promotion_2027_EP01.mp4 -vf 'fps=1/4,scale=180:320,tile=5x3' -frames:v 1 -update 1 -y qc/Contact_sheet.jpg
+          ffmpeg -v error -i delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4 -vf 'fps=1/4,scale=180:320,tile=5x3' -frames:v 1 -update 1 -y qc/Contact_sheet.jpg
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_Promotion_2027_EP01
-          path: delivery/Postal_Edge_GDS_Promotion_2027_EP01.mp4
+          name: Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut
+          path: delivery/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_Promotion_2027_EP01_QC
+          name: Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut_QC
           path: qc/
           if-no-files-found: error
