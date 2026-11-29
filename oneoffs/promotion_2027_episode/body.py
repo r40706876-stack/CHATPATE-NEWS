@@ -22,14 +22,14 @@ CREAM,RED,INK,GOLD,PALE="#fff4e6","#772838","#342721","#ecc48e","#f1dfcb"
 ROWS=json.loads((HERE/"dialogue.json").read_text())
 # The narration is timed from the approved recordings. These floors reserve time to read key screens.
 HOOK_SECONDS=139/30
-PACE={0:1.23,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
+PACE={0:1.16,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
 CAPTIONS=(
- ("अगर यही नियम रहा, तो 1 जनवरी 2027 कटऑफ है।","2 जनवरी की जॉइनिंग?","तीन साल से एक दिन कम।"),
+ ("यही नियम रहा, तो कटऑफ 1 जनवरी 2027।","2 जनवरी को जॉइन किया?","तो तीन साल पूरे होने में एक दिन कम।"),
  ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
  ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("तैयारी मत छोड़ो, गोलू।","2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("तीन साल अभी प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।"),
+ ("अब तीन साल का प्रस्ताव भी आया है।","पक्का फैसला 2027 की अधिसूचना से होगा।"),
  ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
  ("सेव कर लो।","उस GDS साथी को भेजो,","कहीं सर्विस गिनने में गलती न कर दे।"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
@@ -101,7 +101,8 @@ def cutoff(im,t,duration):
     if focus>.10:
         box(d,(567,y+30,933,y+211),RED,17)
         type_line(d,"2 जनवरी 2024",750,y+110,45,CREAM,347)
-        type_line(d,"3 साल से 1 दिन कम",750,y+164,33,"#f5cd98",347)
+        if t>duration*.67:
+            type_line(d,"3 साल से 1 दिन कम",750,y+164,37,"#f5cd98",347)
     else:
         type_line(d,"2 जनवरी 2024",750,y+110,45,INK,347)
     d.line((540,664,540,833),fill="#d0ab89",width=2)
@@ -207,21 +208,30 @@ def lesson(im,t,dur,frames):
         d=ImageDraw.Draw(im)
         type_line(d,"फ्री डेमो · postaledge.in",540,y+89,55,RED,799)
 
-def envelope(im,t):
+def envelope(im,t,share_at):
     heading(im,"सेव करो · साथी को भेजो","कहीं सर्विस गिनने में गलती न हो")
-    p=ease(t/.95)
     panel(im,(107,488,973,909),"#f8e9d7")
     d=ImageDraw.Draw(im)
-    d.line((175,799,880,799),fill="#d4b28e",width=5)
-    for pos in (230,375,520,665,810):
-        d.ellipse((pos-7,792,pos+7,806),fill=RED if (pos-175)/705<=p else "#b89977")
-    x=round(173+267*p)
-    y=round(576-34*math.sin(math.pi*p))
-    box(d,(x,y,x+335,y+196),"#fcf3e5",20,RED,3)
-    d.line((x+14,y+18,x+165,y+120,x+318,y+18),fill=RED,width=5,joint="curve")
-    box(d,(x+206,y+127,x+301,y+154),RED,5)
-    if p>.72:
-        d.polygon(((809,663),(880,692),(809,721)),fill=RED)
+    sending=t>=share_at
+    for i,(x,active,word) in enumerate(((154,not sending,"सेव करो"),(565,sending,"साथी को भेजो"))):
+        bg=RED if active else "#f2dac1"
+        ink=CREAM if active else RED
+        box(d,(x,549,x+362,853),bg,26,"#dba882",2)
+        cx=x+181
+        cy=672-round(7*pulse_icon(t-(share_at if i else 0))) if active else 672
+        if i==0:
+            d.polygon(((cx-39,cy-56),(cx+39,cy-56),(cx+39,cy+48),
+                       (cx,cy+24),(cx-39,cy+48)),fill=ink)
+            if active:
+                d.line((cx-15,cy-6,cx-3,cy+7,cx+17,cy-19),fill=RED,width=8,joint="curve")
+        else:
+            d.polygon(((cx-56,cy-22),(cx+58,cy-53),(cx+29,cy+52),
+                       (cx+1,cy+17),(cx-17,cy+29),(cx-17,cy+4)),fill=ink)
+            d.line((cx-17,cy+4,cx+39,cy-35),fill=bg,width=6)
+        type_line(d,word,cx,811,44,ink,339)
+
+def pulse_icon(t):
+    return math.sin(math.pi*min(1,max(0,t/.28)))
 
 def next_episode(im,t,answer):
     heading(im,"MTS या Postman?","EP 02 · कौन-सी नौकरी बेहतर है?")
@@ -272,6 +282,19 @@ def compact_pauses(line):
     clips.append(line[start:])
     return np.concatenate(clips)
 
+def clarify_one_day(line):
+    # Pause at the quiet point between the short question and its answer.
+    hop=RATE//100
+    blocks=line[:len(line)//hop*hop].reshape(-1,hop)
+    rms=np.sqrt(np.mean(blocks**2,axis=1))
+    mids=np.arange(round(len(rms)*.60),round(len(rms)*.76))
+    quiet=mids[rms[mids]<.013]
+    if not len(quiet):
+        return line
+    midpoint=round(len(rms)*.66)
+    at=int(quiet[np.argmin(abs(quiet-midpoint))])*hop
+    return np.concatenate((line[:at],np.zeros(round(.13*RATE),dtype=np.float32),line[at:]))
+
 def prepare(root,out):
     sources={i:compact_pauses(audio(root/f"voice{i}.wav",5.22 if i==2 else None)) for i in PACE}
     target=44.0-HOOK_SECONDS
@@ -285,6 +308,8 @@ def prepare(root,out):
     for i,speed in PACE.items():
         tail=tails[i]
         line=pace(sources[i],min(1.32,speed*pacing)).copy()
+        if i==0:
+            line=clarify_one_day(line)
         fade=min(len(line),round(.012*RATE))
         line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
         count=math.ceil((lead+len(line)/RATE+tail)*FPS)
@@ -305,7 +330,7 @@ def prepare(root,out):
 def active_caption(index,t,start,end):
     lines=CAPTIONS[index]
     total=sum(len(x) for x in lines)
-    bounds=([.44,.74,1.] if index==0 else [.22,.76,1.] if index==4 else np.cumsum([len(x) for x in lines])/total)
+    bounds=([.43,.67,1.] if index==0 else [.22,.76,1.] if index==4 else [.16,.57,1.] if index==7 else np.cumsum([len(x) for x in lines])/total)
     n=np.searchsorted(bounds,max(0,(t-start)/max(.1,end-start)))
     return lines[min(n,len(lines)-1)]
 
@@ -409,7 +434,7 @@ def main():
                 elif scene=="demo":
                     lesson(im,t,dur,frames)
                 elif scene=="share":
-                    envelope(im,t)
+                    envelope(im,t,start+.16*(end-start))
                 else:
                     next_episode(im,t,scene=="next_a")
                 if scene not in ("orders","draft","demo") or (scene=="orders" and t<dur*.22):

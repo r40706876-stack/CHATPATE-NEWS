@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 revised dialogue cut
+name: Postal Edge EP 01 timing and icon polish
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -38,6 +38,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
+          run-id: 46291966663
+          name: Postal_Edge_EP01_Pronunciation_Pickups
+          path: pronunciation
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
           run-id: 46262543111
           name: Postal_Edge_EP01_Hook_5s
           path: original-audio
@@ -63,12 +69,12 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the revised MTS example, motivation, and spoken share CTA
+      - name: Render clear cutoff emphasis, draft wording, and synced save and share icons
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          cp pickups/voice0.wav pickups/voice4.wav pickups/voice5.wav pickups/voice7.wav takes/
+          cp pickups/voice4.wav pickups/voice7.wav pronunciation/voice0.wav pronunciation/voice5.wav takes/
           python -u oneoffs/promotion_2027_hook/render.py oneoffs/promotion_2027_hook/counter.webp /dev/null \
             original-audio/Postal_Edge_EP01_Hook_5s.mp4 original-timing/timing.json
           python -u oneoffs/promotion_2027_episode/body.py takes result \
