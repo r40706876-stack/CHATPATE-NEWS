@@ -1,0 +1,60 @@
+name: Postal Edge read-only mock answer audit
+on:
+  push:
+    branches: [audit/postal-mock-20261129]
+    paths: [ops/postal_mock_answer_audit.py, .github/workflows/postal_mock_answer_audit.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: postal-mock-answer-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: ops/postal_mock_answer_audit.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          ref: 02beececebbd6e5e874ddea12a8b8c09fa83db8c
+          token: ${{ secrets.CORE_TOKEN }}
+          path: postal-core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q pillow cryptography
+      - name: Audit free tests and today's daily mock
+        continue-on-error: true
+        env:
+          GEMINI_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+        run: python -u ops/postal_mock_answer_audit.py postal-core priority-audit --priority-only
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postal-mock-priority-audit
+          path: priority-audit/
+          retention-days: 14
+      - name: Audit remaining bank
+        env:
+          AUDIT_CHECKPOINT: priority-audit/results.json
+          GEMINI_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          GEMINI_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+        run: python -u ops/postal_mock_answer_audit.py postal-core answer-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postal-mock-answer-audit
+          path: answer-audit/
+          retention-days: 14
