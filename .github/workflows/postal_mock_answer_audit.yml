@@ -16,7 +16,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: ops/postal_mock_answer_audit.py
+          sparse-checkout: |
+            ops/postal_mock_answer_audit.py
+            ops/postal_mock_snapshot.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -37,7 +39,10 @@ jobs:
           GEMINI_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
           GEMINI_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
           GEMINI_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
-        run: python -u ops/postal_mock_answer_audit.py postal-core priority-audit --priority-only
+        run: |
+          set -o pipefail
+          mkdir -p priority-audit
+          python -u ops/postal_mock_answer_audit.py postal-core priority-audit --priority-only | tee priority-audit/diagnostics.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,7 +56,10 @@ jobs:
           GEMINI_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
           GEMINI_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
           GEMINI_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
-        run: python -u ops/postal_mock_answer_audit.py postal-core answer-audit
+        run: |
+          set -o pipefail
+          mkdir -p answer-audit
+          python -u ops/postal_mock_answer_audit.py postal-core answer-audit | tee answer-audit/diagnostics.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:
