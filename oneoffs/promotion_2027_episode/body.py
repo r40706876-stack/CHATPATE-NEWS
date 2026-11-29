@@ -22,16 +22,16 @@ CREAM,RED,INK,GOLD,PALE="#fff4e6","#772838","#342721","#ecc48e","#f1dfcb"
 ROWS=json.loads((HERE/"dialogue.json").read_text())
 # The narration is timed from the approved recordings. These floors reserve time to read key screens.
 HOOK_SECONDS=139/30
-PACE={0:1.04,1:1.06,2:1.22,3:1.15,4:1.25,5:1.03,6:1.23,7:1.23,8:1.16,9:1.24}
-CLEAR_TAKES={0,1,5}
+PACE={0:1.09,1:1.06,2:1.22,3:1.15,4:1.25,5:1.05,6:1.14,7:1.23,8:1.16,9:1.10}
+CLEAR_TAKES={1,5,6,9}
 CAPTIONS=(
- ("गोलू, अगर यही नियम रहा,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।"),
+ ("गोलू, नियम यही रहा तो","सर्विस 1 जनवरी 2027 तक गिनी जाएगी।"),
  ("1 जनवरी 2024 की जॉइनिंग? तीन साल पूरे।","2 जनवरी 2024 की जॉइनिंग?","एक दिन कम। इसलिए तीन साल पूरे नहीं।"),
  ("Postman के पाँच साल?","1 जनवरी 2022 या पहले।","अपनी जॉइनिंग डेट कमेंट में लिखो।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("तैयारी मत छोड़ो, गोलू।","2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("तीन साल का प्रस्ताव आया है।","पक्का फैसला 2027 की अधिसूचना से होगा।"),
- ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
+ ("तीन साल का प्रस्ताव है।","पक्का फैसला 2027 के नोटिफिकेशन से होगा।"),
+ ("HO, SO, BO में फर्क समझना है?","Postal Edge की क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
  ("सेव कर लो।","उस GDS साथी को भेजो,","कहीं सर्विस गिनने में गलती न कर दे।"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
  ("अगले एपिसोड में दोनों की","सैलरी और ड्यूटी का फर्क बताएँगे!"),
@@ -294,9 +294,10 @@ def prepare(root,out):
     for i in PACE:
         take=audio(root/f"voice{i}.wav")
         sources[i]=take if i in CLEAR_TAKES else compact_pauses(take)
-    target=45.0-HOOK_SECONDS
+    target=43.8-HOOK_SECONDS
     lead=.024
     tails={i:(.09 if i in (1,2,4,5) else .047) for i in PACE}
+    tails[9]=.012
     base=sum(len(v)/RATE/PACE[i] for i,v in sources.items())
     speech_budget=target-sum(lead+tail+.021 for tail in tails.values())
     pacing=max(.89,min(1.08,base/speech_budget))
@@ -305,7 +306,10 @@ def prepare(root,out):
     for i,speed in PACE.items():
         tail=tails[i]
         limit=1.16 if i in CLEAR_TAKES else 1.32
-        line=pace(sources[i],min(limit,speed*pacing)).copy()
+        speed=min(limit,speed*pacing)
+        if i==0:
+            speed=max(speed,min(1.32,len(sources[i])/RATE/4.18))
+        line=pace(sources[i],speed).copy()
         fade=min(len(line),round(.012*RATE))
         line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
         count=math.ceil((lead+len(line)/RATE+tail)*FPS)
