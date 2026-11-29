@@ -1,0 +1,56 @@
+name: Postal Edge EP 01 voice takes
+on:
+  push:
+    branches: ['preview/promotion-2027-hook']
+    paths: ['.github/workflows/postal_edge_ep01_body_voice.yml']
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+      - name: Record both approved Postal Edge voices
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          script=../production/oneoffs/promotion_2027_episode/record.py
+          reference=../reference/oneoffs/postal_recruitment_two_voices/render.py
+          python -u "$script" "$reference" bhaiya &
+          bhaiya=$!
+          python -u "$script" "$reference" golu &
+          golu=$!
+          wait "$bhaiya"
+          wait "$golu"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_EP01_Dialogue
+          path: /tmp/postal-ep-voice/*.wav
+          if-no-files-found: error
