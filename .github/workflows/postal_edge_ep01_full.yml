@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 reframed final
+name: Postal Edge EP 01 finished edition
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -51,7 +51,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the reframed episode and verify the bilingual labels
+      - name: Render the complete episode with distinct locations and timed transitions
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
