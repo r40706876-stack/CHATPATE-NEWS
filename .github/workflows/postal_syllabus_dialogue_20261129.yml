@@ -1,0 +1,71 @@
+name: Postal Edge syllabus reel dialogue
+on:
+  push:
+    branches: [preview/postal-syllabus-dialogue-20261129]
+    paths: [.github/workflows/postal_syllabus_dialogue_20261129.yml]
+permissions:
+  contents: read
+jobs:
+  dialogue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m pip install -q -r requirements.txt numpy scipy
+      - name: Record the approved Hindi dialogue
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_TTS_KEYS: ${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }},${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+          import wave
+          import numpy as np
+          sys.path.insert(0, "deep/premium")
+          import voice_premium as voice
+          voice._set_voice("bhaiya")
+          model = voice.M
+          model.gemini_tts_candidates = lambda: [model.GEMINI_TTS_MODEL]
+          sample_rate = model.SR
+          output = Path("dialogue")
+          output.mkdir()
+          mix = np.zeros(round(6.4 * sample_rate), dtype=np.float32)
+
+          def write(path, audio):
+              with wave.open(str(path), "wb") as handle:
+                  handle.setparams((1, 2, sample_rate, 0, "NONE", "not compressed"))
+                  handle.writeframes(np.round(audio * 32767).astype("<i2").tobytes())
+
+          for name, line, start, end in (
+              ("bhaiya-01-full-syllabus", "ये लो पूरा सिलेबस।", 0.42, 2.87),
+              ("bhaiya-02-save-it", "इसे सेव कर लो।", 2.94, 4.55),
+          ):
+              raw = model.gemini_tts_audio([line], voice=model.GEMINI_TTS_VOICE)
+              leading, trailing = model._speech_bounds(raw)
+              audio = np.asarray(raw[round(max(0, leading - .04)*sample_rate):
+                                     round(min(len(raw)/sample_rate, trailing + .08)*sample_rate)], dtype=np.float32)
+              peak = float(np.max(np.abs(audio))) if audio.size else 0
+              if peak < .005 or not np.isfinite(audio).all():
+                  raise RuntimeError("The locked voice returned no usable speech")
+              audio *= .82/peak
+              write(output / (name + ".wav"), audio)
+              if len(audio) > round((end-start)*sample_rate):
+                  raise RuntimeError("Speech window exceeded; clean isolated takes were retained")
+              offset = round(start*sample_rate)
+              mix[offset:offset+len(audio)] = audio
+          write(output / "Postal_Edge_Bhaiya_Dialogue_6_4s.wav", mix)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postal-edge-bhaiya-dialogue
+          path: dialogue/*.wav
+          if-no-files-found: error
