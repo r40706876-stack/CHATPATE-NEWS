@@ -146,21 +146,33 @@ def actor(img,golu,index,x,y,scale,gesture,action,shape=None):
 def stage(index):
     panel=STAGE.copy()
     if index<15:
-        caption,value="सिलेबस 2027","अंक-विभाजन"
+        caption,value="PO Guide Part I","46 अंक?"
     elif index<65:
         caption,value="PO Guide Part I","46 अंक"
     elif index<89:
         caption,value="Postman","+50 अंक"
     else:
-        caption,value="रिवीजन के लिए","सेव करें"
+        caption,value="Postman कुल","150 अंक"
     box(panel,(211,127,641,282),31,"#E4C3A8")
     box(panel,(211,120,641,275),31,"#FFF8E9","#DEA779",3)
     label(panel,(426,158),caption,35,"#60372E","m")
     label(panel,(426,222),value,61,GREEN if index>=89 else RED,"m")
+    draw=ImageDraw.Draw(panel)
+    for x,y,strength,side in (
+        (627,200,pulse(index,18,4,4,11),-1),
+        (225,211,pulse(index,66,4,4,11),1),
+    ):
+        if strength:
+            radius=10+round((1-strength)*12)
+            tone=tuple(round(a+(b-a)*strength) for a,b in zip((255,248,233),(221,111,19)))
+            draw.ellipse((x-radius,y-radius,x+radius,y+radius),outline=tone,width=4)
+            draw.ellipse((x-4,y-4,x+4,y+4),fill=tone)
+            for offset in (-1,1):
+                draw.line((x+side*15,y+offset*13,x+side*23,y+offset*19),fill=tone,width=3)
 
     movement=math.sin(index*math.tau/58)
-    p=max(pulse(index,13,10,27,10),pulse(index,87,10,22,12))
-    g=max(pulse(index,63,8,12,9),pulse(index,87,10,22,12))
+    p=pulse(index,13,8,27,10)
+    g=pulse(index,61,8,12,9)
     speaking=tuple(mouths[index]) if mouths[index,1]>=3 else None
     actor(panel,True,index,-13+g*9,67-movement*3-g*8,.65,
           "pointright" if g>.1 else "open",.12+.83*g)
@@ -171,26 +183,36 @@ def stage(index):
 def main(index):
     img=DATA.copy()
     if index<15:
-        title="किस टॉपिक से कितने अंक?"
+        title="PO Guide Part I से 46 अंक?"
     elif index<65:
         title="MTS में PO Guide Part I से 46 अंक"
     elif index<89:
         title="Postman के लिए अतिरिक्त 50 अंक"
     else:
-        title="पूरा अंक-विभाजन सेव करें"
+        title="MTS और Postman का अंक-विभाजन"
     label(img,(500,269),title,49,"#FFFFFF","m")
     if 15<=index<65:
-        strength=pulse(index,14,6,32,13)
+        strength=pulse(index,18,4,5,18)
         color=tuple(round(a+(b-a)*strength) for a,b in zip((255,250,245),(255,239,181)))
         ImageDraw.Draw(img).rectangle((LEFT+2,814,RIGHT-2,874),fill=color)
         box(img,(RIGHT-94,820,RIGHT-24,868),13,GOLD)
         label(img,(LEFT+28,844),"PO Guide Part I",37)
-        label(img,(RIGHT-59,844),"46",42,GREEN,"m")
+        label(img,(RIGHT-59,844),"46",42+round(strength*8),GREEN,"m")
     elif 65<=index<89:
-        box(img,(RIGHT-306,1083,RIGHT-15,1132),13,GOLD)
-        label(img,(RIGHT-28,1107),"अतिरिक्त 50 अंक",38,RED,"r")
-    elif 89<=index<128:
-        box(img,(LEFT,1478,RIGHT,1564),24,None,GOLD,3)
+        strength=pulse(index,65,5,6,12)
+        tint=tuple(round(a+(b-a)*strength) for a,b in zip((249,223,217),(255,218,118)))
+        box(img,(RIGHT-306,1083,RIGHT-15,1132),13,tint)
+        label(img,(RIGHT-28,1107),"अतिरिक्त 50 अंक",38+round(strength*4),RED,"r")
+    elif 88<=index<133:
+        strength=pulse(index,88,5,25,13)
+        if strength:
+            color=tuple(round(a+(b-a)*strength) for a,b in zip((166,9,39),(135,15,28)))
+            box(img,(LEFT,1478,RIGHT,1564),24,color,GOLD,3+round(strength*4))
+            draw=ImageDraw.Draw(img)
+            y=1502-round(strength*5)
+            draw.line([(107,y+36),(107,y),(132,y),(132,y+36),(120,y+27),(107,y+36)],
+                      fill=GOLD,width=4,joint="curve")
+            label(img,(157,1522),"सेव करें  •  GDS साथियों को भेजें",40,"#FFFFFF")
     paint_panel(img,stage(index),(74,338))
     return img
 
@@ -251,7 +273,7 @@ assert len(raw)==length*2 and raw[:length]==raw[length:], "Decoded loop join dif
 print("Verified seamless loop: first and last decoded video frames match.")
 print(f"Bhaiya lip shapes active across {int((mouths[:,1]>3).sum())} voiced frames. Golu always closed.")
 sheet=Image.new("RGB",(648,768))
-for i,n in enumerate([0,38,74,104,156,191]):
+for i,n in enumerate([0,22,70,100,156,191]):
     sheet.paste(frame(n).resize((216,384),Image.Resampling.LANCZOS),(i%3*216,i//3*384))
 sheet.save(OUT/"review.jpg",quality=84)
 memory=io.BytesIO()
