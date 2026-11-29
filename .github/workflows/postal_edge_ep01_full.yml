@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 finished edition
+name: Postal Edge EP 01 document-safe final
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -51,7 +51,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the complete episode with distinct locations and timed transitions
+      - name: Render full-width official excerpts with no clipped columns
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'

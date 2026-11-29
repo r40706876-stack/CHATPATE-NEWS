@@ -132,28 +132,38 @@ def proof_images(key):
 
 def proof(im,t,key,title,note):
     heading(im,title,note)
-    page,header,line=proof_images(key)
-    panel(im,(101,479,979,1460),"#f8e9d7")
+    _,header,line=proof_images(key)
+    draft=key=="draft27"
+    panel(im,(102,472,978,1460),"#f8eddf")
     d=ImageDraw.Draw(im)
-    box(d,(143,513,947,557),"#e2c3a5",9)
-    type_line(d,"डाक विभाग का दस्तावेज़",545,545,27,RED)
-    zoom=ease((t-.11)/.64)
-    thumbnail=ImageOps.contain(page,(round(330-41*zoom),428),Image.Resampling.LANCZOS)
-    im.alpha_composite(thumbnail,(152,584))
-    pic=ImageOps.contain(header,(449,224),Image.Resampling.LANCZOS)
-    im.alpha_composite(pic,(477,611))
-    d=ImageDraw.Draw(im)
-    type_line(d,"संबंधित लाइन",703,896,43,RED)
-    d.line((477,919,925,919),fill="#c09877",width=3)
-    crop=ImageOps.contain(line,(round(747+70*zoom),249),Image.Resampling.LANCZOS)
-    xx=(W-crop.width)//2
-    yy=round(1067+11*(1-zoom))
-    im.alpha_composite(crop,(xx,yy))
-    d=ImageDraw.Draw(im)
-    box(d,(xx-7,yy-7,xx+crop.width+7,yy+crop.height+7),None,10,"#a85c44",4)
-    info="अंतिम फैसला 2027 की अधिसूचना से" if key=="draft27" else "GDS से Postman के लिए 4 साल की सेवा"
-    type_line(d,info,540,1392,40,RED,809)
+    box(d,(144,520,936,594),"#ecdac2",11)
+    source="मूल ड्राफ्ट · पृष्ठ 5 · खंड (b)" if draft else "मूल विभागीय दस्तावेज़ का अंश"
+    type_line(d,source,540,570,37,RED,754)
 
+    if draft:
+        type_line(d,"W-17/40/2026-SPN-I-DOP",540,647,27,"#755242",812)
+        max_height=661
+        yy=676
+    else:
+        head=ImageOps.contain(header,(785,255),Image.Resampling.LANCZOS)
+        im.alpha_composite(head,((W-head.width)//2,622))
+        d=ImageDraw.Draw(im)
+        type_line(d,"GDS से Postman • 4 साल",540,977,59,RED,821)
+        max_height=212
+        yy=1047
+
+    p=ease((t-.03)/.36)
+    width=round((750 if draft else 798)+20*p)
+    crop=ImageOps.contain(line,(width,max_height),Image.Resampling.LANCZOS)
+    xx=(W-crop.width)//2
+    yy+=round(9*(1-p))
+    d=ImageDraw.Draw(im)
+    box(d,(xx-11,yy-11,xx+crop.width+11,yy+crop.height+11),"#fffaf2",11,"#caa786",3)
+    im.alpha_composite(crop,(xx,yy))
+    info="अंतिम फैसला 2027 की अधिसूचना से" if draft else "यह छूट उसी भर्ती वर्ष के लिए थी"
+    d=ImageDraw.Draw(im)
+    type_line(d,info,540,1395,38,RED,807)
+    
 def question(im,t):
     heading(im,"Postman के लिए 4 साल हुए तो?","पिछले सालों के आदेश देखते हैं")
     y=round(482+18*(1-ease(t/.27)))
