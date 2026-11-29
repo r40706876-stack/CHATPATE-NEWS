@@ -1,0 +1,51 @@
+name: Postal Edge voiced syllabus reel
+on:
+  push:
+    branches: [preview/postal-syllabus-dialogue-20261129]
+    paths: [.github/workflows/postal_syllabus_voiced_20261129.yml]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_syllabus_voiced_20261129.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          persist-credentials: false
+          path: core
+          sparse-checkout: |
+            postal_edge_puppet.py
+            postal_edge_lip_shapes.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: postal-edge-bhaiya-dialogue
+          path: speech
+          run-id: 46216434704
+          github-token: ${{ github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Set up the renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-core
+          python -m pip install -q pillow scipy
+      - name: Render and validate the 6.4-second loop
+        env:
+          PYTHONPATH: core
+        run: python oneoffs/postal_syllabus_voiced_20261129.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postal-edge-voiced-syllabus-reel
+          path: syllabus_output/*
+          if-no-files-found: error
