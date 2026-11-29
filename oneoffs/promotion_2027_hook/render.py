@@ -110,170 +110,118 @@ def soundtrack(voice_script):
         target.writeframes((np.clip(mix,-.98,.98)*32767).astype("<i2").tobytes())
     return mouth,positions,impact,first_end,second+len(b)/SR
 
+
 def backdrop(path):
-    src=ImageOps.fit(Image.open(path).convert("RGB"),(W,H),centering=(.51,.49))
-    src=src.filter(ImageFilter.GaussianBlur(2.2))
-    px=np.asarray(src,dtype=np.float32)
-    y=np.linspace(0,1,H)[:,None]
-    x=np.linspace(-1,1,W)[None,:]
-    warm=(.08+.28*np.maximum(0,(y-.55)/.45))[:,:,None]
-    px=px*(1-warm)+np.array([255,232,201])*warm
-    shade=(.16*x**2+.14*np.maximum(0,(.50-y)/.50))[:,:,None]
-    return Image.fromarray(np.uint8(np.clip(px*(1-shade)+np.array([101,48,39])*shade,0,255))).convert("RGBA")
+    photo=ImageOps.fit(Image.open(path).convert("RGB"),(W,H),centering=(.53,.48))
+    px=np.asarray(photo.filter(ImageFilter.GaussianBlur(5)),dtype=np.float32)
+    x=np.linspace(-1,1,W,dtype=np.float32)[None,:]
+    y=np.linspace(-1,1,H,dtype=np.float32)[:,None]
+    luminance=px[:,:,0]*.25+px[:,:,1]*.61+px[:,:,2]*.14
+    px=.70*px+.30*luminance[:,:,None]
+    lamplight=np.exp(-((x+.45)*1.7)**2-((y+.35)*1.7)**2)[:,:,None]
+    falloff=(.15*x*x+.10*y*y+.19*np.maximum(0,(-y-.28)/.72))[:,:,None]
+    px=px*(1-falloff)+np.array([42,22,17])*falloff
+    px=px+(np.array([20,13,4])*lamplight)
+    return Image.fromarray(np.clip(px,0,255).astype(np.uint8)).convert("RGBA")
 
 def box(draw,xy,fill,r=26,stroke=None,w=2):
     draw.rounded_rectangle(xy,radius=r,fill=fill,outline=stroke,width=w)
 
-def shadowed(im,bounds,fill,r=24,opacity=88):
-    x,y,right,bottom=bounds
-    shadow=Image.new("RGBA",(right-x+56,bottom-y+56))
-    box(ImageDraw.Draw(shadow),(19,18,right-x+19,bottom-y+18),(53,26,29,opacity),r)
-    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(12)),(x-16,y-8))
-    box(ImageDraw.Draw(im),bounds,fill,r)
-
-NAVY="#24324b"
-
-@lru_cache(maxsize=4)
-def datecard(day,active):
-    im=Image.new("RGBA",(440,388))
-    d=ImageDraw.Draw(im)
-    box(d,(13,25,430,379),"#c4a68c",31)
-    box(d,(12,16,429,367),PAPER,31,"#e4c395",4)
-    box(d,(14,17,427,111),RED if active else RED_DARK,29)
-    d.rectangle((14,79,427,111),fill=RED if active else RED_DARK)
-    label(d,"जनवरी",(220,83),52,"#fff8ec",True)
-    label(d,str(day),(220,254),164,RED if active else NAVY)
-    label(d,"2024",(220,327),59,INK)
-    for x in (91,348):
-        d.ellipse((x-18,46,x+18,79),fill="#69172a")
-        d.arc((x-11,2,x+11,70),1,290,fill="#c8a56e",width=11)
-        d.arc((x-12,1,x+7,65),-40,192,fill="#ffe4a4",width=5)
-    return im
-
-def paste_card(im,day,x,y,scale,tilt,active):
-    art=datecard(day,active)
-    art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS).rotate(tilt,Image.Resampling.BICUBIC,expand=True)
-    at=(round(x-art.width/2),round(y-art.height/2))
-    shade=Image.new("RGBA",art.size,"#5b3029")
-    shade.putalpha(art.getchannel("A").point(lambda a:a*2//5).filter(ImageFilter.GaussianBlur(13)))
-    im.alpha_composite(shade,(at[0]+12,at[1]+23))
-    im.alpha_composite(art,at)
-
-def stamp(im,t,impact):
-    age=t-impact
-    arrival=ease(age/.23)
-    art=Image.new("RGBA",(441,100))
+@lru_cache(maxsize=1)
+def calendar_base():
+    art=Image.new("RGBA",(874,488))
     d=ImageDraw.Draw(art)
-    box(d,(5,5,436,95),GOLD,18,"#af572c",4)
-    box(d,(14,13,427,87),"#fff2cf",12,"#c97c3c",3)
-    label(d,"सिर्फ़ 1 दिन का फर्क",(220,71),53,RED_DARK,True)
-    art=art.rotate(-8+23*(1-arrival),Image.Resampling.BICUBIC,expand=True)
-    art.putalpha(art.getchannel("A").point(lambda a:round(a*arrival)))
-    im.alpha_composite(art,(round(513-art.width/2),round(785-art.height/2-45*(1-arrival))))
+    box(d,(20,31,853,476),"#b89070",34)
+    for y in (464,468,472):
+        d.line((68,y,804,y),fill="#e2c1a3",width=1)
+    box(d,(18,13,855,464),"#fcf3e6",34,"#d4ab83",2)
+    box(d,(18,13,855,131),"#681e2a",34)
+    d.rectangle((18,99,855,131),fill="#681e2a")
+    d.line((18,132,855,132),fill="#dfab70",width=3)
+    d.line((437,176,437,421),fill="#d7bfaa",width=2)
+    for x in (99,775):
+        d.ellipse((x-16,37,x+16,66),fill="#431922")
+        d.arc((x-10,0,x+10,55),0,285,fill="#e2bd87",width=9)
+    label(d,"MTS की जॉइनिंग डेट",(437,93),49,"#fff4e3",True)
+    return art
+
+def calendar(im,t,impact,second):
+    cue=ease((t-impact+.10)/.24)
+    hold=1-ease((t-second+.22)/.42)
+    lift=pulse(t,impact,.31)
+    art=calendar_base().copy()
+    d=ImageDraw.Draw(art)
+    focus=cue*hold
+    if focus>0:
+        accent=(round(252-4*focus),round(243-16*focus),round(230-12*focus))
+        box(d,(454,150,823,436),accent,20)
+        line=round(487+298*focus)
+        d.line((487,416,line,416),fill="#b44f47",width=4)
+    for x,day in ((227,"1"),(644,"2")):
+        ink="#9d2a39" if day=="2" and focus>.11 else "#392821"
+        label(d,day,(x,311),172,ink)
+        label(d,"जनवरी",(x,369),50,ink,True)
+        label(d,"2024",(x,421),43,"#69473c")
+    # A slim page edge rolls over the selected date without hiding its numeral.
+    age=(t-impact+.16)/.30
+    if 0<age<1:
+        swing=math.sin(math.pi*age)
+        h=round(70*swing)
+        flap=Image.new("RGBA",art.size)
+        fd=ImageDraw.Draw(flap)
+        fd.polygon(((459,150),(819,150),(808,148+h),(472,154+h)),fill=(255,248,227,round(180*swing)))
+        fd.line((472,154+h,808,148+h),fill=(184,136,100,round(145*swing)),width=3)
+        art.alpha_composite(flap)
+    scale=1+.021*lift-.08*(1-hold)
+    art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS)
+    art=art.rotate(-1.55*(1-ease(t/.30))+.44*lift,resample=Image.Resampling.BICUBIC,expand=True)
+    y=545-21*lift-30*(1-hold)
+    xy=(round(540-art.width/2),round(y-art.height/2))
+    shade=Image.new("RGBA",art.size,(42,17,14))
+    shade.putalpha(art.getchannel("A").point(lambda a:int(a*.45)).filter(ImageFilter.GaussianBlur(17)))
+    im.alpha_composite(shade,(xy[0]+9,xy[1]+25))
+    im.alpha_composite(art,xy)
 
 def cast(im,golu,t,mouth,positions,first_end,second_end,impact):
     start,second=positions
-    entry=ease((t-(second-.37))/.38)
+    entry=ease((t-second+.39)/.45)
     if golu and entry==0:
         return
-    hit=pulse(t,impact,.48)
-    question=pulse(t,second,.55)
+    hit=pulse(t,impact,.53)
+    ask=pulse(t,second,.51)
     speaking=(second<=t<second_end) if golu else (start<=t<first_end)
-    width=400 if golu else round(486-49*entry)
-    baseline=1612-8*hit-(17*question if golu else 0)
-    x=(-108+entry*407) if golu else 523+183*entry
-    art_h=round(width*520/340)
-    shade=Image.new("RGBA",(295,54))
-    ImageDraw.Draw(shade).ellipse((15,9,279,42),fill=(71,45,36,133))
-    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(10)),(round(x-147),round(baseline-36)))
-    gaze=(.65 if golu else (-.59 if entry>.5 else -.13))
-    action=("raise" if speaking else "chin") if golu else ("pointup" if t>=impact and t<second-.25 else "open")
-    mood=("surprise" if t<second+.40 else "think") if golu else ("surprise" if impact<=t<impact+.37 else "think" if impact+.37<=t<second else "rest")
-    art=puppet(golu,t,(1-entry)*.63 if golu else 0,gaze,mouth if speaking else None,mood,
-               (.69+.25*max(hit,question),action),gaze,.17*question,.24+.27*hit)
-    art=art.resize((width,art_h),Image.Resampling.LANCZOS)
-    im.alpha_composite(art,(round(x-width/2),round(baseline-art_h)))
+    width=414 if golu else round(518-71*entry)
+    x=-75+370*entry if golu else 526+191*entry
+    foot=1624-(12*ask if golu else 8*hit)
+    height=round(width*520/340)
+    shadow=Image.new("RGBA",(362,75))
+    ImageDraw.Draw(shadow).ellipse((25,15,335,57),fill=(66,37,32,152))
+    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(12)),(round(x-181),round(foot-54)))
+    glance=.67 if golu else (-.44 if entry>.46 else -.08-.18*hit)
+    gesture=("raise" if speaking else "chin") if golu else ("pointup" if impact<=t<second-.63 else "open")
+    mood=("surprise" if t<second+.30 else "think") if golu else ("think" if impact<=t<second-.16 else "rest")
+    sprite=puppet(golu,t,.43*(1-entry) if golu else 0,glance,mouth if speaking else None,mood,
+                  (.65+.24*max(hit,ask),gesture),glance,.14*ask if golu else 0,.20+.18*hit)
+    sprite=sprite.resize((width,height),Image.Resampling.LANCZOS)
+    im.alpha_composite(sprite,(round(x-width/2),round(foot-height)))
 
-def quote(im,t,impact,second):
+def caption(im,t,impact,second):
     if t<impact:
-        parts=("सिर्फ़ ","एक दिन"," की कमी…")
-        speaker="डाकिया भैया"
+        text=("सिर्फ़ ","एक दिन"," की कमी…")
     elif t<second:
-        parts=("और प्रमोशन ","एक साल"," लेट?")
-        speaker="डाकिया भैया"
+        text=("और प्रमोशन ","एक साल"," लेट?")
     else:
-        parts=("वो ","कैसे"," भैया?")
-        speaker="गोलू"
-    shadowed(im,(124,1431,925,1544),PAPER,21,85)
-    d=ImageDraw.Draw(im)
-    box(d,(438,1413,610,1462),NAVY if t>=second else RED,16)
-    label(d,speaker,(524,1448),29,PAPER,True)
-    f=font(52,True)
-    widths=[d.textlength(p,font=f) for p in parts]
-    x=524-sum(widths)/2
-    for i,(p,w) in enumerate(zip(parts,widths)):
-        if i==1:
-            box(d,(round(x)-3,1481,round(x+w)+3,1526),GOLD,7)
-        d.text((round(x),1516),p,font=f,fill=INK,anchor="ls")
-        x+=w
-
-@lru_cache(maxsize=1)
-def tension_overlay():
-    x=np.linspace(-1,1,W,dtype=np.float32)[None,:]
-    y=np.linspace(-1,1,H,dtype=np.float32)[:,None]
-    radius=np.sqrt((x*.90)**2+((y+.16)*.83)**2)
-    opacity=np.clip((radius-.35)*170,0,138).astype(np.uint8)
-    layer=Image.new("RGBA",(W,H),(83,22,29))
-    layer.putalpha(Image.fromarray(opacity))
-    return layer
-
-def warning_light(im,t,impact,release):
-    tension=(.32*ease(t/.87)+.49*pulse(t,impact-.10,.53))*(1-ease((t-release+.52)/.42))
-    if tension<.004:
-        return
-    shadow=tension_overlay().copy()
-    shadow.putalpha(shadow.getchannel("A").point([round(tension*i) for i in range(256)]))
-    im.alpha_composite(shadow)
-
-def turning_page(im,x,y,t,impact):
-    span=.24
-    p=(t-impact+.17)/span
-    if not 0 < p < 1:
-        return
-    # A loose sheet hinges upward. The underlying year stays visible.
-    width=379
-    swing=math.sin(math.pi*p)
-    height=round(139*swing)
-    layer=Image.new("RGBA",(width+72,190))
+        text=("वो ","कैसे"," भैया?")
+    layer=Image.new("RGBA",(W,H))
     d=ImageDraw.Draw(layer)
-    turn=round(39*p)
-    opacity=round(213*swing)
-    d.polygon(((19,149),(width+19,149),(width+turn,149-height),(turn+37,149-height)),
-              fill=(255,238,200,opacity))
-    d.line(((turn+37,149-height),(width+turn,149-height)),fill=(255,222,159,round(238*swing)),width=4)
-    for i in range(4):
-        left=24+i*13
-        yy=147-i*34
-        d.line((left,yy,left-13,yy+26),fill=(255,196,111,round((105-13*i)*swing)),width=3)
-    im.alpha_composite(layer,(round(x-width/2-15),round(y-175)))
-
-def strike_lines(im,x,y,t,impact):
-    k=(t-impact)/.34
-    if not 0<=k<1:
-        return
-    art=Image.new("RGBA",(560,470))
-    d=ImageDraw.Draw(art)
-    fade=(1-k)**1.4
-    for n in range(11):
-        theta=n*math.tau/11+.23
-        start=165+47*k
-        end=start+15+22*fade
-        x0=280+math.cos(theta)*start
-        y0=222+math.sin(theta)*start*.84
-        x1=280+math.cos(theta)*end
-        y1=222+math.sin(theta)*end*.84
-        d.line((x0,y0,x1,y1),fill=(255,200,108,round(201*fade)),width=round(2+3*fade))
-    im.alpha_composite(art,(round(x-280),round(y-222)))
+    box(d,(113,1429,959,1534),(45,24,21,223),27,(232,194,153,156),2)
+    fontface=font(51,True)
+    widths=[d.textlength(chunk,font=fontface) for chunk in text]
+    x=536-sum(widths)/2
+    for i,(chunk,w) in enumerate(zip(text,widths)):
+        d.text((round(x),1492),chunk,font=fontface,fill="#ffd18b" if i==1 else "#fff5e9",anchor="ls")
+        x+=w
+    im.alpha_composite(layer)
 
 def effect_mix(speech,impact,second):
     mix=speech.copy()*.92
@@ -282,17 +230,17 @@ def effect_mix(speech,impact,second):
         i=round(start*SR)
         stop=min(i+len(shape),len(mix))
         mix[i:stop]+=shape[:stop-i]
-    for tick in (.32,.71,1.09):
+    for tick in (.59,):
         t=np.arange(round(.044*SR))/SR
         shape=(np.sin(t*math.tau*1007)*.020 + rng.uniform(-.007,.007,len(t)))*np.exp(-t*112)*np.minimum(t/.003,1)
         add(tick,shape)
     t=np.arange(round(.34*SR))/SR
-    bell=np.sin(math.tau*(73*t-42*t*t))*.070*np.exp(-t*12)*np.minimum(t/.009,1)
+    bell=np.sin(math.tau*(73*t-42*t*t))*.053*np.exp(-t*12)*np.minimum(t/.009,1)
     add(impact,bell)
     t=np.arange(round(.22*SR))/SR
     noise=rng.normal(0,1,len(t))
     rustle=np.convolve(noise,[.4,.3,.17,.09,.04],mode="same")
-    add(impact-.19,.032*rustle*np.sin(math.pi*t/.22)**1.8)
+    add(impact-.19,.020*rustle*np.sin(math.pi*t/.22)**1.8)
     t=np.arange(round(.13*SR))/SR
     add(second-.08,.015*np.sin(math.tau*(205*t+110*t*t))*np.sin(math.pi*t/.13)**2)
     peak=np.max(np.abs(mix))
@@ -300,40 +248,22 @@ def effect_mix(speech,impact,second):
 
 def frame(background,t,mouth,positions,impact,first_end,second_end):
     _,second=positions
-    zoom=1+.048*ease(t/.83)+.045*pulse(t,impact-.028,.29)
-    source=(round(W*(1-1/zoom)/2),round(H*(1-1/zoom)*.41))
-    im=background.crop((source[0],source[1],source[0]+round(W/zoom),source[1]+round(H/zoom))).resize((W,H),Image.Resampling.BICUBIC)
-    warning_light(im,t,impact,second)
+    zoom=1+.054*ease(t/1.3)+.021*pulse(t,impact,.36)
+    ox=round(W*(1-1/zoom)*.46)
+    oy=round(H*(1-1/zoom)*.42)
+    im=background.crop((ox,oy,ox+round(W/zoom),oy+round(H/zoom))).resize((W,H),Image.Resampling.BICUBIC)
     d=ImageDraw.Draw(im)
-    shadowed(im,(72,125,1000,196),PAPER,21,66)
-    d=ImageDraw.Draw(im)
-    label(d,"POSTAL EDGE",(223,174),32,RED_DARK)
-    label(d,"postaledge.in",(841,174),32,INK)
-    box(d,(313,227,766,300),NAVY,28)
-    label(d,"GDS",(391,275),37,PAPER)
-    d.line((445,257,490,257),fill=GOLD,width=4)
-    d.polygon(((482,248),(496,257),(482,266)),fill=GOLD)
-    label(d,"MTS • 2027",(616,275),37,GOLD)
-    motion=pulse(t,.27,.48)
-    kick=pulse(t,impact,.48)
-    split=ease((t-.06)/.31)
-    closing=ease((t-second+.25)/.46)
-    paste_card(im,1,343-33*split-11*closing,528+11*motion-37*closing,.93-.06*closing,7-5*split+2*motion,False)
-    j=t-impact
-    shake=12*math.sin(j*59)*math.exp(-j*16) if 0<=j<.26 else 0
-    right=728+32*split+11*closing+shake
-    height=532-21*motion-37*closing-34*kick
-    paste_card(im,2,right,height,.93-.06*closing+.065*kick,-7+5*split-5*motion+shake*.28,t>=impact)
-    strike_lines(im,right,height,t,impact)
-    turning_page(im,right,height,t,impact)
-    if impact<t<second:
-        stamp(im,t,impact)
-    if closing>.39:
-        shadowed(im,(272,715,805,793),PAPER,22,60)
-        label(ImageDraw.Draw(im),"सर्विस कब तक गिनेगी?",(539,772),49,RED_DARK,True)
+    box(d,(104,135,976,242),"#f9eddf",22)
+    d.line((135,226,945,226),fill="#d3aa84",width=1)
+    label(d,"POSTAL EDGE",(259,199),34,"#722739")
+    label(d,"postaledge.in",(826,198),30,"#49352b")
+    calendar(im,t,impact,second)
+    if t>=second+.20:
+        box(ImageDraw.Draw(im),(295,767,786,824),"#f9eddf",15)
+        label(ImageDraw.Draw(im),"सर्विस कब तक गिनेगी?",(540,806),37,"#68352f",True)
     cast(im,False,t,mouth,positions,first_end,second_end,impact)
     cast(im,True,t,mouth,positions,first_end,second_end,impact)
-    quote(im,t,impact,second)
+    caption(im,t,impact,second)
     return im.convert("RGB")
 
 
@@ -354,7 +284,7 @@ def main():
             track.writeframes((enhanced*32767).astype("<i2").tobytes())
     else:
         mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
-    target=OUT/"Postal_Edge_EP01_Hook_Impact.mp4"
+    target=OUT/"Postal_Edge_EP01_Hook_Premium.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
