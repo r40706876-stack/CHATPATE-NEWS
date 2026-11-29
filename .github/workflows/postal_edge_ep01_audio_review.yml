@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 speech review
+name: Postal Edge EP 01 final dialogue and cut review
 on:
   push:
     branches: ['preview/promotion-2027-hook']
