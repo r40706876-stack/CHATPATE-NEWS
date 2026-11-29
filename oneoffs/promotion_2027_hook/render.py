@@ -10,7 +10,7 @@ import wave
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from postal_edge_lip_shapes import measure_mouth
-from postal_edge_puppet import puppet
+from hook_puppet import puppet
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
 OUT = Path.cwd() / "promotion-hook-out"
@@ -194,29 +194,45 @@ def calendar(im,t,impact,second):
     xy=(round(540-art.width/2),round(y-art.height/2))
     shade=Image.new("RGBA",art.size,(42,17,14))
     shade.putalpha(art.getchannel("A").point(lambda a:int(a*.45)).filter(ImageFilter.GaussianBlur(17)))
+    d=ImageDraw.Draw(im)
+    rope_left=round(540-art.width*.38)
+    rope_right=round(540+art.width*.38)
+    for x in (rope_left,rope_right):
+        d.line((x,177,x,xy[1]+35),fill="#503328",width=8)
+        d.line((x-1,177,x-1,xy[1]+35),fill="#d4ad81",width=3)
     im.alpha_composite(shade,(xy[0]+9,xy[1]+25))
     im.alpha_composite(art,xy)
 
 def cast(im,golu,t,mouth,positions,first_end,second_end,impact):
     start,second=positions
-    entry=ease((t-second+.39)/.45)
+    entry=ease((t-second+.63)/.48)
     if golu and entry==0:
         return
-    hit=pulse(t,impact,.53)
+    date_reaction=ease((t-OPENING_HIT+.02)/.14)*(1-ease((t-OPENING_HIT-.53)/.30))
     ask=pulse(t,second,.51)
     speaking=(second<=t<second_end) if golu else (start<=t<first_end)
-    width=414 if golu else round(518-71*entry)
+    width=382 if golu else round(481-51*entry)
     x=-75+370*entry if golu else 526+191*entry
-    foot=1624-(12*ask if golu else 8*hit)
+    foot=1494-(14*ask if golu else 8*date_reaction)
     height=round(width*520/340)
     shadow=Image.new("RGBA",(362,75))
     ImageDraw.Draw(shadow).ellipse((25,15,335,57),fill=(66,37,32,152))
     im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(12)),(round(x-181),round(foot-54)))
-    glance=.67 if golu else (-.44 if entry>.46 else -.08-.18*hit)
-    gesture=("raise" if speaking else "chin") if golu else ("pointup" if impact<=t<second-.63 else "open")
-    mood=("surprise" if t<second+.30 else "think") if golu else ("think" if impact<=t<second-.16 else "rest")
-    sprite=puppet(golu,t,.43*(1-entry) if golu else 0,glance,mouth if speaking else None,mood,
-                  (.65+.24*max(hit,ask),gesture),glance,.14*ask if golu else 0,.20+.18*hit)
+    turn=ease((t-second+.18)/.16)
+    if golu:
+        glance=.54+.32*turn
+        gaze_up=(1-turn)*.89
+        gesture="raise" if speaking else "chin"
+        mood="surprise" if t<second+.29 else "think"
+        arm=.56+.17*ask
+    else:
+        glance=(-.52 if entry>.53 else -.09)+.66*date_reaction
+        gaze_up=.85*date_reaction
+        gesture="pointup" if date_reaction>.13 else "open"
+        mood="surprise" if date_reaction>.60 else "rest"
+        arm=.50+.39*date_reaction
+    sprite=puppet(golu,t,.51*(1-entry) if golu else 0,glance,mouth if speaking else None,mood,
+                  (arm,gesture),glance,.13*ask if golu else 0,.14+.21*date_reaction,gaze_up=gaze_up)
     sprite=sprite.resize((width,height),Image.Resampling.LANCZOS)
     im.alpha_composite(sprite,(round(x-width/2),round(foot-height)))
 
@@ -229,12 +245,12 @@ def caption(im,t,impact,second):
         text=("वो ","कैसे"," भैया?")
     layer=Image.new("RGBA",(W,H))
     d=ImageDraw.Draw(layer)
-    box(d,(113,1429,959,1534),(45,24,21,223),27,(232,194,153,156),2)
+    box(d,(113,1518,959,1609),(45,24,21,223),27,(232,194,153,156),2)
     fontface=font(51,True)
     widths=[d.textlength(chunk,font=fontface) for chunk in text]
     x=536-sum(widths)/2
     for i,(chunk,w) in enumerate(zip(text,widths)):
-        d.text((round(x),1492),chunk,font=fontface,fill="#ffd18b" if i==1 else "#fff5e9",anchor="ls")
+        d.text((round(x),1578),chunk,font=fontface,fill="#ffd18b" if i==1 else "#fff5e9",anchor="ls")
         x+=w
     im.alpha_composite(layer)
 
@@ -245,7 +261,7 @@ def effect_mix(speech,impact,second):
         i=round(start*SR)
         stop=min(i+len(shape),len(mix))
         mix[i:stop]+=shape[:stop-i]
-    for tick in (.59,):
+    for tick in (.28,.43):
         t=np.arange(round(.044*SR))/SR
         shape=(np.sin(t*math.tau*1007)*.020 + rng.uniform(-.007,.007,len(t)))*np.exp(-t*112)*np.minimum(t/.003,1)
         add(tick,shape)
@@ -257,7 +273,7 @@ def effect_mix(speech,impact,second):
     t=np.arange(round(.22*SR))/SR
     noise=rng.normal(0,1,len(t))
     rustle=np.convolve(noise,[.4,.3,.17,.09,.04],mode="same")
-    add(OPENING_HIT-.12,.020*rustle*np.sin(math.pi*t/.22)**1.8)
+    add(OPENING_HIT+.017,.012*rustle*np.sin(math.pi*t/.22)**1.8)
     t=np.arange(round(.13*SR))/SR
     add(second-.08,.015*np.sin(math.tau*(205*t+110*t*t))*np.sin(math.pi*t/.13)**2)
     peak=np.max(np.abs(mix))
@@ -265,16 +281,16 @@ def effect_mix(speech,impact,second):
 
 def frame(background,t,mouth,positions,impact,first_end,second_end):
     _,second=positions
-    zoom=1+.049*ease(t/1.3)+.067*opening_energy(t)+.013*pulse(t,impact,.36)
+    punch=ease((t-OPENING_HIT)/.085)*(1-ease((t-OPENING_HIT-.50)/.32))
+    zoom=1+.028*ease(t/.52)+.056*punch
     ox=round(W*(1-1/zoom)*.46)
     oy=round(H*(1-1/zoom)*.42)
     im=background.crop((ox,oy,ox+round(W/zoom),oy+round(H/zoom))).resize((W,H),Image.Resampling.BICUBIC)
-    d=ImageDraw.Draw(im)
-    box(d,(104,135,976,242),"#f9eddf",22)
-    d.line((135,226,945,226),fill="#d3aa84",width=1)
-    label(d,"POSTAL EDGE",(259,199),34,"#722739")
-    label(d,"postaledge.in",(826,198),30,"#49352b")
     calendar(im,t,impact,second)
+    d=ImageDraw.Draw(im)
+    box(d,(104,145,976,209),"#f9eddf",14)
+    label(d,"POSTAL EDGE",(259,190),31,"#722739")
+    label(d,"postaledge.in",(826,189),28,"#49352b")
     if t>=second+.20:
         box(ImageDraw.Draw(im),(295,767,786,824),"#f9eddf",15)
         label(ImageDraw.Draw(im),"सर्विस कब तक गिनेगी?",(540,806),37,"#68352f",True)
@@ -301,7 +317,7 @@ def main():
             track.writeframes((enhanced*32767).astype("<i2").tobytes())
     else:
         mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
-    target=OUT/"Postal_Edge_EP01_Hook_Premium_Impact.mp4"
+    target=OUT/"Postal_Edge_EP01_Hook_Final.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",

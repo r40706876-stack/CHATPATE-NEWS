@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 premium opening impact
+name: Postal Edge EP 01 final character timing preview
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -48,7 +48,7 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render the timed opening impact with the existing voices
+      - name: Render the synchronized calendar and character performance
         working-directory: core
         env:
           PYTHONPATH: ${{ github.workspace }}/core
@@ -60,7 +60,7 @@ jobs:
       - name: Verify five seconds at 1080 by 1920
         working-directory: core/promotion-hook-out
         run: |
-          file=Postal_Edge_EP01_Hook_Premium_Impact.mp4
+          file=Postal_Edge_EP01_Hook_Final.mp4
           ffmpeg -v error -xerror -i "$file" -f null -
           ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of json "$file" > probe.json
           python - <<'PY'
@@ -84,8 +84,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Hook_Premium_Impact
-          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_Premium_Impact.mp4
+          name: Postal_Edge_EP01_Hook_Final
+          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_Final.mp4
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
