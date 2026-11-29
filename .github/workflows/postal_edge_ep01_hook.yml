@@ -1,0 +1,82 @@
+name: Postal Edge EP 01 five-second hook
+on:
+  push:
+    branches: ['preview/promotion-2027-hook']
+    paths: ['.github/workflows/postal_edge_ep01_hook.yml']
+permissions:
+  contents: read
+jobs:
+  hook:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set up the approved Postal Edge assets
+        run: |
+          if ! command -v ffmpeg || ! test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          fi
+          python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+          unzip -j core/previews/postal-office-scene-assets.zip '*office*.jpg' -d reference/office
+      - name: Render the five-second hook with both locked voices
+        working-directory: core
+        env:
+          PYTHONPATH: ${{ github.workspace }}/core
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python -u ../production/oneoffs/promotion_2027_hook/render.py \
+            ../reference/office/office1.jpg \
+            ../reference/oneoffs/postal_recruitment_two_voices/render.py
+      - name: Verify five seconds at 1080 by 1920
+        working-directory: core/promotion-hook-out
+        run: |
+          file=Postal_Edge_EP01_Hook_5s.mp4
+          ffmpeg -v error -xerror -i "$file" -f null -
+          ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of json "$file" > probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          info=json.loads(Path('probe.json').read_text())
+          video,audio=info['streams']
+          assert (video['width'],video['height'],video['nb_frames'])==(1080,1920,'150'),info
+          assert audio['codec_type']=='audio' and float(info['format']['duration'])==5.0,info
+          print(info)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_EP01_Hook_5s
+          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_5s.mp4
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_EP01_Hook_QC
+          path: |
+            core/promotion-hook-out/qc-*.jpg
+            core/promotion-hook-out/probe.json
+            core/promotion-hook-out/timing.json
+          if-no-files-found: error

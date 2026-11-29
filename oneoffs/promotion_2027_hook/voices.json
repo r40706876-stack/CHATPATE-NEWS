@@ -1,0 +1,18 @@
+{
+  "character_voices": {
+    "golu": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "hi-in-assistant-10",
+      "direction": "A youthful Hindi boy character in a short animation. Light higher register, curious, lively and natural. Sound like you're asking a real question. Quick, playful, clear. Avoid a cartoon squeak.",
+      "reference_run": 45058078735
+    },
+    "bhaiya": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash-tts",
+      "voice": "hi-in-concierge-10",
+      "direction": "Warm adult male Hindi postman, speaking to a curious youngster. Natural conversation, slightly brisk, clear with small pauses. Avoid announcer delivery.",
+      "reference": "CHATPATE-NEWS branch preview/postal-recruitment-draft-20261120, oneoffs/postal_recruitment_two_voices; user approved 2026-11-25 (VID_20261124_200930)"
+    }
+  }
+}
