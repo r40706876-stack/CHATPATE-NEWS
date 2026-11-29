@@ -181,16 +181,24 @@ def frame(background,t,mouth,positions,impact,first_end,second_end):
     label(d,"POSTAL EDGE",(236,196),34,RED)
     label(d,"postaledge.in",(807,195),31,INK)
     box(d,(264,274,755,356),RED_DARK,22)
-    label(d,"GDS  →  MTS  •  2027",(510,331),39,"#fff4df")
-    label(d,"जॉइनिंग की तारीख",(511,431),45,"#fff5e7",True)
+    label(d,"GDS",(357,331),39,"#fff4df")
+    d.line((417,311,469,311),fill=GOLD,width=5)
+    d.polygon(((456,298),(473,311),(456,324)),fill=GOLD)
+    label(d,"MTS  •  2027",(613,331),39,"#fff4df")
+    label(d,"जॉइनिंग की तारीख",(511,413),40,"#fff5e7",True)
     kick=pulse(t,impact,.60)
     settle=1-ease(t/.27)
     bridge=ease((t-second+.17)/.47)
     # Both cards are readable at frame one; only the impact card gets a short lift.
-    paste_card(im,1,300-15*bridge,647-39*bridge+11*settle,.88-.06*bridge,2.2-2.2*ease(t/.4),False)
-    paste_card(im,2,723+14*bridge,647-39*bridge-24*kick,.88-.06*bridge+.045*kick,-2.2+2.2*ease(t/.4)-2*kick,t>=impact)
+    paste_card(im,1,300-15*bridge,566-24*bridge+9*settle,.84-.05*bridge,2.2-2.2*ease(t/.4),False)
+    paste_card(im,2,723+14*bridge,566-24*bridge-17*kick,.84-.05*bridge+.037*kick,-2.2+2.2*ease(t/.4)-2*kick,t>=impact)
     character(im,True,t,mouth,second<=t<second_end,impact,second)
     character(im,False,t,mouth,start<=t<first_end,impact,second)
+    if t>=4.47:
+        arrival=ease((t-4.47)/.24)
+        card_y=round(702-91*arrival)
+        box(d,(283,card_y,753,card_y+86),RED_DARK,20,"#f2c376",3)
+        label(d,"सर्विस कब तक गिनेगी?",(518,card_y+60),42,"#fff4df",True)
     # Foreground counter crosses in front of the cast, giving the shot three layers.
     d=ImageDraw.Draw(im)
     d.rectangle((0,1267,W,1413),fill="#b17a56")
@@ -214,7 +222,16 @@ def frame(background,t,mouth,positions,impact,first_end,second_end):
 def main():
     OUT.mkdir(exist_ok=True)
     bg=backdrop(Path(sys.argv[1]))
-    mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
+    if len(sys.argv)==5:
+        timing=json.loads(Path(sys.argv[4]).read_text())
+        positions=timing["speech_starts"]
+        impact,first_end,second_end=(timing[k] for k in ("impact","bhaiya_end","golu_end"))
+        subprocess.run(["ffmpeg","-v","error","-y","-i",sys.argv[3],"-vn","-ac","1","-ar",str(SR),str(OUT/"mix.wav")],check=True)
+        with wave.open(str(OUT/"mix.wav"),"rb") as track:
+            speech=np.frombuffer(track.readframes(track.getnframes()),dtype="<i2").astype(np.float32)/32768
+        mouth=measure_mouth(speech[::3],FPS,5.)
+    else:
+        mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
     target=OUT/"Postal_Edge_EP01_Hook_5s.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),

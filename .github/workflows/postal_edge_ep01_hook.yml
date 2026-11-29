@@ -5,6 +5,7 @@ on:
     paths: ['.github/workflows/postal_edge_ep01_hook.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   hook:
     runs-on: ubuntu-24.04
@@ -27,6 +28,18 @@ jobs:
           ref: 135c9104ca85845e3c11254f8a08102faa86e51c
           path: core
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46262296359
+          name: Postal_Edge_EP01_Hook_5s
+          path: prior-hook
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46262296359
+          name: Postal_Edge_EP01_Hook_QC
+          path: prior-qc
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -36,22 +49,17 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
-          python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+          python -m pip install -q pillow numpy scipy
           unzip -j core/previews/postal-office-scene-assets.zip '*office*.jpg' -d reference/office
       - name: Render the five-second hook with both locked voices
         working-directory: core
         env:
           PYTHONPATH: ${{ github.workspace }}/core
-          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
-          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
-          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
-          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
-          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
-          DEEP_FAST_QUOTA_FAIL: '1'
         run: |
           python -u ../production/oneoffs/promotion_2027_hook/render.py \
             ../reference/office/office1.jpg \
-            ../reference/oneoffs/postal_recruitment_two_voices/render.py
+            ../reference/oneoffs/postal_recruitment_two_voices/render.py \
+            ../prior-hook/Postal_Edge_EP01_Hook_5s.mp4 ../prior-qc/timing.json
       - name: Verify five seconds at 1080 by 1920
         working-directory: core/promotion-hook-out
         run: |
