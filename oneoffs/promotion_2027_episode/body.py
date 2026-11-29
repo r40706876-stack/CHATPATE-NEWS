@@ -24,14 +24,14 @@ ROWS=json.loads((HERE/"dialogue.json").read_text())
 HOOK_SECONDS=139/30
 PACE={0:1.23,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
 CAPTIONS=(
- ("गोलू, अगर यही नियम रहे,","तो सर्विस 1 जनवरी 2027 तक गिनी जाएगी।","एग्ज़ाम वाले दिन तक नहीं।"),
+ ("अगर यही नियम रहा, तो 1 जनवरी 2027 कटऑफ है।","2 जनवरी की जॉइनिंग?","तीन साल से एक दिन कम।"),
  ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
  ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
- ("2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
- ("अब ड्राफ्ट में तीन साल का प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।","तब तक तैयारी शुरू रखो।"),
+ ("तैयारी मत छोड़ो, गोलू।","2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
+ ("तीन साल अभी प्रस्ताव है।","फैसला 2027 के नोटिफिकेशन से होगा।"),
  ("HO, SO, BO में फर्क समझना है?","Postal Edge की ये क्लास देखो।","पूरा डेमो वेबसाइट पर फ्री है।"),
- ("इसे सेव कर लो।","अपने GDS साथी को भी भेजो,","कहीं वो सर्विस गिनने में गलती न कर दे!"),
+ ("सेव कर लो।","उस GDS साथी को भेजो,","कहीं सर्विस गिनने में गलती न कर दे।"),
  ("भैया, MTS और Postman में बेहतर कौन है?",),
  ("अगले एपिसोड में दोनों की","सैलरी और ड्यूटी का फर्क बताएँगे!"),
 )
@@ -86,27 +86,32 @@ def date_box(im,x,y,head,date,tag,alpha=1):
     type_line(d,tag,x+189,y+236,27,RED,350)
 
 def cutoff(im,t,duration):
-    heading(im,"सर्विस कब तक गिनेगी?","अगर सामान्य नियम जारी रहे")
-    panel(im,(97,479,983,930),"#fbecda")
+    heading(im,"एक दिन से क्या फर्क?","MTS का उदाहरण · अगर सामान्य नियम जारी रहे")
+    panel(im,(97,477,983,924),"#fbecda")
     d=ImageDraw.Draw(im)
-    box(d,(123,501,956,556),"#eed1b6",11)
-    type_line(d,"नियमित GDS सेवा",540,542,32,RED)
-    start,end,y=214,875,723
-    stop=662
-    p=ease((t-.56)/max(.8,duration*.37))
-    x=round(start+(stop-start)*p)
-    d.line((start,y,end,y),fill="#c4a88b",width=6)
-    d.line((start,y,x,y),fill="#9b3746",width=9)
-    for xx in (220,326,433,542):
-        d.line((xx,y-12,xx,y+12),fill="#b6987b",width=2)
-    d.ellipse((x-13,y-13,x+13,y+13),fill=RED)
-    type_line(d,"जॉइनिंग",216,806,35)
-    box(d,(402,598,918,686),RED,19)
-    type_line(d,"1 जनवरी 2027",661,661,59,CREAM)
-    if t>duration*.48:
-        d.line((stop,y-37,stop,y+37),fill=RED,width=3)
-        type_line(d,"एग्ज़ाम का दिन",838,804,27,"#795d4c")
-        type_line(d,"MTS · 1 जनवरी 2024 या पहले" if t>duration*.73 else "सर्विस की गिनती यहाँ रुकती है",540,874,39,RED)
+    box(d,(123,501,957,586),RED,15)
+    type_line(d,"कटऑफ · 1 जनवरी 2027",540,560,48,CREAM)
+    y=628
+    type_line(d,"जॉइनिंग डेट",540,630,31,RED)
+    box(d,(146,y+30,512,y+211),"#f3dec7",17)
+    box(d,(567,y+30,933,y+211),"#f3dec7",17)
+    type_line(d,"1 जनवरी 2024",329,y+110,45,INK,347)
+    type_line(d,"3 साल पूरे",329,y+165,34,RED,347)
+    focus=ease((t-duration*.45)/.24)
+    if focus>.10:
+        box(d,(567,y+30,933,y+211),RED,17)
+        type_line(d,"2 जनवरी 2024",750,y+110,45,CREAM,347)
+        type_line(d,"3 साल से 1 दिन कम",750,y+164,33,"#f5cd98",347)
+    else:
+        type_line(d,"2 जनवरी 2024",750,y+110,45,INK,347)
+    d.line((540,664,540,833),fill="#d0ab89",width=2)
+
+def keep_preparing(im):
+    heading(im,"तैयारी मत छोड़ो","4 साल की सर्विस वाले GDS साथियों के लिए")
+    panel(im,(99,480,981,904),"#fbecda")
+    d=ImageDraw.Draw(im)
+    type_line(d,"मौके के लिए तैयार रहो",540,677,69,RED,819)
+    type_line(d,"2027 की अधिसूचना का इंतज़ार है",540,774,37,INK,809)
 
 def save_dates(im,t,stage):
     heading(im,"अपनी जॉइनिंग डेट मिलाओ","नियमित GDS सर्विस · कटऑफ का उदाहरण")
@@ -160,7 +165,7 @@ def proof(im,t,key,title,note):
     p=ease((t-.03)/.36)
     width=round((750 if draft else 798)+20*p)
     if draft:
-        wipe=ease((t-.83)/.32)
+        wipe=ease((t-.18)/.26)
         if wipe<1:
             plain=draft_plain().copy()
             split=round(line.width*wipe)
@@ -203,7 +208,7 @@ def lesson(im,t,dur,frames):
         type_line(d,"फ्री डेमो · postaledge.in",540,y+89,55,RED,799)
 
 def envelope(im,t):
-    heading(im,"सेव करो · अपने GDS साथी को भेजो","MTS और Postman की दोनों जॉइनिंग डेट")
+    heading(im,"सेव करो · साथी को भेजो","कहीं सर्विस गिनने में गलती न हो")
     p=ease(t/.95)
     panel(im,(107,488,973,909),"#f8e9d7")
     d=ImageDraw.Draw(im)
@@ -268,16 +273,18 @@ def compact_pauses(line):
     return np.concatenate(clips)
 
 def prepare(root,out):
+    sources={i:compact_pauses(audio(root/f"voice{i}.wav",5.22 if i==2 else None)) for i in PACE}
+    target=44.0-HOOK_SECONDS
+    lead=.024
+    tails={i:(.09 if i in (1,2,4,5) else .047) for i in PACE}
+    base=sum(len(v)/RATE/PACE[i] for i,v in sources.items())
+    speech_budget=target-sum(lead+tail+.021 for tail in tails.values())
+    pacing=max(.89,min(1.08,base/speech_budget))
     audio_frames=[]
     timings={}
     for i,speed in PACE.items():
-        lead=.022
-        tail=.11 if i in (1,2,4,5) else .046
-        source=audio(root/f"voice{i}.wav",5.22 if i==2 else None)
-        if i==7:
-            save=compact_pauses(audio(root/"voice2.wav",begin=5.25))
-            source=np.concatenate((save,np.zeros(round(.042*RATE),dtype=np.float32),source))
-        line=pace(compact_pauses(source),speed).copy()
+        tail=tails[i]
+        line=pace(sources[i],min(1.32,speed*pacing)).copy()
         fade=min(len(line),round(.012*RATE))
         line[-fade:]*=np.linspace(1,0,fade,dtype=np.float32)
         count=math.ceil((lead+len(line)/RATE+tail)*FPS)
@@ -298,7 +305,7 @@ def prepare(root,out):
 def active_caption(index,t,start,end):
     lines=CAPTIONS[index]
     total=sum(len(x) for x in lines)
-    bounds=np.cumsum([len(x) for x in lines])/total
+    bounds=([.44,.74,1.] if index==0 else [.22,.76,1.] if index==4 else np.cumsum([len(x) for x in lines])/total)
     n=np.searchsorted(bounds,max(0,(t-start)/max(.1,end-start)))
     return lines[min(n,len(lines)-1)]
 
@@ -347,7 +354,7 @@ def room_tone(mix,timings):
             tone=(.021*np.sin(math.tau*(175*x+70*x*x))+.012*np.sin(math.tau*263*x))*np.sin(math.pi*x/.31)**2
             bed[begin:begin+L]+=tone
         if i in (4,5):
-            starts=(begin,begin+round(count*RATE/FPS*.48)) if i==4 else (begin,)
+            starts=(begin+round(count*RATE/FPS*.22),begin+round(count*RATE/FPS*.5944)) if i==4 else (begin,)
             for edge in starts:
                 L=round(.185*RATE)
                 phase=np.linspace(0,math.pi,L)
@@ -389,9 +396,12 @@ def main():
                 elif scene=="question":
                     question(im,t)
                 elif scene=="orders":
-                    half=dur*.48
-                    if t<half:
-                        proof(im,t,"order24","2024 • एक साल की छूट","डाक विभाग · पश्चिम बंगाल सर्कल")
+                    intro=dur*.22
+                    half=intro+(dur-intro)*.48
+                    if t<intro:
+                        keep_preparing(im)
+                    elif t<half:
+                        proof(im,t-intro,"order24","2024 • एक साल की छूट","डाक विभाग · पश्चिम बंगाल सर्कल")
                     else:
                         proof(im,t-half,"order26","2026 • एक साल की छूट","डाक निदेशालय · 11 जून 2026")
                 elif scene=="draft":
@@ -402,10 +412,10 @@ def main():
                     envelope(im,t)
                 else:
                     next_episode(im,t,scene=="next_a")
-                if scene not in ("orders","draft","demo"):
+                if scene not in ("orders","draft","demo") or (scene=="orders" and t<dur*.22):
                     talk=mouth[min(count,len(mouth)-1)]
                     cast_layer=Image.new("RGBA",(W,H))
-                    duo=scene in ("cutoff","question","next_q","next_a")
+                    duo=scene in ("cutoff","question","orders","next_q","next_a")
                     if role=="golu":
                         cast(cast_layer,True,t+3.7,talk,(0.,3.7+start),0.,3.7+end,1.7)
                         cast(cast_layer,False,t+3.7,None,(20.,3.55),0.,0.,1.7)
