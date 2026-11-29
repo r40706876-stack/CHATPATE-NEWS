@@ -110,12 +110,12 @@ def save_dates(im,t,stage):
         panel(im,(158,y,922,y+277),CREAM)
         d=ImageDraw.Draw(im)
         box(d,(188,y+26,892,y+92),RED,14)
-        type_line(d,"GDS → MTS",540,y+72,40,CREAM)
+        type_line(d,"GDS से MTS",540,y+72,40,CREAM)
         type_line(d,"1 जनवरी 2024",540,y+180,74,INK)
         type_line(d,"या पहले • 3 साल",540,y+247,36,RED)
     else:
-        date_box(im,136,465,"GDS → MTS","1 जनवरी 2024","या पहले • 3 साल",1)
-        date_box(im,566,465,"GDS → Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43))
+        date_box(im,136,465,"GDS से MTS","1 जनवरी 2024","या पहले • 3 साल",1)
+        date_box(im,566,465,"GDS से Postman","1 जनवरी 2022","या पहले • 5 साल",ease(t/.43))
     panel(im,(108,786,972,900),CREAM)
     d=ImageDraw.Draw(im)
     note="सेव करें • अगर सामान्य नियम जारी रहे" if stage==2 and t>3.8 else "अगर सामान्य नियम जारी रहे"
@@ -280,7 +280,7 @@ def main():
             for i in range(total):
                 t=i/FPS
                 im=bg.copy()
-                brand(im,"GDS → MTS / Postman" if index<6 else "Postal Edge • Promotion 2027")
+                brand(im,"GDS से MTS / Postman" if index<6 else "Postal Edge • Promotion 2027")
                 if scene=="cutoff":
                     cutoff(im,t,dur)
                 elif scene in ("mts","postman"):
