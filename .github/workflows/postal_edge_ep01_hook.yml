@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 five-second hook
+name: Postal Edge EP 01 reference presentation
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -17,53 +17,50 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: preview/postal-recruitment-draft-20261120
-          path: reference
-          persist-credentials: false
-          sparse-checkout: oneoffs/postal_recruitment_two_voices
-      - uses: actions/checkout@v4
-        with:
           repository: r40706876-stack/postal-wala-core
           token: ${{ secrets.CORE_TOKEN }}
           ref: 135c9104ca85845e3c11254f8a08102faa86e51c
           path: core
+          sparse-checkout: |
+            /postal_edge_puppet.py
+            /postal_edge_lip_shapes.py
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46262296359
+          run-id: 46262543111
           name: Postal_Edge_EP01_Hook_5s
           path: prior-hook
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46262296359
+          run-id: 46262543111
           name: Postal_Edge_EP01_Hook_QC
           path: prior-qc
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Set up the approved Postal Edge assets
+      - name: Install Postal Edge motion rendering dependencies
         run: |
           if ! command -v ffmpeg || ! test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-          unzip -j core/previews/postal-office-scene-assets.zip '*office*.jpg' -d reference/office
-      - name: Render the five-second hook with both locked voices
+      - name: Render the reference-style five-second hook with the approved audio
         working-directory: core
         env:
           PYTHONPATH: ${{ github.workspace }}/core
         run: |
           python -u ../production/oneoffs/promotion_2027_hook/render.py \
-            ../reference/office/office1.jpg \
-            ../reference/oneoffs/postal_recruitment_two_voices/render.py \
+            ../production/oneoffs/promotion_2027_hook/counter.webp \
+            /dev/null \
             ../prior-hook/Postal_Edge_EP01_Hook_5s.mp4 ../prior-qc/timing.json
       - name: Verify five seconds at 1080 by 1920
         working-directory: core/promotion-hook-out
         run: |
-          file=Postal_Edge_EP01_Hook_5s.mp4
+          file=Postal_Edge_EP01_Hook_Reference_Cut.mp4
           ffmpeg -v error -xerror -i "$file" -f null -
           ffprobe -v error -show_entries stream=codec_type,width,height,nb_frames:format=duration -of json "$file" > probe.json
           python - <<'PY'
@@ -77,8 +74,8 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Hook_5s
-          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_5s.mp4
+          name: Postal_Edge_EP01_Hook_Reference_Cut
+          path: core/promotion-hook-out/Postal_Edge_EP01_Hook_Reference_Cut.mp4
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:

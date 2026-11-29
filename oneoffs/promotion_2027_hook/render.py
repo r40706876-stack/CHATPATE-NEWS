@@ -111,113 +111,143 @@ def soundtrack(voice_script):
     return mouth,positions,impact,first_end,second+len(b)/SR
 
 def backdrop(path):
-    src=ImageOps.fit(Image.open(path).convert("RGB"),(W,H),centering=(.5,.47)).filter(ImageFilter.GaussianBlur(5))
+    src=ImageOps.fit(Image.open(path).convert("RGB"),(W,H),centering=(.51,.49))
+    src=src.filter(ImageFilter.GaussianBlur(2.2))
     px=np.asarray(src,dtype=np.float32)
     y=np.linspace(0,1,H)[:,None]
     x=np.linspace(-1,1,W)[None,:]
-    w=(.12+.22*np.exp(-((y-.41)/.40)**2))[:,:,None]
-    px=px*(1-w)+np.array([255,228,189])*w
-    shade=(.18*x**2+.26*np.maximum(0,(y-.53)/.47))[:,:,None]
-    px=px*(1-shade)+np.array([77,35,32])*shade
-    return Image.fromarray(np.uint8(np.clip(px,0,255)),"RGB").convert("RGBA")
+    warm=(.08+.28*np.maximum(0,(y-.55)/.45))[:,:,None]
+    px=px*(1-warm)+np.array([255,232,201])*warm
+    shade=(.16*x**2+.14*np.maximum(0,(.50-y)/.50))[:,:,None]
+    return Image.fromarray(np.uint8(np.clip(px*(1-shade)+np.array([101,48,39])*shade,0,255))).convert("RGBA")
 
 def box(draw,xy,fill,r=26,stroke=None,w=2):
     draw.rounded_rectangle(xy,radius=r,fill=fill,outline=stroke,width=w)
 
+def shadowed(im,bounds,fill,r=24,opacity=88):
+    x,y,right,bottom=bounds
+    shadow=Image.new("RGBA",(right-x+56,bottom-y+56))
+    box(ImageDraw.Draw(shadow),(19,18,right-x+19,bottom-y+18),(53,26,29,opacity),r)
+    im.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(12)),(x-16,y-8))
+    box(ImageDraw.Draw(im),bounds,fill,r)
+
+NAVY="#24324b"
+
 @lru_cache(maxsize=4)
-def datecard(day,highlight):
-    im=Image.new("RGBA",(400,328))
+def datecard(day,active):
+    im=Image.new("RGBA",(440,388))
     d=ImageDraw.Draw(im)
-    box(d,(6,15,394,324),"#ded0bc",32)
-    box(d,(5,7,395,311),PAPER,32,GOLD if highlight else "#e9d3b8",4)
-    box(d,(8,10,392,94),RED if highlight else RED_DARK,28)
-    d.rectangle((8,67,392,99),fill=RED if highlight else RED_DARK)
-    label(d,"जनवरी",(200,76),46,"#fff8ec",True)
-    label(d,str(day),(200,224),145,RED if highlight else INK)
-    label(d,"2024",(200,278),49,INK)
-    for x in (69,332):
-        box(d,(x-8,0,x+8,31),"#ecba71",6)
+    box(d,(13,25,430,379),"#c4a68c",31)
+    box(d,(12,16,429,367),PAPER,31,"#e4c395",4)
+    box(d,(14,17,427,111),RED if active else RED_DARK,29)
+    d.rectangle((14,79,427,111),fill=RED if active else RED_DARK)
+    label(d,"जनवरी",(220,83),52,"#fff8ec",True)
+    label(d,str(day),(220,254),164,RED if active else NAVY)
+    label(d,"2024",(220,327),59,INK)
+    for x in (91,348):
+        d.ellipse((x-18,46,x+18,79),fill="#69172a")
+        d.arc((x-11,2,x+11,70),1,290,fill="#c8a56e",width=11)
+        d.arc((x-12,1,x+7,65),-40,192,fill="#ffe4a4",width=5)
     return im
 
-def paste_card(picture,day,x,y,scale,tilt,hot):
-    base=datecard(day,hot)
-    card=base.resize((round(base.width*scale),round(base.height*scale)),Image.Resampling.LANCZOS)
-    card=card.rotate(tilt,Image.Resampling.BICUBIC,expand=True)
-    at=(round(x-card.width/2),round(y-card.height/2))
-    sh=Image.new("RGBA",card.size,"#4c2320")
-    sh.putalpha(card.getchannel("A").point(lambda n: int(n*.39)).filter(ImageFilter.GaussianBlur(15)))
-    picture.alpha_composite(sh,(at[0]+9,at[1]+19))
-    picture.alpha_composite(card,at)
+def paste_card(im,day,x,y,scale,tilt,active):
+    art=datecard(day,active)
+    art=art.resize((round(art.width*scale),round(art.height*scale)),Image.Resampling.LANCZOS).rotate(tilt,Image.Resampling.BICUBIC,expand=True)
+    at=(round(x-art.width/2),round(y-art.height/2))
+    shade=Image.new("RGBA",art.size,"#5b3029")
+    shade.putalpha(art.getchannel("A").point(lambda a:a*2//5).filter(ImageFilter.GaussianBlur(13)))
+    im.alpha_composite(shade,(at[0]+12,at[1]+23))
+    im.alpha_composite(art,at)
 
-def character(im,golu,t,mouth,focus,impact,second):
-    center=286 if golu else 722
-    pose=(1-ease(t/.43))*((-28) if golu else 23)
-    hit=pulse(t,impact,.63)
-    ask=pulse(t,second-.08,.55)
-    beat=ask if golu else hit
-    w=(390 if golu else 444)+round(beat*(28 if golu else 15))
-    end=1320-round(18*hit) if golu else 1335
-    height=round(w*520/340)
-    mood=("surprise" if impact<=t<impact+.66 else "think") if golu else ("think" if t<impact else "rest")
-    if golu and t>=second:
-        mood="happy"
-    movement=.32*hit+.35*ask
-    speaking=mouth if focus else None
-    action=("raise" if t>=second else "chin") if golu else ("pointup" if t<second else "open")
-    gaze= .81 if golu and impact<=t<second else (.43 if golu else -.41)
-    sprite=puppet(golu,t,0,gaze,speaking,mood,(.7+.30*beat,action),gaze,.26*hit if golu else 0,movement)
-    sprite=sprite.resize((w,height),Image.Resampling.LANCZOS)
-    at=(round(center+pose+(24*ask if golu else 0)-w/2),end-height)
-    shadow=Image.new("RGBA",sprite.size,"#4c2926")
-    shadow.putalpha(sprite.getchannel("A").point(lambda n:n//4).filter(ImageFilter.GaussianBlur(10)))
-    im.alpha_composite(shadow,(at[0]+10,at[1]+12))
-    im.alpha_composite(sprite,at)
+def stamp(im,t,impact):
+    age=t-impact
+    arrival=ease(age/.23)
+    art=Image.new("RGBA",(441,100))
+    d=ImageDraw.Draw(art)
+    box(d,(5,5,436,95),GOLD,18,"#af572c",4)
+    box(d,(14,13,427,87),"#fff2cf",12,"#c97c3c",3)
+    label(d,"सिर्फ़ 1 दिन का फर्क",(220,71),53,RED_DARK,True)
+    art=art.rotate(-8+23*(1-arrival),Image.Resampling.BICUBIC,expand=True)
+    art.putalpha(art.getchannel("A").point(lambda a:round(a*arrival)))
+    im.alpha_composite(art,(round(513-art.width/2),round(785-art.height/2-45*(1-arrival))))
+
+def cast(im,golu,t,mouth,positions,first_end,second_end,impact):
+    start,second=positions
+    entry=ease((t-(second-.37))/.38)
+    if golu and entry==0:
+        return
+    hit=pulse(t,impact,.48)
+    question=pulse(t,second,.55)
+    speaking=(second<=t<second_end) if golu else (start<=t<first_end)
+    width=400 if golu else round(486-49*entry)
+    baseline=1612-8*hit-(17*question if golu else 0)
+    x=(-108+entry*407) if golu else 523+183*entry
+    art_h=round(width*520/340)
+    shade=Image.new("RGBA",(295,54))
+    ImageDraw.Draw(shade).ellipse((15,9,279,42),fill=(71,45,36,133))
+    im.alpha_composite(shade.filter(ImageFilter.GaussianBlur(10)),(round(x-147),round(baseline-36)))
+    gaze=(.65 if golu else (-.59 if entry>.5 else -.13))
+    action=("raise" if speaking else "chin") if golu else ("pointup" if t>=impact and t<second-.25 else "open")
+    mood=("surprise" if t<second+.29 else "think") if golu else ("surprise" if impact<=t<impact+.26 else "rest")
+    art=puppet(golu,t,(1-entry)*.63 if golu else 0,gaze,mouth if speaking else None,mood,
+               (.69+.25*max(hit,question),action),gaze,.17*question,.24+.27*hit)
+    art=art.resize((width,art_h),Image.Resampling.LANCZOS)
+    im.alpha_composite(art,(round(x-width/2),round(baseline-art_h)))
+
+def quote(im,t,impact,second):
+    if t<impact:
+        parts=("सिर्फ़ ","एक दिन"," की कमी…")
+        speaker="डाकिया भैया"
+    elif t<second:
+        parts=("और प्रमोशन ","एक साल"," लेट?")
+        speaker="डाकिया भैया"
+    else:
+        parts=("वो ","कैसे"," भैया?")
+        speaker="गोलू"
+    shadowed(im,(124,1431,925,1544),PAPER,21,85)
+    d=ImageDraw.Draw(im)
+    box(d,(438,1413,610,1462),NAVY if t>=second else RED,16)
+    label(d,speaker,(524,1448),29,PAPER,True)
+    f=font(52,True)
+    widths=[d.textlength(p,font=f) for p in parts]
+    x=524-sum(widths)/2
+    for i,(p,w) in enumerate(zip(parts,widths)):
+        if i==1:
+            box(d,(round(x)-3,1481,round(x+w)+3,1526),GOLD,7)
+        d.text((round(x),1516),p,font=f,fill=INK,anchor="ls")
+        x+=w
 
 def frame(background,t,mouth,positions,impact,first_end,second_end):
-    start,second=positions
-    im=background.copy()
+    _,second=positions
+    zoom=1+.028*ease(t/.7)+.017*pulse(t,impact,.38)
+    source=(round(W*(1-1/zoom)/2),round(H*(1-1/zoom)*.41))
+    im=background.crop((source[0],source[1],source[0]+round(W/zoom),source[1]+round(H/zoom))).resize((W,H),Image.Resampling.BICUBIC)
     d=ImageDraw.Draw(im)
-    box(d,(63,145,962,218),PAPER,20,"#e2c197",3)
-    label(d,"POSTAL EDGE",(236,196),34,RED)
-    label(d,"postaledge.in",(807,195),31,INK)
-    box(d,(264,274,755,356),RED_DARK,22)
-    label(d,"GDS",(357,331),39,"#fff4df")
-    d.line((417,311,469,311),fill=GOLD,width=5)
-    d.polygon(((456,298),(473,311),(456,324)),fill=GOLD)
-    label(d,"MTS  •  2027",(613,331),39,"#fff4df")
-    label(d,"जॉइनिंग की तारीख",(511,413),40,"#fff5e7",True)
-    kick=pulse(t,impact,.60)
-    settle=1-ease(t/.27)
-    bridge=ease((t-second+.17)/.47)
-    # Both cards are readable at frame one; only the impact card gets a short lift.
-    paste_card(im,1,300-15*bridge,566-24*bridge+9*settle,.84-.05*bridge,2.2-2.2*ease(t/.4),False)
-    paste_card(im,2,723+14*bridge,566-24*bridge-17*kick,.84-.05*bridge+.037*kick,-2.2+2.2*ease(t/.4)-2*kick,t>=impact)
-    character(im,True,t,mouth,second<=t<second_end,impact,second)
-    character(im,False,t,mouth,start<=t<first_end,impact,second)
-    if t>=4.47:
-        arrival=ease((t-4.47)/.24)
-        card_y=round(702-91*arrival)
-        box(d,(283,card_y,753,card_y+86),RED_DARK,20,"#f2c376",3)
-        label(d,"सर्विस कब तक गिनेगी?",(518,card_y+60),42,"#fff4df",True)
-    # Foreground counter crosses in front of the cast, giving the shot three layers.
+    shadowed(im,(72,125,1000,196),PAPER,21,66)
     d=ImageDraw.Draw(im)
-    d.rectangle((0,1267,W,1413),fill="#b17a56")
-    d.polygon(((0,1267),(W,1267),(W,1309),(0,1309)),fill="#d5a583")
-    d.rectangle((0,1309,W,1318),fill="#8a493b")
-    d.rectangle((0,1413,W,H),fill="#592b30")
-    for y in range(1413,H):
-        f=(y-1413)/(H-1413)
-        d.line((0,y,W,y),fill=(round(89-19*f),round(43-13*f),round(48-9*f)))
-    if t<impact:
-        caption="सिर्फ़ एक दिन की कमी…"
-    elif t<second:
-        caption="और प्रमोशन एक साल लेट?"
-    else:
-        caption="वो कैसे भैया?"
-    box(d,(82,1444,931,1574),PAPER,27)
-    d.rounded_rectangle((104,1472,118,1547),radius=6,fill=GOLD if t<second else RED)
-    label(d,caption,(508,1523),53,INK,True)
+    label(d,"POSTAL EDGE",(223,174),32,RED_DARK)
+    label(d,"postaledge.in",(841,174),32,INK)
+    box(d,(313,227,766,300),NAVY,28)
+    label(d,"GDS",(391,275),37,PAPER)
+    d.line((445,257,490,257),fill=GOLD,width=4)
+    d.polygon(((482,248),(496,257),(482,266)),fill=GOLD)
+    label(d,"MTS • 2027",(616,275),37,GOLD)
+    motion=pulse(t,.27,.48)
+    kick=pulse(t,impact,.48)
+    split=ease((t-.06)/.31)
+    closing=ease((t-second+.25)/.46)
+    paste_card(im,1,343-33*split-11*closing,528+11*motion-37*closing,.93-.06*closing,7-5*split+2*motion,False)
+    paste_card(im,2,728+32*split+11*closing,532-21*motion-37*closing-26*kick,.93-.06*closing+.04*kick,-7+5*split-5*motion,t>=impact)
+    if impact<t<second:
+        stamp(im,t,impact)
+    if closing>.39:
+        shadowed(im,(272,715,805,793),PAPER,22,60)
+        label(ImageDraw.Draw(im),"सर्विस कब तक गिनेगी?",(539,772),49,RED_DARK,True)
+    cast(im,False,t,mouth,positions,first_end,second_end,impact)
+    cast(im,True,t,mouth,positions,first_end,second_end,impact)
+    quote(im,t,impact,second)
     return im.convert("RGB")
+
 
 def main():
     OUT.mkdir(exist_ok=True)
@@ -232,7 +262,7 @@ def main():
         mouth=measure_mouth(speech[::3],FPS,5.)
     else:
         mouth,positions,impact,first_end,second_end=soundtrack(Path(sys.argv[2]))
-    target=OUT/"Postal_Edge_EP01_Hook_5s.mp4"
+    target=OUT/"Postal_Edge_EP01_Hook_Reference_Cut.mp4"
     cmd=["ffmpeg","-nostdin","-y","-loglevel","error","-f","rawvideo","-pix_fmt","rgb24",
          "-s",f"{W}x{H}","-r",str(FPS),"-i","pipe:0","-i",str(OUT/"mix.wav"),
          "-map","0:v","-map","1:a","-c:v","libx264","-preset","fast","-crf","17","-pix_fmt","yuv420p",
@@ -249,3 +279,4 @@ def main():
     (OUT/"timing.json").write_text(json.dumps({"speech_starts":positions,"impact":impact,"bhaiya_end":first_end,"golu_end":second_end}))
 if __name__=="__main__":
     main()
+
