@@ -1,10 +1,11 @@
-name: Postal Edge EP 01 joining date comparison and comment dialogue
+name: Postal Edge EP 01 clear date and draft narration
 on:
   push:
     branches: ['preview/promotion-2027-hook']
     paths: ['.github/workflows/postal_edge_ep01_body_voice.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   voice:
     runs-on: ubuntu-24.04
@@ -27,11 +28,25 @@ jobs:
           ref: 135c9104ca85845e3c11254f8a08102faa86e51c
           path: core
           persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46294293370
+          name: Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut
+          path: review-original
+      - name: Extract old cutoff and draft speech for comparison
+        run: |
+          source=review-original/Postal_Edge_GDS_Promotion_2027_EP01_Retention_Cut.mp4
+          for range in 'before-cutoff 4.63 6.55' 'before-draft 26.1 4'; do
+            set -- $range
+            ffmpeg -nostdin -v error -ss "$2" -i "$source" -t "$3" -ac 1 -ar 8000 -c:a pcm_u8 -y "/tmp/$1.wav"
+            base64 -w 3000 "/tmp/$1.wav" | sed "s/^/AUDIO_$1=/"
+          done
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
-      - name: Record two pickups in the approved Dakia Bhaiya voice
+      - name: Record three pickups in the approved Dakia Bhaiya voice
         working-directory: core
         env:
           POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
@@ -44,8 +59,14 @@ jobs:
           script=../production/oneoffs/promotion_2027_episode/record.py
           reference=../reference/oneoffs/postal_recruitment_two_voices/render.py
           python -u "$script" "$reference" bhaiya
+      - name: Extract the new voice takes for pronunciation review
+        run: |
+          for i in 0 1 5; do
+            ffmpeg -nostdin -v error -i "/tmp/postal-ep-voice/voice$i.wav" -ac 1 -ar 8000 -c:a pcm_u8 -y "/tmp/new-$i.wav"
+            base64 -w 3000 "/tmp/new-$i.wav" | sed "s/^/AUDIO_new-$i=/"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_EP01_Joining_Date_Pickups
+          name: Postal_Edge_EP01_Clear_Dates_Pickups
           path: /tmp/postal-ep-voice/*.wav
           if-no-files-found: error
