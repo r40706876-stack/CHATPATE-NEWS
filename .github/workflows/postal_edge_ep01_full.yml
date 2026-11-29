@@ -1,4 +1,4 @@
-name: Postal Edge EP 01 timing and icon polish
+name: Postal Edge EP 01 clear dates and comment prompt
 on:
   push:
     branches: ['preview/promotion-2027-hook']
@@ -44,6 +44,12 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
+          run-id: 46294222947
+          name: Postal_Edge_EP01_Joining_Date_Pickups
+          path: joining-date
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
           run-id: 46262543111
           name: Postal_Edge_EP01_Hook_5s
           path: original-audio
@@ -69,12 +75,12 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core
           fi
           python -m pip install -q pillow numpy scipy
-      - name: Render clear cutoff emphasis, draft wording, and synced save and share icons
+      - name: Render the narrated date comparison and mid-video comment prompt
         env:
           PYTHONPATH: ${{ github.workspace }}/core
           OPENBLAS_NUM_THREADS: '1'
         run: |
-          cp pickups/voice4.wav pickups/voice7.wav pronunciation/voice0.wav pronunciation/voice5.wav takes/
+          cp pickups/voice4.wav pickups/voice7.wav pronunciation/voice5.wav joining-date/voice0.wav joining-date/voice2.wav takes/
           python -u oneoffs/promotion_2027_hook/render.py oneoffs/promotion_2027_hook/counter.webp /dev/null \
             original-audio/Postal_Edge_EP01_Hook_5s.mp4 original-timing/timing.json
           python -u oneoffs/promotion_2027_episode/body.py takes result \

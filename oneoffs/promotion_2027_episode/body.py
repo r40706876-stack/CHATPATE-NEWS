@@ -24,9 +24,9 @@ ROWS=json.loads((HERE/"dialogue.json").read_text())
 HOOK_SECONDS=139/30
 PACE={0:1.16,1:1.24,2:1.22,3:1.15,4:1.25,5:1.25,6:1.23,7:1.23,8:1.16,9:1.24}
 CAPTIONS=(
- ("यही नियम रहा, तो कटऑफ 1 जनवरी 2027।","2 जनवरी को जॉइन किया?","तो तीन साल पूरे होने में एक दिन कम।"),
+ ("अगर यही नियम रहे, तो कटऑफ 1 जनवरी 2027।","1 जनवरी 2024 वालों के तीन साल पूरे।","2 जनवरी वालों का एक दिन कम।"),
  ("1 जनवरी 2024 या पहले जॉइन किया?","तो MTS के तीन साल पूरे।"),
- ("Postman के पाँच साल के लिए,","1 जनवरी 2022 या उससे पहले।"),
+ ("Postman के पाँच साल?","1 जनवरी 2022 या पहले।","अपनी जॉइनिंग डेट कमेंट में लिखो।"),
  ("भैया, Postman के लिए मेरे चार साल हुए तो?",),
  ("तैयारी मत छोड़ो, गोलू।","2024 और 2026 में Postman के लिए","एक साल की छूट मिली थी।"),
  ("अब तीन साल का प्रस्ताव भी आया है।","पक्का फैसला 2027 की अधिसूचना से होगा।"),
@@ -97,12 +97,12 @@ def cutoff(im,t,duration):
     box(d,(567,y+30,933,y+211),"#f3dec7",17)
     type_line(d,"1 जनवरी 2024",329,y+110,45,INK,347)
     type_line(d,"3 साल पूरे",329,y+165,34,RED,347)
-    focus=ease((t-duration*.45)/.24)
+    focus=ease((t-duration*.68)/.24)
     if focus>.10:
         box(d,(567,y+30,933,y+211),RED,17)
         type_line(d,"2 जनवरी 2024",750,y+110,45,CREAM,347)
-        if t>duration*.67:
-            type_line(d,"3 साल से 1 दिन कम",750,y+164,37,"#f5cd98",347)
+        if t>duration*.74:
+            type_line(d,"3 साल पूरे होने में 1 दिन कम",750,y+164,34,"#f5cd98",347)
     else:
         type_line(d,"2 जनवरी 2024",750,y+110,45,INK,347)
     d.line((540,664,540,833),fill="#d0ab89",width=2)
@@ -114,7 +114,7 @@ def keep_preparing(im):
     type_line(d,"मौके के लिए तैयार रहो",540,677,69,RED,819)
     type_line(d,"2027 की अधिसूचना का इंतज़ार है",540,774,37,INK,809)
 
-def save_dates(im,t,stage):
+def save_dates(im,t,stage,comment=False):
     heading(im,"अपनी जॉइनिंग डेट मिलाओ","नियमित GDS सर्विस · कटऑफ का उदाहरण")
     if stage==1:
         y=round(475+26*(1-ease(t/.34)))
@@ -130,7 +130,12 @@ def save_dates(im,t,stage):
     d=ImageDraw.Draw(im)
     box(d,(109,805,971,910),"#2f211e",16,"#aa7656",2)
     note="अगर सामान्य नियम जारी रहे"
-    type_line(d,note,540,848,31,"#f4c990")
+    if comment:
+        box(d,(260,820,303,846),None,7,"#f4c990",3)
+        d.line(((270,845),(270,854),(281,845)),fill="#f4c990",width=3)
+        type_line(d,"जॉइनिंग डेट कमेंट में लिखो",579,850,37,"#f4c990",520)
+    else:
+        type_line(d,note,540,848,31,"#f4c990")
     type_line(d,"2027 की अंतिम अधिसूचना मान्य होगी",540,889,33,CREAM)
 
 @lru_cache(maxsize=12)
@@ -287,16 +292,16 @@ def clarify_one_day(line):
     hop=RATE//100
     blocks=line[:len(line)//hop*hop].reshape(-1,hop)
     rms=np.sqrt(np.mean(blocks**2,axis=1))
-    mids=np.arange(round(len(rms)*.60),round(len(rms)*.76))
+    mids=np.arange(round(len(rms)*.68),round(len(rms)*.79))
     quiet=mids[rms[mids]<.013]
     if not len(quiet):
         return line
-    midpoint=round(len(rms)*.66)
+    midpoint=round(len(rms)*.735)
     at=int(quiet[np.argmin(abs(quiet-midpoint))])*hop
     return np.concatenate((line[:at],np.zeros(round(.13*RATE),dtype=np.float32),line[at:]))
 
 def prepare(root,out):
-    sources={i:compact_pauses(audio(root/f"voice{i}.wav",5.22 if i==2 else None)) for i in PACE}
+    sources={i:compact_pauses(audio(root/f"voice{i}.wav")) for i in PACE}
     target=44.0-HOOK_SECONDS
     lead=.024
     tails={i:(.09 if i in (1,2,4,5) else .047) for i in PACE}
@@ -330,7 +335,7 @@ def prepare(root,out):
 def active_caption(index,t,start,end):
     lines=CAPTIONS[index]
     total=sum(len(x) for x in lines)
-    bounds=([.43,.67,1.] if index==0 else [.22,.76,1.] if index==4 else [.16,.57,1.] if index==7 else np.cumsum([len(x) for x in lines])/total)
+    bounds=([.43,.72,1.] if index==0 else [.29,.65,1.] if index==2 else [.22,.76,1.] if index==4 else [.16,.57,1.] if index==7 else np.cumsum([len(x) for x in lines])/total)
     n=np.searchsorted(bounds,max(0,(t-start)/max(.1,end-start)))
     return lines[min(n,len(lines)-1)]
 
@@ -417,7 +422,7 @@ def main():
                 if scene=="cutoff":
                     cutoff(im,t,dur)
                 elif scene in ("mts","postman"):
-                    save_dates(im,t,index)
+                    save_dates(im,t,index,index==2 and t>=start+.65*(end-start))
                 elif scene=="question":
                     question(im,t)
                 elif scene=="orders":
