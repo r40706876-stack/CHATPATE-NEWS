@@ -148,19 +148,22 @@ def render(takes, out, lesson, notes_path):
                 t = frame / FPS
                 p = np.clip((t - start) / (end - start), 0, 1)
                 im = base.moving_room("cutoff" if i == 0 else ROOMS[i], t, duration)
-                if scene in ("hook", "question"):
-                    recall(im, t if scene == "hook" else 1, "याद करके भी भूल जाते हो?" if i == 0 else "तीनों में क्या फर्क है?")
+                if scene == "hook":
+                    recall(im, t, "याद करके भी भूल जाते हो?")
+                elif scene == "question":
+                    teaser = photos[min(len(photos) - 1, round(p * len(photos) * .40))]
+                    preview(im, teaser, "तीनों में क्या फर्क है?")
                 elif scene in ("lesson", "reaction"):
                     tree(im, p if scene == "lesson" else 1)
                 elif scene == "notes":
                     preview(im, notes, "शॉर्ट नोट्स से दोहराओ")
                 elif scene == "demo":
                     at = min(len(photos) - 1, int((.2 + .8 * p) * len(photos)))
-                    preview(im, photos[at], "फ्री डेमो क्लास")
+                    preview(im, photos[at], "फ्री डेमो · postaledge.in")
                 else:
                     closing(im, scene, t)
                 base.brand(im, "Postal Edge")
-                characters(im, t, mouths[min(pos, len(mouths) - 1)], role, start, end, i in (4, 5))
+                characters(im, t, mouths[min(pos, len(mouths) - 1)], role, start, end, i in (1, 4, 5))
                 if scene == "lesson":
                     cue = min(2, int(np.searchsorted((.20, .65), p, side="right")))
                 else:
