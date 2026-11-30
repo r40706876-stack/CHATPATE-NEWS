@@ -76,10 +76,34 @@ def artwork(name):
     return ImageEnhance.Brightness(plate).enhance(.84).convert("RGBA")
 
 
+@lru_cache(maxsize=1)
+def van_sprite():
+    with Image.open(HERE / "van-sprite.webp") as im:
+        sprite = im.convert("RGBA")
+        return sprite.resize((544, round(sprite.height * 544 / sprite.width)), Image.Resampling.LANCZOS)
+
+
+def van_arrival(t):
+    bg = artwork("window").copy()
+    sprite = van_sprite()
+    p = min(1, t / 1.13)
+    p = 1 - (1 - p) ** 2
+    x = round(-455 + 717 * p)
+    y = 984 - sprite.height
+    win_left, win_top, win_right, win_bottom = (205, 362, 882, 1045)
+    window = Image.new("RGBA", (win_right - win_left, win_bottom - win_top))
+    d = ImageDraw.Draw(window)
+    d.ellipse((x - win_left + 16, 968 - win_top, x - win_left + 527, 991 - win_top),
+              fill=(43, 26, 22, 86))
+    window.alpha_composite(sprite, (x - win_left, y - win_top))
+    bg.alpha_composite(window, (win_left, win_top))
+    return bg
+
+
 def scene_background(scene, t, duration):
     if scene not in ("hook", "recall", "van"):
         return base.moving_room("demo" if scene == "proof" else "question", t, duration)
-    still = artwork("van" if scene == "van" else "counter")
+    still = van_arrival(t) if scene == "van" else artwork("counter")
     progress = base.ease(t / min(duration, 1.6))
     margin = round(7 + 23 * progress)
     shift = round(12 * progress)
