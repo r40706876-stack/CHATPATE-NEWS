@@ -1,4 +1,4 @@
-name: Postal Edge GDS transfer polished locked dialogue
+name: Postal Edge GDS transfer save-card voice pickup
 on:
   push:
     branches: ['preview/postal-gds-ltf-addendum-20261130']
@@ -32,7 +32,13 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
-      - name: Record with both approved character voices
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46431149410
+          name: Postal_Edge_GDS_LTF_Polished_Voice
+          path: /tmp/postal-problem-voice
+      - name: Record only the final line in the approved voice
         working-directory: core
         env:
           POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
@@ -44,10 +50,9 @@ jobs:
         run: |
           script=../production/oneoffs/postal_gds_ltf_update/record.py
           reference=../reference/oneoffs/postal_recruitment_two_voices/render.py
-          python -u "$script" "$reference" bhaiya
-          python -u "$script" "$reference" golu
+          python -u "$script" "$reference" bhaiya 5
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_LTF_Polished_Voice
+          name: Postal_Edge_GDS_LTF_Final_Voice
           path: /tmp/postal-problem-voice/*.wav
           if-no-files-found: error
