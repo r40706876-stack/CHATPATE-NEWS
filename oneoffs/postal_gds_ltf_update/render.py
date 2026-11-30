@@ -24,7 +24,7 @@ def audio_track(takes, out):
     clips = []
     timings = {}
     takes_audio = [base.compact_pauses(base.audio(takes / f"voice{i}.wav")) for i in range(len(ROWS))]
-    scale = min(1.10, max(1.0, sum(len(take) / RATE for take in takes_audio) / 29.25))
+    scale = min(1.10, max(1.0, sum(len(take) / RATE for take in takes_audio) / 38.2))
     for i, raw in enumerate(takes_audio):
         speech = base.pace(raw, scale).copy()
         speech[-480:] *= np.linspace(1, 0, 480)
@@ -50,7 +50,7 @@ def audio_track(takes, out):
     tap = .026 * np.sin(math.tau * 294 * samples) * np.sin(math.pi * samples / .20) ** 2
     index = 0
     for i, clip in enumerate(clips):
-        if i in (0, 1, 2, 4, 5):
+        if i in (0, 1, 2, 4, 5, 6):
             mix[index:index + len(tap)] += tap
         index += len(clip)
     with wave.open(str(out / "dialogue.wav"), "wb") as wav:
@@ -92,16 +92,27 @@ def rule_pair(im, left, right, t, p=1):
     status(im, "दूसरे सर्किल में", right, 558, y, 410, RED)
 
 
+def route(im, t, left, right, y):
+    base.panel(im, (122, y, 958, y + 265))
+    d = ImageDraw.Draw(im)
+    x1, x2, road_y = 309, 771, y + 105
+    d.line((x1, road_y, x2, road_y), fill="#d9bd9d", width=8)
+    pct = base.ease(t / .76)
+    d.line((x1, road_y, x1 + (x2 - x1) * pct, road_y), fill=RED, width=9)
+    for x, color in ((x1, "#536a55"), (x2, RED)):
+        d.polygon(((x - 24, road_y - 12), (x + 24, road_y - 12), (x, road_y + 27)), fill=color)
+        d.ellipse((x - 29, road_y - 54, x + 29, road_y + 3), fill=color)
+        d.ellipse((x - 9, road_y - 36, x + 9, road_y - 18), fill=CREAM)
+    base.type_line(d, left, x1, y + 201, 42, INK, 308)
+    base.type_line(d, right, x2, y + 201, 42, INK, 312)
+
+
 def draw(im, scene, t, p, order):
     if scene == "hook":
-        headline(im, "सर्किल बदलना है?")
-        for date, x, hot in (("30 जून 2026", 112, False), ("1 जुलाई 2026", 558, True)):
-            y = 534 + round(18 * (1 - base.ease(t / .42)))
-            base.panel(im, (x, y, x + 410, y + 276), RED if hot else CREAM)
-            d = ImageDraw.Draw(im)
-            base.type_line(d, "जॉइनिंग", x + 205, y + 91, 47, CREAM if hot else RED, 342)
-            base.type_line(d, date, x + 205, y + 189, 51, CREAM if hot else INK, 352)
-        ribbon(im, "2 साल या 5 साल?", 842, width=686, size=51)
+        headline(im, "दूसरे सर्किल में ट्रांसफर?")
+        route(im, t, "अभी की पोस्टिंग", "जाना है यहाँ", 493)
+        if t > .44:
+            ribbon(im, "अब 5 साल लगेंगे?", 795, width=745, fill=RED, ink=CREAM, size=58)
     elif scene == "before":
         headline(im, "1 जुलाई 2026 से पहले")
         rule_pair(im, "2 साल", "2 साल", t)
@@ -114,11 +125,15 @@ def draw(im, scene, t, p, order):
         headline(im, "1 जुलाई 2026 से")
         ribbon(im, "इस तारीख या उसके बाद जुड़े GDS", 424, width=825, size=38)
         rule_pair(im, "2 साल", "5 साल", t)
-        ribbon(im, "आवेदन की अंतिम तारीख पर सेवा गिनें", 850, width=858, size=40)
+        ribbon(im, "फॉर्म की आखिरी तारीख तक नौकरी गिनें", 850, width=858, size=40)
     elif scene == "pwbd":
         headline(im, "1 जनवरी 2029 से")
         rule_pair(im, "2 साल", "5 साल", t)
         ribbon(im, "PwBD · दोनों में 1 साल जारी", 851, width=842, size=43)
+    elif scene == "ask":
+        headline(im, "एक ट्रांसफर हो चुका है?")
+        route(im, t, "पिछला ट्रांसफर", "अगला ट्रांसफर", 522)
+        ribbon(im, "इंतज़ार कहाँ से गिनें?", 839, width=768, size=48)
     elif scene == "wait":
         headline(im, "अगला ट्रांसफर कहाँ?")
         rule_pair(im, "1 साल", "5 साल", t)
@@ -131,7 +146,7 @@ def draw(im, scene, t, p, order):
         d = ImageDraw.Draw(im)
         rows = (("सेवा की नई शर्त", "अपना 2 · दूसरा 5 साल"),
                 ("अगले ट्रांसफर का अंतर", "अपना 1 · दूसरा 5 साल"),
-                ("PwBD", "दोनों शर्तों में 1 साल"),
+                ("PwBD · बेंचमार्क दिव्यांगता", "सेवा और इंतज़ार · दोनों 1 साल"),
                 ("पूरे कार्यकाल में मौके", "पुरुष 2 · महिला 3"))
         for i, (label, value) in enumerate(rows):
             y = 538 + 182 * i
@@ -179,7 +194,7 @@ def render(takes, out, pdf_image):
            "-r", str(FPS), "-i", "pipe:0", "-i", str(out / "dialogue.wav"), "-vf", "fps=30",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
            "-threads", "4", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
-           str(out / "Postal_Edge_GDS_Transfer_Continuous.mp4"))
+           str(out / "Postal_Edge_GDS_Transfer_Easy_Hindi.mp4"))
     offsets = {}
     pos = 0
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as video:
