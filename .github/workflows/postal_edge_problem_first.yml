@@ -1,0 +1,100 @@
+name: Postal Edge problem-first reel preview
+on:
+  push:
+    branches: ['preview/postal-edge-problem-first-20261130']
+    paths: ['.github/workflows/postal_edge_problem_first.yml', 'oneoffs/postal_edge_problem_first/render.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /postal_edge_lip_shapes.py
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: e95665c1a2c601209b47633384413c23c41f5a07
+          path: real-lesson
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /clause3_premium.mp4
+            /clause3_premium.mp4.cues.json
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install the reel renderer
+        run: |
+          if ! command -v ffmpeg || ! test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-noto-core
+          fi
+          python -m pip install -q pillow numpy scipy
+      - name: Wait for the locked dialogues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for check in $(seq 1 40); do
+            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46365312386 --jq '.status + ":" + (.conclusion // "")')
+            if [ "$status" = completed:success ]; then exit 0; fi
+            case "$status" in completed:*) exit 1;; esac
+            sleep 7
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46365312386
+          name: Postal_Edge_Problem_First_Voice
+          path: notes-voice
+      - name: Render scene, mouth shapes and subtitles
+        env:
+          PYTHONPATH: ${{ github.workspace }}/core
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -u oneoffs/postal_edge_problem_first/render.py notes-voice result \
+            real-lesson/clause3_premium.mp4 real-lesson/clause3_premium.mp4.cues.json
+      - name: Verify the complete render
+        run: |
+          output=result/Postal_Edge_Problem_First.mp4
+          ffmpeg -v error -xerror -i "$output" -f null -
+          ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json "$output" > result/probe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=json.loads(Path('result/probe.json').read_text())
+          v,a=p['streams']
+          assert (v['width'],v['height'],v['r_frame_rate'],a['codec_type'])==(1080,1920,'30/1','audio'), p
+          assert 17<float(p['format']['duration'])<38,p
+          print('REEL_PROBE',p)
+          print('REEL_CUES',Path('result/chapters.json').read_text().strip())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_Problem_First
+          path: result/Postal_Edge_Problem_First.mp4
+          compression-level: 0
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_Problem_First_QC
+          path: |
+            result/qc-*.jpg
+            result/chapters.json
+            result/probe.json
+          if-no-files-found: error
