@@ -23,13 +23,14 @@ ROWS = json.loads((HERE / "dialogue.json").read_text())
 def audio_track(takes, out):
     clips = []
     timings = {}
-    for i, row in enumerate(ROWS):
-        raw = base.audio(takes / f"voice{i}.wav")
-        speech = base.pace(raw, 1.02).copy()
+    takes_audio = [base.compact_pauses(base.audio(takes / f"voice{i}.wav")) for i in range(len(ROWS))]
+    scale = min(1.10, max(1.0, sum(len(take) / RATE for take in takes_audio) / 29.25))
+    for i, raw in enumerate(takes_audio):
+        speech = base.pace(raw, scale).copy()
         speech[-480:] *= np.linspace(1, 0, 480)
-        lead = .035
+        lead = .028
         end = lead + len(speech) / RATE
-        count = math.ceil((end + (.12 if i == 6 else .17)) * FPS)
+        count = math.ceil((end + (.08 if i == len(ROWS) - 1 else .09)) * FPS)
         clip = np.zeros(count * RATE // FPS, np.float32)
         gain = min(.80 / np.max(np.abs(speech)), .103 / np.sqrt(np.mean(speech ** 2)))
         offset = round(lead * RATE)
@@ -49,7 +50,7 @@ def audio_track(takes, out):
     tap = .026 * np.sin(math.tau * 294 * samples) * np.sin(math.pi * samples / .20) ** 2
     index = 0
     for i, clip in enumerate(clips):
-        if i in (0, 1, 2, 5):
+        if i in (0, 1, 2, 4, 5):
             mix[index:index + len(tap)] += tap
         index += len(clip)
     with wave.open(str(out / "dialogue.wav"), "wb") as wav:
@@ -105,24 +106,19 @@ def draw(im, scene, t, p, order):
         headline(im, "1 जुलाई 2026 से पहले")
         rule_pair(im, "2 साल", "2 साल", t)
         ribbon(im, "31 दिसंबर 2028 तक", 806, width=660, size=45)
-        if order is not None:
+        if order is not None and t < 1.68:
             im.alpha_composite(order, ((W - order.width) // 2, 939))
+        else:
+            ribbon(im, "लगातार सेवा की न्यूनतम शर्त", 911, width=802, size=41)
     elif scene == "after":
         headline(im, "1 जुलाई 2026 से")
         ribbon(im, "इस तारीख या उसके बाद जुड़े GDS", 424, width=825, size=38)
         rule_pair(im, "2 साल", "5 साल", t)
-        if order is not None:
-            im.alpha_composite(order, ((W - order.width) // 2, 880))
+        ribbon(im, "आवेदन की अंतिम तारीख पर सेवा गिनें", 850, width=858, size=40)
     elif scene == "pwbd":
         headline(im, "1 जनवरी 2029 से")
         rule_pair(im, "2 साल", "5 साल", t)
         ribbon(im, "PwBD · दोनों में 1 साल जारी", 851, width=842, size=43)
-    elif scene == "ask":
-        headline(im, "पहले ट्रांसफर हो चुका है?")
-        base.panel(im, (150, 532, 930, 833))
-        d = ImageDraw.Draw(im)
-        base.type_line(d, "पहला ट्रांसफर", 540, 637, 55, RED, 740)
-        base.type_line(d, "फिर कितने साल इंतज़ार?", 540, 755, 49, INK, 720)
     elif scene == "wait":
         headline(im, "अगला ट्रांसफर कहाँ?")
         rule_pair(im, "1 साल", "5 साल", t)
@@ -130,15 +126,20 @@ def draw(im, scene, t, p, order):
         ribbon(im, "अगले ऑनलाइन साइकल से लागू", 942, width=820, size=42)
         ribbon(im, "PwBD · दोनों में 1 साल का इंतज़ार", 1077, width=848, size=42)
     else:
-        headline(im, "Rule 3 · ट्रांसफर मौके")
-        status(im, "पुरुष GDS", "2 मौके", 112, 525, 408, "#395c4e")
-        status(im, "महिला GDS", "3 मौके", 558, 525, 410, RED)
-        ribbon(im, "पूरे कार्यकाल में", 757, width=635, size=44)
-        ribbon(im, "आवेदन की अंतिम तारीख पर लगातार सेवा गिनें", 929, width=864, size=43)
-        if order is not None:
-            im.alpha_composite(order, ((W - order.width) // 2, 1080))
-        else:
-            ribbon(im, "डाक विभाग · 30 नवंबर 2026", 1110, width=756, size=39)
+        headline(im, "GDS ट्रांसफर · सेव कार्ड")
+        base.panel(im, (116, 474, 964, 1274))
+        d = ImageDraw.Draw(im)
+        rows = (("सेवा की नई शर्त", "अपना 2 · दूसरा 5 साल"),
+                ("अगले ट्रांसफर का अंतर", "अपना 1 · दूसरा 5 साल"),
+                ("PwBD", "दोनों शर्तों में 1 साल"),
+                ("पूरे कार्यकाल में मौके", "पुरुष 2 · महिला 3"))
+        for i, (label, value) in enumerate(rows):
+            y = 538 + 182 * i
+            base.type_line(d, label, 540, y, 39, INK, 720)
+            base.type_line(d, value, 540, y + 76, 51, RED, 720)
+            if i < 3:
+                d.line((175, y + 106, 905, y + 106), fill="#d7baa0", width=3)
+        ribbon(im, "लगातार सेवा · आवेदन की अंतिम तारीख पर", 1310, width=862, size=38)
 
 
 def characters(im, scene, t, talk, role, start, end):
@@ -178,7 +179,7 @@ def render(takes, out, pdf_image):
            "-r", str(FPS), "-i", "pipe:0", "-i", str(out / "dialogue.wav"), "-vf", "fps=30",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
            "-threads", "4", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
-           str(out / "Postal_Edge_GDS_Transfer_Addendum_III.mp4"))
+           str(out / "Postal_Edge_GDS_Transfer_Continuous.mp4"))
     offsets = {}
     pos = 0
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as video:
