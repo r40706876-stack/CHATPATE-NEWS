@@ -1,4 +1,4 @@
-name: Postal Edge GDS transfer easy Hindi locked dialogue
+name: Postal Edge GDS transfer polished locked dialogue
 on:
   push:
     branches: ['preview/postal-gds-ltf-addendum-20261130']
@@ -48,6 +48,6 @@ jobs:
           python -u "$script" "$reference" golu
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_LTF_Easy_Voice
+          name: Postal_Edge_GDS_LTF_Polished_Voice
           path: /tmp/postal-problem-voice/*.wav
           if-no-files-found: error
