@@ -1,0 +1,60 @@
+name: Postal Edge Night Post Office story audio review
+on:
+  push:
+    branches: ['preview/postal-night-counter-story']
+    paths: ['.github/workflows/postal_night_counter_story_review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Prepare Hindi transcription
+        env:
+          HF_HUB_DISABLE_XET: '1'
+        run: |
+          python -m pip install -q faster-whisper
+          python -c "from faster_whisper import WhisperModel; WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4)"
+      - name: Wait for the MP4 and cues
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for check in $(seq 1 55); do
+            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46383939164 --jq '.status + ":" + (.conclusion // "")')
+            if [ "$status" = completed:success ]; then exit 0; fi
+            case "$status" in completed:*) exit 1;; esac
+            sleep 7
+          done
+          exit 1
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46383939164
+          name: Postal_Edge_Night_Counter_Story
+          path: preview
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 46383939164
+          name: Postal_Edge_Night_Counter_Story_QC
+          path: timing
+      - name: Review the actual exported speech
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          from faster_whisper.audio import decode_audio
+          m=WhisperModel('medium',device='cpu',compute_type='int8',cpu_threads=4,local_files_only=True)
+          track=decode_audio(str(next(Path('preview').glob('*.mp4'))))
+          cues=list(json.loads(Path('timing/chapters.json').read_text()).items())
+          ends=[t for _,t in cues[1:]]+[len(track)/16000]
+          for (scene,a),b in zip(cues,ends):
+              speech,_=m.transcribe(track[round(a*16000):round(b*16000)],language='hi',beam_size=3,condition_on_previous_text=False)
+              print('STORY_SPEECH',scene,' '.join(t.text.strip() for t in speech),flush=True)
+          PY
