@@ -93,10 +93,10 @@ def rule_pair(im, left, right, t, active=None, y=570):
     status(im, "दूसरे सर्किल में", right, 558, y, 410, RED, active in ("right", "both"))
 
 
-def route(im, t, left, right, y):
-    base.panel(im, (122, y, 958, y + 265))
+def route(im, t, left, right, y, compact=False):
+    base.panel(im, (122, y, 958, y + (192 if compact else 265)))
     d = ImageDraw.Draw(im)
-    x1, x2, road_y = 309, 771, y + 105
+    x1, x2, road_y = 309, 771, y + (81 if compact else 105)
     d.line((x1, road_y, x2, road_y), fill="#d9bd9d", width=8)
     pct = base.ease(t / .76)
     d.line((x1, road_y, x1 + (x2 - x1) * pct, road_y), fill=RED, width=9)
@@ -104,8 +104,8 @@ def route(im, t, left, right, y):
         d.polygon(((x - 24, road_y - 12), (x + 24, road_y - 12), (x, road_y + 27)), fill=color)
         d.ellipse((x - 29, road_y - 54, x + 29, road_y + 3), fill=color)
         d.ellipse((x - 9, road_y - 36, x + 9, road_y - 18), fill=CREAM)
-    base.type_line(d, left, x1, y + 201, 42, INK, 308)
-    base.type_line(d, right, x2, y + 201, 42, INK, 312)
+    base.type_line(d, left, x1, y + (151 if compact else 201), 42, INK, 308)
+    base.type_line(d, right, x2, y + (151 if compact else 201), 42, INK, 312)
 
 
 def draw(im, scene, t, p, order):
@@ -114,7 +114,7 @@ def draw(im, scene, t, p, order):
         pop = 1 + .075 * math.sin(math.pi * min(1, t / .35))
         base.panel(im, (182, 460, 898, 729), RED)
         base.type_line(ImageDraw.Draw(im), "अब 5 साल?", 540, 637, round(117 * pop), CREAM, 658)
-        route(im, max(0, t - .16), "अभी की पोस्टिंग", "जाना है यहाँ", 780)
+        route(im, max(0, t - .16), "अभी की पोस्टिंग", "जाना है यहाँ", 747, compact=True)
     elif scene == "before":
         headline(im, "1 जुलाई 2026 से पहले")
         rule_pair(im, "2 साल", "2 साल", t, "both" if p > .70 else None)
@@ -152,7 +152,7 @@ def draw(im, scene, t, p, order):
         rows = (("सेवा की नई शर्त", "अपना 2 · दूसरा 5 साल"),
                 ("अगले ट्रांसफर का अंतर", "अपना 1 · दूसरा 5 साल"),
                 ("PwBD · बेंचमार्क दिव्यांगता", "सेवा और इंतज़ार · दोनों 1 साल"),
-                ("पूरे कार्यकाल में मौके", "पुरुष 2 · महिला 3"))
+                ("पूरी नौकरी में कुल मौके", "पुरुष 2 बार · महिला 3 बार"))
         for i, (label, value) in enumerate(rows):
             y = 538 + 182 * i
             base.type_line(d, label, 540, y, 39, INK, 720)
