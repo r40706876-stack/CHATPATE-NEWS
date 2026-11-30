@@ -83,9 +83,13 @@ def draw_scene(im, scene, t, p, photos):
     elif scene == "proof":
         title(im, "रविवार का नियम")
         base.panel(im, (104, 454, 976, 1037), "#212e36")
-        idx = min(len(photos) - 1, round(p * (len(photos) - 1)))
-        photo = photos[idx]
+        closed = p >= .62
+        moment = min(1, (p - .62) / .38) if closed else p / .62
+        shot = photos[int(closed)]
+        photo = shot[min(len(shot) - 1, round(moment * (len(shot) - 1)))]
         im.alpha_composite(photo, ((W - photo.width) // 2, 474))
+        base.type_line(ImageDraw.Draw(im), "डिलीवरी बंद" if closed else "सीमित समय के लिए खुला",
+                       540, 914, 46, "#fff1d9", 744)
         d = ImageDraw.Draw(im)
         base.box(d, (127, 942, 953, 1020), "#f2dec3", 14)
         base.type_line(d, "पुराना PO Guide • क्लॉज़ 3", 540, 995, 41, RED, 774)
@@ -121,16 +125,22 @@ def characters(im, t, talk, role, start, end, demo=False):
 
 def render(takes, out, lesson, cues_path):
     out.mkdir(parents=True, exist_ok=True)
-    lesson_frames = out / "lesson"
-    lesson_frames.mkdir(exist_ok=True)
     cues = json.loads(cues_path.read_text())
-    start = cues["s3"]["t"] + 2.9
-    stop = cues["s4"]["t"] + 4.0
-    base.run("ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", str(lesson),
-             "-t", str(stop - start), "-vf", "fps=18,scale=828:466", str(lesson_frames / "%03d.jpg"))
-    photos = [Image.open(path).convert("RGBA") for path in sorted(lesson_frames.glob("*.jpg"))]
-    assert len(photos) >= 90, "The real Night Post Office demo is missing"
-    print("DEMO_ORIGINAL_EXCERPT", start, stop, flush=True)
+    shots = (
+        (cues["s3"]["t"] + 3.45, 1.68),
+        (cues["s4"]["t"] + 4.50, 1.75),
+    )
+    photos = []
+    for i, (start, seconds) in enumerate(shots):
+        folder = out / f"lesson-{i}"
+        folder.mkdir(exist_ok=True)
+        base.run("ffmpeg", "-y", "-v", "error", "-ss", str(start), "-i", str(lesson),
+                 "-t", str(seconds), "-vf", "fps=18,crop=iw:floor(ih*0.84/2)*2:0:0,scale=828:-2",
+                 str(folder / "%03d.jpg"))
+        shot = [Image.open(path).convert("RGBA") for path in sorted(folder.glob("*.jpg"))]
+        assert len(shot) >= 20, "Missing source footage from the Night Post Office demo"
+        photos.append(shot)
+    print("DEMO_ORIGINAL_EXCERPTS", shots, flush=True)
     timings, narration = audio_track(takes, out)
     mouths = base.measure_mouth(narration[::3], FPS, len(narration) / RATE)
     cmd = ("ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
