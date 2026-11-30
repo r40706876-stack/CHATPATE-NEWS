@@ -1,0 +1,46 @@
+name: Confirm original paper wording for Clause 7
+on:
+  push:
+    branches: [render/postal-clause-7-paid]
+    paths: ['.github/workflows/postal_clause7_original_papers.yml']
+permissions:
+  contents: read
+jobs:
+  papers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: audit/clause7-pyq
+      - name: Compare primary paper text with bank entries
+        run: |
+          if ! command -v pdftotext >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y poppler-utils; fi
+          mkdir -p production_audits
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re, subprocess
+          bank = json.loads(Path('production_audits/clause7_questions.json').read_text())['pyq_bank']['matches']
+          ids = ['p_425d8a24e5','p_9ad2b1d2e4','p_bf096fbc88','p_78eb7bafb9','p_6b95695d33','p_9729f9e664','p_2857094b6d','p_8982df45ab','p_f06765dfc2','p_45a8506196']
+          result = {}
+          for row in bank:
+              if row['id'] not in ids:
+                  continue
+              refs = []
+              for label in row['src']:
+                  name, number = label.rsplit('#Q', 1)
+                  path = Path('pyq_papers') / name
+                  body = subprocess.run(['pdftotext','-layout',str(path),'-'],check=True,capture_output=True,text=True).stdout
+                  lines = body.splitlines()
+                  words = re.compile(r'Sunday|late fee|frank|registered news|letter box|night post', re.I)
+                  refs.append({'paper':name,'number':number,'page_hits':[{'index':i+1,'text':line.strip()} for i,line in enumerate(lines) if words.search(line)][:65], 'snippets':['\n'.join(lines[max(0,i-1):i+14]) for i,line in enumerate(lines) if re.match(r'^\s*(?:Q\.?\s*)?' + re.escape(number) + r'\s*[.():-]',line,re.I)][:12]})
+              result[row['id']] = refs
+          Path('production_audits/clause7_original_papers.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add production_audits/clause7_original_papers.json
+          git commit -m 'Record original paper evidence for Clause 7 lesson'
+          git push origin HEAD:refs/heads/audit/clause7-pyq
