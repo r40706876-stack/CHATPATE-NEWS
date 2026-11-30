@@ -1,0 +1,54 @@
+name: Find Clause 7 questions in the Postal Edge bank
+on:
+  push:
+    branches: [render/postal-clause-7-paid]
+    paths: ['.github/workflows/postal_clause7_pyq_audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: a36cd25a40d58acb0b44eddb7b0d3678fc1ff800
+      - name: Search past papers and private question banks
+        run: |
+          mkdir -p /tmp/clause7-audit
+          cat > /tmp/clause7-search.py <<'PY'
+          from pathlib import Path
+          import json
+          import re
+
+          terms = re.compile(r'sunday|postal holiday|post office holiday|late[ -]?fee|press sort|machine.?frank|franked article|street letter|night post|mail van|certificate of posting|रविवार|डाक अवकाश|लेट फीस|विलंब शुल्क|प्रेस सॉर्टिंग|फ्रैंक|रात्रि डाकघर|मेल वैन|पोस्टिंग प्रमाणपत्र|क्लॉज़\s*7|clause\s*7\b', re.I)
+          out = {}
+          for name in ['pyq_bank','fact_mcq','hard_bank','mock_extra','gen_mcq','law_changes','clause_fix','topic_tags','notes_text']:
+              path = Path('pyq_papers') / (name + '.json')
+              data = json.loads(path.read_text())
+              items = data.get('items', []) if isinstance(data, dict) else data
+              if isinstance(items, dict):
+                  items = list(items.values())
+              records = []
+              for item in items:
+                  if not isinstance(item, dict):
+                      continue
+                  keep = {k:v for k,v in item.items() if k in ('id','q','q_en','opts','opts_en','ans','exams','src','source','paper','papers','no','year','circle','sec','ref','from','old_hi','new_hi','clause','tags')}
+                  combined = ' '.join(str(keep.get(k,'')) for k in ('q','q_en','opts','opts_en','old_hi','new_hi','tags'))
+                  if terms.search(combined):
+                      records.append(keep)
+              out[name] = {'total': len(items), 'matches': records}
+          Path('/tmp/clause7-audit/clause7_questions.json').write_text(json.dumps(out, ensure_ascii=False, indent=2))
+          for name, data in out.items():
+              print(name, data['total'], 'candidates', len(data['matches']))
+          PY
+          python /tmp/clause7-search.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p production_audits
+          cp /tmp/clause7-audit/clause7_questions.json production_audits/
+          git add production_audits/clause7_questions.json
+          git commit -m 'Collect Clause 7 question-bank candidates for source verification'
+          git push origin HEAD:refs/heads/audit/clause7-pyq
