@@ -1,0 +1,214 @@
+"""Render the verified GDS Limited Transfer Facility update."""
+from functools import lru_cache
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+import wave
+
+import numpy as np
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "promotion_2027_episode"))
+import body as base
+from render import puppet
+
+W, H, FPS, RATE = base.W, base.H, base.FPS, base.RATE
+RED, CREAM, INK = base.RED, base.CREAM, base.INK
+ROWS = json.loads((HERE / "dialogue.json").read_text())
+
+
+def audio_track(takes, out):
+    clips = []
+    timings = {}
+    for i, row in enumerate(ROWS):
+        raw = base.audio(takes / f"voice{i}.wav")
+        speech = base.pace(raw, 1.02).copy()
+        speech[-480:] *= np.linspace(1, 0, 480)
+        lead = .035
+        end = lead + len(speech) / RATE
+        count = math.ceil((end + (.12 if i == 6 else .17)) * FPS)
+        clip = np.zeros(count * RATE // FPS, np.float32)
+        gain = min(.80 / np.max(np.abs(speech)), .103 / np.sqrt(np.mean(speech ** 2)))
+        offset = round(lead * RATE)
+        clip[offset:offset + len(speech)] = speech * gain
+        clips.append(clip)
+        timings[i] = count, lead, end
+
+    narration = np.concatenate(clips)
+    t = np.arange(len(narration)) / RATE
+    phase = np.mod(t, .53)
+    tones = np.array([174.61, 220., 261.63, 220., 146.83, 196., 220., 196.])
+    freq = tones[(t / .53).astype(int) % len(tones)]
+    volume = np.minimum(1, phase / .048) * np.exp(-phase * 7)
+    fade = np.clip(np.minimum(t / .15, (len(t) / RATE - t) / .19), 0, 1)
+    mix = narration + .009 * np.sin(math.tau * freq * phase) * volume * fade
+    samples = np.arange(round(.20 * RATE)) / RATE
+    tap = .026 * np.sin(math.tau * 294 * samples) * np.sin(math.pi * samples / .20) ** 2
+    index = 0
+    for i, clip in enumerate(clips):
+        if i in (0, 1, 2, 5):
+            mix[index:index + len(tap)] += tap
+        index += len(clip)
+    with wave.open(str(out / "dialogue.wav"), "wb") as wav:
+        wav.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
+        wav.writeframes((np.clip(mix, -.95, .95) * 32767).astype("<i2").tobytes())
+    return timings, narration
+
+
+def ribbon(im, words, y, width=786, fill="#fff0de", ink=RED, size=46):
+    d = ImageDraw.Draw(im)
+    base.box(d, (540 - width // 2, y, 540 + width // 2, y + 82), fill, 21)
+    base.type_line(d, words, 540, y + 55, size, ink, width - 44)
+
+
+def status(im, label, value, x, y, width, color):
+    base.panel(im, (x, y, x + width, y + 191), CREAM)
+    d = ImageDraw.Draw(im)
+    base.type_line(d, label, x + width / 2, y + 73, 40, INK, width - 48)
+    base.type_line(d, value, x + width / 2, y + 142, 54, color, width - 48)
+
+
+def letter(d, x, y, w=394):
+    h = round(w * .51)
+    base.box(d, (x, y, x + w, y + h), "#ffefda", 22, "#a46645", 4)
+    d.line((x + 16, y + 18, x + w / 2, y + h * .72, x + w - 16, y + 18),
+           fill="#af7d5e", width=6, joint="curve")
+    d.rounded_rectangle((x + w - 70, y + 26, x + w - 35, y + 64), 6, fill=RED)
+
+
+
+
+def headline(im, words):
+    base.type_line(ImageDraw.Draw(im), words, 540, 380, 72, CREAM, 856)
+
+
+def rule_pair(im, left, right, t, p=1):
+    y = 570 + round(28 * (1 - base.ease(t / .37)))
+    status(im, "अपने सर्किल में", left, 112, y, 408, "#395c4e")
+    status(im, "दूसरे सर्किल में", right, 558, y, 410, RED)
+
+
+def draw(im, scene, t, p, order):
+    if scene == "hook":
+        headline(im, "सर्किल बदलना है?")
+        for date, x, hot in (("30 जून 2026", 112, False), ("1 जुलाई 2026", 558, True)):
+            y = 534 + round(18 * (1 - base.ease(t / .42)))
+            base.panel(im, (x, y, x + 410, y + 276), RED if hot else CREAM)
+            d = ImageDraw.Draw(im)
+            base.type_line(d, "जॉइनिंग", x + 205, y + 91, 47, CREAM if hot else RED, 342)
+            base.type_line(d, date, x + 205, y + 189, 51, CREAM if hot else INK, 352)
+        ribbon(im, "2 साल या 5 साल?", 842, width=686, size=51)
+    elif scene == "before":
+        headline(im, "1 जुलाई 2026 से पहले")
+        rule_pair(im, "2 साल", "2 साल", t)
+        ribbon(im, "31 दिसंबर 2028 तक", 806, width=660, size=45)
+        if order is not None:
+            im.alpha_composite(order, ((W - order.width) // 2, 939))
+    elif scene == "after":
+        headline(im, "1 जुलाई 2026 से")
+        ribbon(im, "इस तारीख या उसके बाद जुड़े GDS", 424, width=825, size=38)
+        rule_pair(im, "2 साल", "5 साल", t)
+        if order is not None:
+            im.alpha_composite(order, ((W - order.width) // 2, 880))
+    elif scene == "pwbd":
+        headline(im, "1 जनवरी 2029 से")
+        rule_pair(im, "2 साल", "5 साल", t)
+        ribbon(im, "दोनों तरह के ट्रांसफर में PwBD · 1 साल", 851, width=842, size=43)
+    elif scene == "ask":
+        headline(im, "पहले ट्रांसफर हो चुका है?")
+        base.panel(im, (150, 532, 930, 833))
+        d = ImageDraw.Draw(im)
+        base.type_line(d, "पहला ट्रांसफर", 540, 637, 55, RED, 740)
+        base.type_line(d, "फिर कितने साल इंतज़ार?", 540, 755, 49, INK, 720)
+    elif scene == "wait":
+        headline(im, "अगला ट्रांसफर कहाँ?")
+        rule_pair(im, "1 साल", "5 साल", t)
+        ribbon(im, "पिछले ट्रांसफर के बाद लगातार सेवा", 807, width=838, size=41)
+        ribbon(im, "अगले ऑनलाइन साइकल से लागू", 942, width=820, size=42)
+        ribbon(im, "PwBD · दोनों में 1 साल का इंतज़ार", 1077, width=848, size=42)
+    else:
+        headline(im, "Rule 3 · ट्रांसफर मौके")
+        status(im, "पुरुष GDS", "2 मौके", 112, 525, 408, "#395c4e")
+        status(im, "महिला GDS", "3 मौके", 558, 525, 410, RED)
+        ribbon(im, "पूरे कार्यकाल में", 757, width=635, size=44)
+        ribbon(im, "आवेदन की आखिरी तारीख पर सेवा गिनें", 929, width=864, size=43)
+        if order is not None:
+            im.alpha_composite(order, ((W - order.width) // 2, 1080))
+        else:
+            ribbon(im, "डाक विभाग · 30 नवंबर 2026", 1110, width=756, size=39)
+
+
+def characters(im, scene, t, talk, role, start, end):
+    speak = start <= t < end
+    small = scene in ("before", "after", "pwbd", "wait")
+    glance = .92 if scene in ("recall", "van", "bag") or (scene == "hook" and t > 1.1) else .31
+    items = ((True, "golu", 306, 278 if small else 349), (False, "bhaiya", 759, 297 if small else 379))
+    for golu, person, x, width in items:
+        active = speak and person == role
+        moment = base.ease(t / .28)
+        if golu:
+            mood = "surprise" if scene in ("recall", "van") else "think"
+            gesture = "raise" if scene in ("hook", "van") else "chin"
+            aim = glance
+        else:
+            mood = "rest"
+            gesture = "pointup" if scene in ("quiz", "bag") else "open"
+            aim = -.39
+        cast = puppet(golu, t, 0, aim, talk if active else None, mood,
+                      (.38 + .29 * moment, gesture), aim, .06 if active else 0, .13, gaze_up=.74 if scene in ("van", "bag", "recall") or (scene == "hook" and t > 1.1) else 0)
+        height = round(width * 520 / 340)
+        cast = cast.resize((width, height), Image.Resampling.BILINEAR)
+        y = (1464 if small else 1490) - height - round(11 * moment)
+        im.alpha_composite(cast, (x - width // 2, y))
+
+
+
+def render(takes, out, pdf_image):
+    out.mkdir(parents=True, exist_ok=True)
+    order = None
+    if pdf_image.is_file():
+        with Image.open(pdf_image) as source:
+            order = ImageOps.contain(source.convert("RGBA"), (696, 143), Image.Resampling.LANCZOS)
+    timings, narration = audio_track(takes, out)
+    mouths = base.measure_mouth(narration[::3], FPS, len(narration) / RATE)
+    cmd = ("ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920",
+           "-r", str(FPS), "-i", "pipe:0", "-i", str(out / "dialogue.wav"), "-vf", "fps=30",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
+           "-threads", "4", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
+           str(out / "Postal_Edge_GDS_Transfer_Addendum_III.mp4"))
+    offsets = {}
+    pos = 0
+    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as video:
+        for i, (count, start, end) in timings.items():
+            role, scene, _, captions = ROWS[i]
+            offsets[scene] = round(pos / FPS, 3)
+            duration = count / FPS
+            print("Scene", scene, round(duration, 3), flush=True)
+            for frame in range(count):
+                t = frame / FPS
+                p = np.clip((t - start) / (end - start), 0, 1)
+                room = "cutoff" if scene in ("hook", "ask") else "demo"
+                im = base.moving_room(room, t, duration)
+                base.brand(im, "Postal Edge")
+                draw(im, scene, t, p, order)
+                if scene not in ("wait", "close"):
+                    characters(im, scene, t, mouths[min(pos, len(mouths) - 1)], role, start, end)
+                boundaries = np.cumsum([len(line) for line in captions])
+                cue = min(len(captions) - 1, int(np.searchsorted(boundaries, p * boundaries[-1], side="right")))
+                if start <= t <= end + .25:
+                    base.caption(im, captions[cue])
+                if frame == count * 2 // 3:
+                    im.resize((180, 320), Image.Resampling.LANCZOS).convert("RGB").save(out / f"qc-{i:02d}.jpg", quality=90)
+                video.stdin.write(im.convert("RGB").tobytes())
+                pos += 1
+        video.stdin.close()
+        if video.wait():
+            raise RuntimeError("Reel encoding failed")
+    (out / "chapters.json").write_text(json.dumps(offsets, ensure_ascii=False) + "\n")
+
+
+if __name__ == "__main__":
+    render(*map(Path, sys.argv[1:4]))
