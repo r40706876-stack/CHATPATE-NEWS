@@ -35,7 +35,7 @@ jobs:
                   body = subprocess.run(['pdftotext','-layout',str(path),'-'],check=True,capture_output=True,text=True).stdout
                   lines = body.splitlines()
                   words = re.compile(r'Sunday|late fee|frank|registered news|letter box|night post', re.I)
-                  refs.append({'paper':name,'number':number,'page_hits':[{'index':i+1,'text':line.strip()} for i,line in enumerate(lines) if words.search(line)][:65], 'snippets':['\n'.join(lines[max(0,i-1):i+14]) for i,line in enumerate(lines) if re.match(r'^\s*(?:Q\.?\s*)?' + re.escape(number) + r'\s*[.():-]',line,re.I)][:12]})
+                  refs.append({'paper':name,'number':number,'page_hits':[{'index':i+1,'text':'\\n'.join(lines[max(0,i-3):i+10])} for i,line in enumerate(lines) if words.search(line)][:65], 'snippets':['\n'.join(lines[max(0,i-1):i+14]) for i,line in enumerate(lines) if re.match(r'^\s*(?:Q\.?\s*)?' + r'0*' + re.escape(number) + r'(?:\s*[.():-]|\s{2,})',line,re.I)][:12]})
               result[row['id']] = refs
           Path('production_audits/clause7_original_papers.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
           PY
