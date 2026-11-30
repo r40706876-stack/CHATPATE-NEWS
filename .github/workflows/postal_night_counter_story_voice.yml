@@ -48,6 +48,6 @@ jobs:
           python -u "$script" "$reference" golu
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_Night_Counter_Voice
+          name: Postal_Edge_Night_Counter_30s_Voice
           path: /tmp/postal-problem-voice/*.wav
           if-no-files-found: error
