@@ -157,7 +157,7 @@ def draw_scene(im, scene, t, p, photos):
             d.ellipse((680, 320, 992, 777), outline=(255, 208, 127, alpha), width=8)
             im.alpha_composite(glow)
         if scene == "recall" and t >= 1.60:
-            ribbon(im, "सेव करो · साथी को भेजो", 1345, width=692, fill=RED, ink=CREAM, size=36)
+            ribbon(im, "सेव करो · साथी को भेजो", 801, width=692, fill=RED, ink=CREAM, size=36)
     elif scene == "quiz":
         if p < .38:
             ribbon(im, "रविवार · रात्रि डाकघर", 173, width=695, size=44)
