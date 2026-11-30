@@ -1,0 +1,82 @@
+name: Postal Edge Clause 7 - paid class pacing
+on:
+  push:
+    branches: [render/postal-clause-7-paid]
+    paths: ['.github/workflows/postal_clause_7_pacing.yml']
+permissions:
+  contents: read
+jobs:
+  pacing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: f6aba1c3b98365934ad1b1ac3662501ee3c7e1d3
+      - name: Retime the original audio, illustrations and captions
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+          input=clause7_premium.mp4
+          output=/tmp/clause7_final.mp4
+          speed=0.78
+          for quality in 21 24 27; do
+            ffmpeg -y -v error -i "$input" \
+              -vf "setpts=PTS/$speed,fps=30" -af "atempo=$speed" \
+              -c:v libx264 -preset veryfast -crf "$quality" -pix_fmt yuv420p \
+              -c:a aac -b:a 160k -ar 48000 -movflags +faststart "$output"
+            if [ "$(stat -c %s "$output")" -le 95000000 ]; then break; fi
+          done
+          test "$(stat -c %s "$output")" -le 95000000
+          mv "$output" "$input"
+          ffprobe -v error -show_streams -show_format -of json "$input" > clause7_media.json
+          VIDEO_SPEED="$speed" python3 - <<'PY'
+          import json
+          import math
+          import os
+          from pathlib import Path
+
+          speed = float(os.environ["VIDEO_SPEED"])
+          media = json.loads(Path("clause7_media.json").read_text(encoding="utf-8"))
+          video = next(s for s in media["streams"] if s["codec_type"] == "video")
+          audio = next(s for s in media["streams"] if s["codec_type"] == "audio")
+          duration = float(media["format"]["duration"])
+          assert (video["width"], video["height"], video["r_frame_rate"]) == (1920, 1080, "30/1")
+          assert audio["codec_name"] == "aac" and audio["sample_rate"] == "48000"
+          assert 480 <= duration <= 540, duration
+          print(f"Verified 1080p master: {duration:.2f} seconds")
+
+          cue_path = Path("clause7_premium.mp4.cues.json")
+          cues = json.loads(cue_path.read_text(encoding="utf-8"))
+          mouth = cues["__mouth"]
+          cues["__mouth"] = [mouth[min(len(mouth) - 1, int(i * speed))]
+                             for i in range(math.ceil(len(mouth) / speed))]
+          for key, timing in cues.items():
+              if key == "__mouth":
+                  continue
+              timing["t"] = round(timing["t"] / speed, 3)
+              timing["d"] = round(timing["d"] / speed, 3)
+              timing["w"] = [round(word / speed, 3) for word in timing["w"]]
+          cue_path.write_text(json.dumps(cues, ensure_ascii=False) + "\n", encoding="utf-8")
+
+          chapter_path = Path("clause7_premium_chapters.txt")
+          chapters = []
+          for line in chapter_path.read_text(encoding="utf-8").splitlines():
+              stamp, title = line.split(" ", 1)
+              minutes, seconds = map(int, stamp.split(":"))
+              total = round((60 * minutes + seconds) / speed)
+              chapters.append(f"{total // 60}:{total % 60:02d} {title}")
+          chapter_path.write_text("\n".join(chapters) + "\n", encoding="utf-8")
+          PY
+      - name: Save the verified final MP4
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add clause7_premium.mp4 clause7_media.json clause7_premium.mp4.cues.json clause7_premium_chapters.txt
+          git commit -m 'Clause 7 paid class: synced classroom pace and verified 8–9 minute MP4'
+          git push origin HEAD:refs/heads/premium-7-yt-paid-v2
