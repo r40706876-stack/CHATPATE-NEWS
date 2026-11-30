@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for check in $(seq 1 40); do
-            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46383549563 --jq '.status + ":" + (.conclusion // "")')
+            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46402272813 --jq '.status + ":" + (.conclusion // "")')
             if [ "$status" = completed:success ]; then exit 0; fi
             case "$status" in completed:*) exit 1;; esac
             sleep 7
@@ -59,8 +59,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46383549563
-          name: Postal_Edge_Night_Counter_Voice
+          run-id: 46402272813
+          name: Postal_Edge_Night_Counter_30s_Voice
           path: notes-voice
       - name: Render scene, mouth shapes and subtitles
         env:
@@ -71,7 +71,7 @@ jobs:
             real-lesson/clause3_premium.mp4 real-lesson/clause3_premium.mp4.cues.json
       - name: Verify the complete render
         run: |
-          output=result/Postal_Edge_Night_Counter_Story.mp4
+          output=result/Postal_Edge_Night_Counter_30s.mp4
           ffmpeg -v error -xerror -i "$output" -f null -
           ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json "$output" > result/probe.json
           python - <<'PY'
@@ -80,19 +80,19 @@ jobs:
           p=json.loads(Path('result/probe.json').read_text())
           v,a=p['streams']
           assert (v['width'],v['height'],v['r_frame_rate'],a['codec_type'])==(1080,1920,'30/1','audio'), p
-          assert 17<float(p['format']['duration'])<38,p
+          assert 27<float(p['format']['duration'])<=30,p
           print('REEL_PROBE',p)
           print('REEL_CUES',Path('result/chapters.json').read_text().strip())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_Night_Counter_Story
-          path: result/Postal_Edge_Night_Counter_Story.mp4
+          name: Postal_Edge_Night_Counter_30s
+          path: result/Postal_Edge_Night_Counter_30s.mp4
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_Night_Counter_Story_QC
+          name: Postal_Edge_Night_Counter_30s_QC
           path: |
             result/qc-*.jpg
             result/chapters.json
