@@ -116,7 +116,7 @@ def draw(im, scene, t, p, order):
     elif scene == "pwbd":
         headline(im, "1 जनवरी 2029 से")
         rule_pair(im, "2 साल", "5 साल", t)
-        ribbon(im, "दोनों तरह के ट्रांसफर में PwBD · 1 साल", 851, width=842, size=43)
+        ribbon(im, "PwBD · दोनों में 1 साल जारी", 851, width=842, size=43)
     elif scene == "ask":
         headline(im, "पहले ट्रांसफर हो चुका है?")
         base.panel(im, (150, 532, 930, 833))
@@ -134,7 +134,7 @@ def draw(im, scene, t, p, order):
         status(im, "पुरुष GDS", "2 मौके", 112, 525, 408, "#395c4e")
         status(im, "महिला GDS", "3 मौके", 558, 525, 410, RED)
         ribbon(im, "पूरे कार्यकाल में", 757, width=635, size=44)
-        ribbon(im, "आवेदन की आखिरी तारीख पर सेवा गिनें", 929, width=864, size=43)
+        ribbon(im, "आवेदन की अंतिम तारीख पर लगातार सेवा गिनें", 929, width=864, size=43)
         if order is not None:
             im.alpha_composite(order, ((W - order.width) // 2, 1080))
         else:
