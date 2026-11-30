@@ -24,13 +24,13 @@ def audio_track(takes, out):
     clips = []
     timings = {}
     takes_audio = [base.compact_pauses(base.audio(takes / f"voice{i}.wav")) for i in range(len(ROWS))]
-    scale = min(1.10, max(1.0, sum(len(take) / RATE for take in takes_audio) / 38.2))
+    scale = min(1.10, max(1.0, sum(len(take) / RATE for take in takes_audio) / 29.0))
     for i, raw in enumerate(takes_audio):
         speech = base.pace(raw, scale).copy()
         speech[-480:] *= np.linspace(1, 0, 480)
         lead = .028
         end = lead + len(speech) / RATE
-        count = math.ceil((end + (.08 if i == len(ROWS) - 1 else .09)) * FPS)
+        count = math.ceil((end + (.025 if i == len(ROWS) - 1 else .045)) * FPS)
         clip = np.zeros(count * RATE // FPS, np.float32)
         gain = min(.80 / np.max(np.abs(speech)), .103 / np.sqrt(np.mean(speech ** 2)))
         offset = round(lead * RATE)
@@ -44,13 +44,13 @@ def audio_track(takes, out):
     tones = np.array([174.61, 220., 261.63, 220., 146.83, 196., 220., 196.])
     freq = tones[(t / .53).astype(int) % len(tones)]
     volume = np.minimum(1, phase / .048) * np.exp(-phase * 7)
-    fade = np.clip(np.minimum(t / .15, (len(t) / RATE - t) / .19), 0, 1)
+    fade = np.clip(np.minimum(t / .07, (len(t) / RATE - t) / .12), 0, 1)
     mix = narration + .009 * np.sin(math.tau * freq * phase) * volume * fade
     samples = np.arange(round(.20 * RATE)) / RATE
     tap = .026 * np.sin(math.tau * 294 * samples) * np.sin(math.pi * samples / .20) ** 2
     index = 0
     for i, clip in enumerate(clips):
-        if i in (0, 1, 2, 4, 5, 6):
+        if i in (0, 1, 2, 4, 5):
             mix[index:index + len(tap)] += tap
         index += len(clip)
     with wave.open(str(out / "dialogue.wav"), "wb") as wav:
@@ -65,11 +65,12 @@ def ribbon(im, words, y, width=786, fill="#fff0de", ink=RED, size=46):
     base.type_line(d, words, 540, y + 55, size, ink, width - 44)
 
 
-def status(im, label, value, x, y, width, color):
-    base.panel(im, (x, y, x + width, y + 191), CREAM)
+def status(im, label, value, x, y, width, color, active=False):
+    base.panel(im, (x, y, x + width, y + 191), color if active else CREAM)
     d = ImageDraw.Draw(im)
-    base.type_line(d, label, x + width / 2, y + 73, 40, INK, width - 48)
-    base.type_line(d, value, x + width / 2, y + 142, 54, color, width - 48)
+    base.type_line(d, label, x + width / 2, y + 69, 40, CREAM if active else INK, width - 48)
+    base.type_line(d, value, x + width / 2, y + 151, 64 if active else 56,
+                   CREAM if active else color, width - 48)
 
 
 def letter(d, x, y, w=394):
@@ -86,10 +87,10 @@ def headline(im, words):
     base.type_line(ImageDraw.Draw(im), words, 540, 380, 72, CREAM, 856)
 
 
-def rule_pair(im, left, right, t, p=1):
-    y = 570 + round(28 * (1 - base.ease(t / .37)))
-    status(im, "अपने सर्किल में", left, 112, y, 408, "#395c4e")
-    status(im, "दूसरे सर्किल में", right, 558, y, 410, RED)
+def rule_pair(im, left, right, t, active=None, y=570):
+    y += round(32 * (1 - base.ease(t / .35)))
+    status(im, "अपने सर्किल में", left, 112, y, 408, "#395c4e", active in ("left", "both"))
+    status(im, "दूसरे सर्किल में", right, 558, y, 410, RED, active in ("right", "both"))
 
 
 def route(im, t, left, right, y):
@@ -110,13 +111,15 @@ def route(im, t, left, right, y):
 def draw(im, scene, t, p, order):
     if scene == "hook":
         headline(im, "दूसरे सर्किल में ट्रांसफर?")
-        route(im, t, "अभी की पोस्टिंग", "जाना है यहाँ", 493)
-        if t > .44:
-            ribbon(im, "अब 5 साल लगेंगे?", 795, width=745, fill=RED, ink=CREAM, size=58)
+        pop = 1 + .075 * math.sin(math.pi * min(1, t / .35))
+        base.panel(im, (182, 460, 898, 729), RED)
+        base.type_line(ImageDraw.Draw(im), "अब 5 साल?", 540, 637, round(117 * pop), CREAM, 658)
+        route(im, max(0, t - .16), "अभी की पोस्टिंग", "जाना है यहाँ", 780)
     elif scene == "before":
         headline(im, "1 जुलाई 2026 से पहले")
-        rule_pair(im, "2 साल", "2 साल", t)
-        ribbon(im, "31 दिसंबर 2028 तक", 806, width=660, size=45)
+        rule_pair(im, "2 साल", "2 साल", t, "both" if p > .70 else None)
+        ribbon(im, "31 दिसंबर 2028 तक", 806, width=660, size=45,
+               fill=RED if .49 < p < .73 else "#fff0de", ink=CREAM if .49 < p < .73 else RED)
         if order is not None and t < 1.68:
             im.alpha_composite(order, ((W - order.width) // 2, 939))
         else:
@@ -124,22 +127,24 @@ def draw(im, scene, t, p, order):
     elif scene == "after":
         headline(im, "1 जुलाई 2026 से")
         ribbon(im, "इस तारीख या उसके बाद जुड़े GDS", 424, width=825, size=38)
-        rule_pair(im, "2 साल", "5 साल", t)
+        rule_pair(im, "2 साल", "5 साल", t, "right" if p > .78 else "left" if p > .48 else None)
         ribbon(im, "फॉर्म की आखिरी तारीख तक नौकरी गिनें", 850, width=858, size=40)
     elif scene == "pwbd":
         headline(im, "1 जनवरी 2029 से")
         rule_pair(im, "2 साल", "5 साल", t)
-        ribbon(im, "PwBD · दोनों में 1 साल जारी", 851, width=842, size=43)
-    elif scene == "ask":
-        headline(im, "एक ट्रांसफर हो चुका है?")
-        route(im, t, "पिछला ट्रांसफर", "अगला ट्रांसफर", 522)
-        ribbon(im, "इंतज़ार कहाँ से गिनें?", 839, width=768, size=48)
+        ribbon(im, "PwBD · दोनों में 1 साल जारी", 851, width=842, size=43,
+               fill=RED if p > .63 else "#fff0de", ink=CREAM if p > .63 else RED)
     elif scene == "wait":
-        headline(im, "अगला ट्रांसफर कहाँ?")
-        rule_pair(im, "1 साल", "5 साल", t)
-        ribbon(im, "पिछले ट्रांसफर के बाद लगातार सेवा", 807, width=838, size=41)
-        ribbon(im, "अगले ऑनलाइन साइकल से लागू", 942, width=820, size=42)
-        ribbon(im, "PwBD · दोनों में 1 साल का इंतज़ार", 1077, width=848, size=42)
+        headline(im, "पहले ट्रांसफर हो चुका है?")
+        if p < .39:
+            route(im, t, "पिछला ट्रांसफर", "अगला ट्रांसफर", 496)
+            ribbon(im, "पिछले ट्रांसफर की तारीख से गिनो", 815, width=842, size=42)
+        else:
+            when = max(0., t - .39 * 6)
+            rule_pair(im, "1 साल", "5 साल", when, "right" if p > .76 else "left", y=520)
+            ribbon(im, "पिछले ट्रांसफर के बाद लगातार सेवा", 770, width=838, size=40)
+        ribbon(im, "अगले ऑनलाइन साइकल से लागू", 946, width=820, size=43)
+        ribbon(im, "PwBD · दोनों में 1 साल का इंतज़ार", 1081, width=848, size=41)
     else:
         headline(im, "GDS ट्रांसफर · सेव कार्ड")
         base.panel(im, (116, 474, 964, 1274))
@@ -154,7 +159,7 @@ def draw(im, scene, t, p, order):
             base.type_line(d, value, 540, y + 76, 51, RED, 720)
             if i < 3:
                 d.line((175, y + 106, 905, y + 106), fill="#d7baa0", width=3)
-        ribbon(im, "लगातार सेवा · आवेदन की अंतिम तारीख पर", 1310, width=862, size=38)
+        ribbon(im, "सेव करो · GDS साथी को भेजो", 1300, width=862, fill=RED, ink=CREAM, size=45)
 
 
 def characters(im, scene, t, talk, role, start, end):
@@ -194,7 +199,7 @@ def render(takes, out, pdf_image):
            "-r", str(FPS), "-i", "pipe:0", "-i", str(out / "dialogue.wav"), "-vf", "fps=30",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p",
            "-threads", "4", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart",
-           str(out / "Postal_Edge_GDS_Transfer_Easy_Hindi.mp4"))
+           str(out / "Postal_Edge_GDS_Transfer_Polished.mp4"))
     offsets = {}
     pos = 0
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as video:

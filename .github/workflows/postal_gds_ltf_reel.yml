@@ -39,7 +39,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for check in $(seq 1 40); do
-            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46429378892 --jq '.status + ":" + (.conclusion // "")')
+            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46431149410 --jq '.status + ":" + (.conclusion // "")')
             if [ "$status" = completed:success ]; then exit 0; fi
             case "$status" in completed:*) exit 1;; esac
             sleep 7
@@ -48,8 +48,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46429378892
-          name: Postal_Edge_GDS_LTF_Easy_Voice
+          run-id: 46431149410
+          name: Postal_Edge_GDS_LTF_Polished_Voice
           path: notes-voice
       - name: Render scene, mouth shapes and subtitles
         env:
@@ -60,7 +60,7 @@ jobs:
             oneoffs/postal_gds_ltf_update/order-header.jpg
       - name: Verify the complete render
         run: |
-          output=result/Postal_Edge_GDS_Transfer_Easy_Hindi.mp4
+          output=result/Postal_Edge_GDS_Transfer_Polished.mp4
           ffmpeg -v error -xerror -i "$output" -f null -
           ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,r_frame_rate -of json "$output" > result/probe.json
           python - <<'PY'
@@ -69,21 +69,21 @@ jobs:
           p=json.loads(Path('result/probe.json').read_text())
           v,a=p['streams']
           assert (v['width'],v['height'],v['r_frame_rate'],a['codec_type'])==(1080,1920,'30/1','audio'), p
-          assert 28<float(p['format']['duration'])<=42,p
+          assert 24<float(p['format']['duration'])<=32,p
           print('REEL_PROBE',p)
           print('REEL_CUES',Path('result/chapters.json').read_text().strip())
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_Transfer_Easy_Hindi
+          name: Postal_Edge_GDS_Transfer_Polished
           path: |
-            result/Postal_Edge_GDS_Transfer_Easy_Hindi.mp4
-            oneoffs/postal_gds_ltf_update/Postal_Edge_GDS_Transfer_Easy_Script.md
+            result/Postal_Edge_GDS_Transfer_Polished.mp4
+            oneoffs/postal_gds_ltf_update/Postal_Edge_GDS_Transfer_Polished_Script.md
           compression-level: 0
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: Postal_Edge_GDS_Transfer_Easy_Hindi_QC
+          name: Postal_Edge_GDS_Transfer_Polished_QC
           path: |
             result/qc-*.jpg
             result/chapters.json
