@@ -25,7 +25,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           for check in $(seq 1 55); do
-            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46431346125 --jq '.status + ":" + (.conclusion // "")')
+            status=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/46431963296 --jq '.status + ":" + (.conclusion // "")')
             if [ "$status" = completed:success ]; then exit 0; fi
             case "$status" in completed:*) exit 1;; esac
             sleep 7
@@ -34,13 +34,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46431346125
+          run-id: 46431963296
           name: Postal_Edge_GDS_Transfer_Polished
           path: preview
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: 46431346125
+          run-id: 46431963296
           name: Postal_Edge_GDS_Transfer_Polished_QC
           path: timing
       - name: Review the actual exported speech
@@ -56,5 +56,5 @@ jobs:
           ends=[t for _,t in cues[1:]]+[len(track)/16000]
           for (scene,a),b in zip(cues,ends):
               speech,_=m.transcribe(track[round(a*16000):round(b*16000)],language='hi',beam_size=3,condition_on_previous_text=False)
-              print('POLISHED_SPEECH',scene,' '.join(t.text.strip() for t in speech),flush=True)
+              print('FINAL_LTF_SPEECH',scene,' '.join(t.text.strip() for t in speech),flush=True)
           PY
