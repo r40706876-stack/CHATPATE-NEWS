@@ -23,13 +23,13 @@ concurrency:
 jobs:
   premium:
     runs-on: ubuntu-24.04
-    timeout-minutes: 170
+    timeout-minutes: 230
     steps:
       - uses: actions/checkout@v4
         with:
           repository: r40706876-stack/postal-wala-core
           token: ${{ secrets.CORE_TOKEN }}
-          ref: 2c7bd3efd719b7ef4ba2823f9a32ef2dbb0846ec
+          ref: d91d0c41802c14c66d2b3cd1b2dcf227e9a77218
       - name: Clause + purani awaaz
         run: |
           N="$CLAUSE"
