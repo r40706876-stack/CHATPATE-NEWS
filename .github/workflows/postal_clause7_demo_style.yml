@@ -1,0 +1,180 @@
+name: Postal Edge Clause 7 - demo style and dialogue QA
+on:
+  push:
+    branches: [render/postal-clause-7-paid]
+    paths: ['.github/workflows/postal_clause7_demo_style.yml']
+
+env:
+  CLAUSE: "7"
+  LAND: "1"
+  BR_SUFFIX: "-demo-style"
+  TRUST_TAKE: "0"
+  FX: "1"
+  INTRO: "0"
+  VOICE_SPEEDUP: "1.0"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-clause-7-demo-style
+  cancel-in-progress: false
+
+jobs:
+  premium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 2c7bd3efd719b7ef4ba2823f9a32ef2dbb0846ec
+      - name: Clause + purani awaaz
+        run: |
+          N="$CLAUSE"
+          echo "N=$N" >> $GITHUB_ENV
+          mkdir -p demo_out/deep /tmp/keep
+          BR="premium-$N"; [ "$LAND" = "1" ] && BR="premium-$N-yt"; BR="$BR$BR_SUFFIX"; echo "BR=$BR" >> $GITHUB_ENV
+          SH=$(sha256sum deep/premium/c$N.json | cut -c1-16)
+          for B in "$BR" "premium-$N" "premium-out"; do
+            rm -rf /tmp/try && mkdir -p /tmp/try
+            git fetch -q --depth=1 origin "$B" 2>/dev/null || continue
+            git archive FETCH_HEAD | tar -x -C /tmp/try
+            OLD=$(cat /tmp/try/script_c$N.sha 2>/dev/null || true); echo "$B: script sha $SH, saved: $OLD"
+            if [ -f /tmp/try/take_premium_c$N.wav ] && { [ "$OLD" = "$SH" ] || { [ -z "$OLD" ] && [ "$TRUST_TAKE" = "1" ]; }; }; then
+              cp /tmp/try/take_premium_c$N.wav demo_out/deep/; cp /tmp/try/take_premium_c$N.wav /tmp/keep/
+              echo "DEEP_TAKE=demo_out/deep/take_premium_c$N.wav" >> $GITHUB_ENV; echo "purani awaaz mili ($B) - Gemini call nahi"
+              if [ -f /tmp/try/take_premium_c${N}_g.wav ]; then cp /tmp/try/take_premium_c${N}_g.wav demo_out/deep/; cp /tmp/try/take_premium_c${N}_g.wav /tmp/keep/; echo "DEEP_TAKE_G=demo_out/deep/take_premium_c${N}_g.wav" >> $GITHUB_ENV; echo "Golu ki purani awaaz bhi mili"; fi
+              break
+            fi
+          done
+          ls -la /tmp/keep || true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core libraqm0 poppler-utils
+          pip install requests pypdf pillow numpy scipy edge-tts playwright==1.47.0 faster-whisper
+          python -m playwright install --with-deps chromium
+      - name: Build illustrated paid class
+        run: python deep/premium/build.py $N
+      - name: Check actual question cards and illustrations in Chromium
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          from deep.render_deep import open_page
+          with sync_playwright() as playwright:
+              browser, page = open_page(playwright, 'deep/premium_c7.html', None)
+              errors = []
+              page.on('pageerror', lambda error: errors.append(str(error)))
+              page.evaluate("""() => {
+                const boards = document.querySelectorAll('.lesson');
+                if (boards.length !== 40) throw Error('Unexpected board count: ' + boards.length);
+                for (const scene of SC) {
+                  for (const id of scene.lines) window.seek(LT(id) + .6);
+                }
+                for (const node of document.querySelectorAll('.lesson-option, .lesson-note')) {
+                  if (node.scrollHeight > node.clientHeight + 5) throw Error('Clipped card text: ' + node.innerText);
+                }
+                for (const node of document.querySelectorAll('.lesson-station svg')) {
+                  if (!node.firstElementChild) throw Error('Missing lesson illustration');
+                }
+                if (!window.CLIPS.pe_go_idle || !window.CLIPS.pe_bh_idle) throw Error('Missing approved cast frames');
+              }""")
+              assert not errors, errors
+              browser.close()
+          PY
+      - name: Restore any already verified dialogue
+        run: |
+          if git fetch -q --depth=1 origin "$BR"; then
+            if git cat-file -e FETCH_HEAD:clause7_verified_takes 2>/dev/null; then
+              git archive FETCH_HEAD clause7_verified_takes | tar -x -C demo_out/deep
+            fi
+          fi
+      - name: Banao (awaaz + animation + sound)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_TTS_KEYS: ${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }},${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          GEMINI_TTS_VOICE: hi-in-training-1
+          GEMINI_TTS_STYLE: "patient elder-brother teacher explaining to a complete beginner: a little slower than normal speed, very clear words, warm and expressive - curious on questions, firm on warnings, happy on answers, calm on examples; a short natural pause after every important line"
+          WHISPER_MODEL: medium
+        run: |
+          case "$N" in *_en) export VOICE_LANG=en; echo "English video (wahi locked awaaz)";; esac
+          export DEEP_TAKE_SAVE=demo_out/deep/take_premium_c$N.wav
+          export DEEP_TAKE_SAVE_G=demo_out/deep/take_premium_c${N}_g.wav
+          python -u deep/premium/voice_clause7.py deep/premium_c$N.html demo_out/deep/clause${N}_premium.mp4
+      - name: Verify paid-class video and sample frames
+        run: |
+          V=demo_out/deep/clause7_premium.mp4
+          ffprobe -v error -show_streams -show_format -of json "$V" > /tmp/keep/clause7_media.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          media = json.loads(Path('/tmp/keep/clause7_media.json').read_text())
+          video = next(s for s in media['streams'] if s['codec_type'] == 'video')
+          audio = next(s for s in media['streams'] if s['codec_type'] == 'audio')
+          duration = float(media['format']['duration'])
+          assert (video['width'], video['height']) == (1920, 1080), video
+          assert int(audio['sample_rate']) >= 24000, audio
+          cues = json.loads(Path('demo_out/deep/clause7_premium.mp4.cues.json').read_text())
+          assert len(cues['__mouth']) > 0
+          report = json.loads(Path('demo_out/deep/clause7_premium.dialogue-audit.json').read_text())
+          dialogue = json.loads(Path('deep/premium/c7.json').read_text())
+          expected = [row[0] for scene in dialogue['scenes'] for row in scene['lines']]
+          assert [row['line'] for row in report] == expected
+          assert all(row['ok'] for row in report)
+          print(f'All {len(report)} dialogue lines passed speech alignment')
+          for key in ('a1', 'b3', 'c7', 'd5', 'e5', 'f7', 'g5', 'k7'):
+              assert cues[key]['d'] > 0 and cues[key]['w'], key
+          print(f'Clause 7 media duration: {duration:.1f} seconds', flush=True)
+          if not 480 <= duration <= 540:
+              print('::warning::Clause 7 render is outside the requested 8–9 minute target')
+          PY
+          python - <<'PY'
+          import json
+          import subprocess
+          from PIL import Image
+          from pathlib import Path
+          video = 'demo_out/deep/clause7_premium.mp4'
+          cues = json.loads(Path(video + '.cues.json').read_text())
+          sheet = Image.new('RGB', (1280, 1440))
+          for index, key in enumerate(('a2','b3','c7','d5','e5','f7','g5','k7')):
+              cue = cues[key]
+              seconds = cue['t'] + min(3.0, cue['d'] * .6)
+              frame = Path(f'/tmp/clause7-{index}.jpg')
+              subprocess.run(['ffmpeg','-y','-v','error','-ss',str(seconds),'-i',video,'-frames:v','1','-vf','scale=640:360',str(frame)],check=True)
+              with Image.open(frame) as sample:
+                  sheet.paste(sample, ((index % 2) * 640, (index // 2) * 360))
+          sheet.save('/tmp/keep/clause7_sample_frames.jpg', quality=90)
+          PY
+      - name: Save (core branch premium-<N>) - awaaz pehle, video 95MB se chhoti karke
+        if: always()
+        run: |
+          [ -f demo_out/deep/take_premium_c$N.wav ] && sha256sum deep/premium/c$N.json | cut -c1-16 > /tmp/keep/script_c$N.sha
+          for f in demo_out/deep/take_premium_c$N.wav demo_out/deep/take_premium_c${N}_g.wav demo_out/deep/clause${N}_premium.mp4.cues.json demo_out/deep/clause${N}_premium_chapters.txt; do [ -f "$f" ] && cp "$f" /tmp/keep/; done
+          for item in clause7_verified_takes clause7_premium.dialogue-audit.json; do
+            if [ -e "demo_out/deep/$item" ]; then cp -R "demo_out/deep/$item" /tmp/keep/; fi
+          done
+          V=demo_out/deep/clause${N}_premium.mp4
+          if [ -f "$V" ]; then
+            SZ=$(stat -c %s "$V")
+            if [ "$SZ" -gt 95000000 ]; then
+              echo "video $SZ bytes > 95MB -> chhoti kar rahe"
+              ffmpeg -y -loglevel error -i "$V" -c:v libx264 -preset veryfast -crf 24 -profile:v high -pix_fmt yuv420p -c:a copy -movflags +faststart /tmp/small.mp4
+              CRF=24; while [ $(stat -c %s /tmp/small.mp4) -gt 95000000 ] && [ $CRF -lt 32 ]; do CRF=$((CRF+2)); ffmpeg -y -loglevel error -i "$V" -c:v libx264 -preset veryfast -crf $CRF -pix_fmt yuv420p -c:a copy -movflags +faststart /tmp/small.mp4; done
+              cp /tmp/small.mp4 /tmp/keep/clause${N}_premium.mp4
+            else cp "$V" /tmp/keep/; fi
+          fi
+          ls -la /tmp/keep
+          cd /tmp/keep && git init -q && git checkout -q -b premium-out
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          U="https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git"
+          git add -- *.wav *.json *.sha *.txt 2>/dev/null || true
+          git commit -qm "premium clause $N awaaz (run ${{ github.run_id }})" && git push -f "$U" premium-out:$BR || true
+          git add -A && git commit -qm "premium clause $N video (run ${{ github.run_id }})" || true
+          git rev-parse -q --verify HEAD >/dev/null && git push -f "$U" premium-out:$BR || echo "save karne ko kuch nahi"
