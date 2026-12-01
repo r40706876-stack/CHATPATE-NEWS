@@ -29,7 +29,7 @@ jobs:
         with:
           repository: r40706876-stack/postal-wala-core
           token: ${{ secrets.CORE_TOKEN }}
-          ref: d91d0c41802c14c66d2b3cd1b2dcf227e9a77218
+          ref: ca8713f74b9b200ba07226b7d6ef44c3252c2040
       - name: Clause + purani awaaz
         run: |
           N="$CLAUSE"
