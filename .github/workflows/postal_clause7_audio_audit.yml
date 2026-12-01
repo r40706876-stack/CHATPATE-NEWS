@@ -21,6 +21,7 @@ jobs:
           git fetch --depth=1 origin paid-class/clause-7-pyq
           git show FETCH_HEAD:deep/premium/c7.json > /tmp/clause7_script.json
           mkdir -p production_audits
+          if ! command -v ffmpeg >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y ffmpeg; fi
           python -m pip install faster-whisper
           ffmpeg -v info -i clause7_premium.mp4 -vn -af silencedetect=noise=-39dB:d=0.65 -f null - 2>/tmp/silence.log
           python - <<'PY'
