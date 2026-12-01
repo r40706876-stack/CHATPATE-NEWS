@@ -1,0 +1,53 @@
+name: Audit Clause 7 recorded dialogue against the script
+on:
+  push:
+    branches: [render/postal-clause-7-paid]
+    paths: ['.github/workflows/postal_clause7_audio_audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: premium-7-yt-pyq
+          fetch-depth: 1
+      - name: Transcribe the delivered MP4 and locate silence
+        run: |
+          git fetch --depth=1 origin paid-class/clause-7-pyq
+          git show FETCH_HEAD:deep/premium/c7.json > /tmp/clause7_script.json
+          mkdir -p production_audits
+          python -m pip install faster-whisper
+          ffmpeg -v info -i clause7_premium.mp4 -vn -af silencedetect=noise=-39dB:d=0.65 -f null - 2>/tmp/silence.log
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          from faster_whisper import WhisperModel
+          model = WhisperModel('small',device='cpu',compute_type='int8')
+          segments, _ = model.transcribe('clause7_premium.mp4',language='hi',word_timestamps=True,
+              beam_size=3,condition_on_previous_text=False)
+          words = [[round(w.start,3),round(w.end,3),w.word.strip()] for s in segments for w in s.words or []]
+          cues = json.loads(Path('clause7_premium.mp4.cues.json').read_text())
+          lesson = json.loads(Path('/tmp/clause7_script.json').read_text())
+          results = []
+          for scene in lesson['scenes']:
+              for line in scene['lines']:
+                  key, expected = line[:2]
+                  cue = cues[key]
+                  start, end = cue['t'], cue['t'] + cue['d']
+                  spoken = ' '.join(w for a,b,w in words if start-.08 <= (a+b)/2 <= end+.10)
+                  results.append(dict(id=key,time=round(start,2),end=round(end,2),expected=expected,transcript=spoken))
+          silence = [line[line.index('silence_'):] for line in Path('/tmp/silence.log').read_text().splitlines() if 'silence_' in line]
+          Path('production_audits/clause7_recorded_audio.json').write_text(json.dumps({'lines':results,'silence':silence},ensure_ascii=False,indent=2))
+          PY
+      - name: Save a private audit report
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add production_audits/clause7_recorded_audio.json
+          git commit -m 'Audit the recorded Clause 7 dialogue'
+          git push origin HEAD:refs/heads/audit/clause7-recorded-audio
