@@ -1,7 +1,7 @@
-"""Postal Edge reel: GDS se MTS 2026 - Bihar aur Rajasthan ka asli cutoff (~30 sec).
+"""Postal Edge reel: GDS se MTS 2026 - UP, Bihar, Rajasthan ka asli cutoff (~30 sec).
 
 Usage: python body.py <voice_dir_with_voiceN.wav> <out_dir>
-Numbers come from the official India Post result PDFs (Bihar 22.11.2026, Rajasthan 21.09.2026),
+Numbers come from the official India Post result PDFs (UP 05.11.2026, Bihar 22.11.2026, Rajasthan 21.09.2026),
 read and cross-checked on the PDF pages. PwBD selections are not counted as the last selection.
 """
 from functools import lru_cache
@@ -29,20 +29,22 @@ ROWS = json.loads((HERE / "dialogue.json").read_text())
 TARGET = 30.0
 
 CAPTIONS = (
-    ("रुको GDS साथियो!", "MTS का रिज़ल्ट आ गया!"),
-    ("100 में 100?!", "मैं तो 60 सोच रहा था!"),
-    ("बिहार में UR का आखिरी चयन", "94 पर रुका।"),
-    ("OBC 92, SC 84,", "ST 82"),
-    ("और राजस्थान में?",),
-    ("वहाँ टॉप 82,", "और आखिरी चयन 80 पर।"),
-    ("मतलब हर एक नंबर कीमती है।", "अपना लेवल Postal Edge के", "फ्री मॉक में जाँचो।"),
-    ("अपने राज्य का कटऑफ चाहिए?", "कमेंट में राज्य का नाम लिखो,", "अगली वीडियो उसी पर।"),
+    ("रुको! UP में UR का आखिरी चयन...", "96!"),
+    ("96?!", "मैं तो 60 सोच रहा था!"),
+    ("UP में OBC, SC 94 पर रुके...", "और ST 56 पर।"),
+    ("बिहार में टॉपर के पूरे 100!", "UR आखिरी 94।"),
+    ("और राजस्थान?",),
+    ("टॉप 82, आखिरी 80।",),
+    ("हर राज्य का खेल अलग है।", "अपना लेवल Postal Edge के", "फ्री मॉक में जाँचो।"),
+    ("आपके राज्य का कटऑफ चाहिए?", "कमेंट में राज्य का नाम लिखो।"),
 )
 
 # Official 2026 GDS -> MTS selections (Paper-I, out of 100): (category, highest, last selected)
 BIHAR = (("UR", 100, 94), ("OBC", 94, 92), ("EWS", 94, 94), ("SC", 94, 84), ("ST", 92, 82))
+UP = (("UR", 96, 96), ("OBC", 96, 94), ("EWS", 96, 94), ("SC", 96, 94), ("ST", 94, 56))
 RAJASTHAN = (("UR", 82, 80), ("OBC", 80, 80), ("EWS", 80, 80), ("SC", 80, 80), ("ST", 80, 78))
 STATES = {
+    "up": ("उत्तर प्रदेश", UP, "स्रोत: UP सर्कल का आधिकारिक रिज़ल्ट · 05.11.2026"),
     "bihar": ("बिहार", BIHAR, "स्रोत: बिहार सर्कल का आधिकारिक रिज़ल्ट · 22.11.2026"),
     "raj": ("राजस्थान", RAJASTHAN, "स्रोत: राजस्थान सर्कल का आधिकारिक रिज़ल्ट · 21.09.2026"),
 }
@@ -83,8 +85,8 @@ def brand(im):
     box(d, (104, 143, 976, 205), "#f6ebdd", 14)
     label(d, "POSTAL EDGE", (250, 185), 31, RED)
     label(d, "postaledge.in", (826, 185), 28, "#5e4037")
-    box(d, (300, 226, 780, 286), "#1f2f4f", 30)
-    type_line(d, "GDS → MTS · कटऑफ 2026", 540, 268, 34, "#fff4e4", 450)
+    box(d, (290, 222, 790, 284), "#1f2f4f", 30)
+    type_line(d, "GDS से MTS · असली कटऑफ 2026", 540, 265, 32, "#fff4e4", 470)
 
 
 def heading(im, top, bottom=None):
@@ -95,129 +97,143 @@ def heading(im, top, bottom=None):
 
 
 # ---------------- scenes ----------------
-def whatsapp(im, number, alert_t, stamp_t=None, reply_t=None):
-    x0, y0, x1, y1 = 110, 318, 970, 1010
+def pop(t, at, length=.22):
+    """0 -> 1 with a small overshoot (premium 'pop')."""
+    x = max(0, min(1, (t - at) / length))
+    return 1 + .18 * math.sin(math.pi * x) * (1 - x) if x < 1 else 1
+
+
+def whatsapp(im, number, t, stamp_t=None, reply_t=None):
+    x0, y0, x1, y1 = 100, 318, 980, 905
     panel(im, (x0, y0, x1, y1), "#efe6d8")
     d = ImageDraw.Draw(im)
-    box(d, (x0, y0, x1, y0 + 96), "#075e54", 27)
-    d.rectangle((x0, y0 + 60, x1, y0 + 96), fill="#075e54")
-    type_line(d, "GDS परीक्षा ग्रुप", 330, y0 + 58, 40, "#ffffff", 400)
-    type_line(d, "234 सदस्य", 330, y0 + 88, 24, "#cfe9e4", 400)
-    bx0, by0, bx1, by1 = x0 + 34, y0 + 122, x1 - 60, y1 - (118 if reply_t is not None else 34)
+    box(d, (x0, y0, x1, y0 + 92), "#075e54", 27)
+    d.rectangle((x0, y0 + 60, x1, y0 + 92), fill="#075e54")
+    type_line(d, "GDS परीक्षा ग्रुप", 320, y0 + 56, 40, "#ffffff", 400)
+    type_line(d, "234 सदस्य · अभी", 320, y0 + 85, 23, "#cfe9e4", 400)
+    bx0, by0, bx1, by1 = x0 + 30, y0 + 112, x1 - 50, y1 - (100 if reply_t is not None and reply_t >= 0 else 26)
     box(d, (bx0, by0, bx1, by1), "#ffffff", 24)
-    type_line(d, "~ राकेश BPM", bx0 + 120, by0 + 50, 28, "#d35400", 300)
-    type_line(d, "MTS रिज़ल्ट आ गया!", (bx0 + bx1) / 2, by0 + 108, 54, INK, 700)
-    box(d, ((bx0 + bx1) / 2 - 250, by0 + 132, (bx0 + bx1) / 2 + 250, by0 + 192), "#f3efe8", 12)
-    box(d, ((bx0 + bx1) / 2 - 236, by0 + 142, (bx0 + bx1) / 2 - 170, by0 + 182), "#e53935", 8)
-    label(d, "PDF", ((bx0 + bx1) / 2 - 203, by0 + 174), 24, "#ffffff")
-    type_line(d, "MTS_Result_2026.pdf", (bx0 + bx1) / 2 + 40, by0 + 174, 28, "#444444", 380)
-    type_line(d, "चयन हुआ — 100 में से", (bx0 + bx1) / 2, by0 + 250, 38, "#555555", 600)
-    type_line(d, str(number), (bx0 + bx1) / 2 - 90, by0 + 395, 165, RED, 600)
-    if stamp_t is not None and stamp_t >= 0:
-        type_line(d, "बिहार · UR में सबसे ऊँचा अंक", (bx0 + bx1) / 2, by0 + 448, 30, "#6b4b3e", 600)
+    cx = (bx0 + bx1) / 2
+    type_line(d, "~ राकेश BPM", bx0 + 115, by0 + 44, 28, "#d35400", 300)
+    type_line(d, "UP का MTS रिज़ल्ट देखा??", cx, by0 + 106, 52, INK, 720)
+    type_line(d, "UR का आखिरी चयन — 100 में से", cx, by0 + 168, 36, "#555555", 700)
+    k = pop(t, .9) if stamp_t is None else 1
+    size = round(205 * k)
+    type_line(d, str(number), cx - 70, by0 + 360, size, RED, 600)
     # pulsing alert badge
-    s = 1 + .08 * math.sin(alert_t * 9)
+    s = 1 + .08 * math.sin(t * 9)
     badge = Image.new("RGBA", (260, 90))
     bd = ImageDraw.Draw(badge)
     box(bd, (4, 4, 256, 86), "#e53935", 40)
     type_line(bd, "अलर्ट!", 130, 62, 44, "#ffffff", 230)
     badge = badge.rotate(-8, resample=Image.Resampling.BICUBIC, expand=True)
     badge = badge.resize((round(badge.width * s), round(badge.height * s)), Image.Resampling.BICUBIC)
-    im.alpha_composite(badge, (bx1 - badge.width + 40, by0 - 40))
+    im.alpha_composite(badge, (bx1 - badge.width + 40, by0 - 44))
     if stamp_t is not None and stamp_t >= 0:
-        p = ease(stamp_t / .22)
+        p = ease(stamp_t / .2)
         scale = 1.9 - .9 * p
-        st = Image.new("RGBA", (330, 140))
+        st = Image.new("RGBA", (360, 150))
         sd = ImageDraw.Draw(st)
-        sd.rounded_rectangle((8, 8, 322, 132), radius=18, outline=RED, width=11, fill=(255, 250, 240, 170))
-        type_line(sd, "चयन!", 165, 100, 80, RED, 300)
-        st = st.rotate(-13, resample=Image.Resampling.BICUBIC, expand=True)
+        sd.rounded_rectangle((8, 8, 352, 142), radius=18, outline=RED, width=11, fill=(255, 250, 240, 190))
+        type_line(sd, "चयन यहीं रुका!", 180, 96, 50, RED, 330)
+        st = st.rotate(-12, resample=Image.Resampling.BICUBIC, expand=True)
         st = st.resize((round(st.width * scale), round(st.height * scale)), Image.Resampling.BICUBIC)
         a = np.asarray(st).copy()
         a[:, :, 3] = (a[:, :, 3] * min(1, .25 + p)).astype(np.uint8)
-        st = Image.fromarray(a)
-        im.alpha_composite(st, (round(bx1 - 150 - st.width / 2), round(by0 + 330 - st.height / 2)))
-        if stamp_t < .12:  # flash on impact
-            fl = Image.new("RGBA", (W, H), (255, 255, 255, round(120 * (1 - stamp_t / .12))))
-            im.alpha_composite(fl)
+        im.alpha_composite(Image.fromarray(a), (round(bx1 - 190 - st.width / 2), round(by0 + 290 - st.height / 2)))
+        if stamp_t < .12:
+            im.alpha_composite(Image.new("RGBA", (W, H), (255, 255, 255, round(110 * (1 - stamp_t / .12)))))
     if reply_t is not None and reply_t >= 0:
         p = ease(reply_t / .25)
         d = ImageDraw.Draw(im)
-        y = round(y1 - 104 + 24 * (1 - p))
-        box(d, (x1 - 360, y, x1 - 40, y + 84), "#d9fdd3", 22)
-        type_line(d, "100?!", x1 - 200, y + 60, 48, INK, 300)
-        type_line(d, "गोलू", x1 - 400, y + 56, 28, "#2e7d32", 120)
+        y = round(y1 - 90 + 20 * (1 - p))
+        box(d, (x1 - 330, y, x1 - 34, y + 74), "#d9fdd3", 22)
+        type_line(d, "96?! 😳".split(" ")[0], x1 - 182, y + 54, 46, INK, 280)
+        type_line(d, "~ गोलू", x1 - 400, y + 50, 27, "#2e7d32", 140)
 
 
-def table_card(im, key, t, appear, highlight, slide=0.):
+def progress(im, key):
+    d = ImageDraw.Draw(im)
+    names = (("up", "UP"), ("bihar", "बिहार"), ("raj", "राजस्थान"))
+    x = 255
+    for k, n in names:
+        on = k == key
+        w = 170
+        box(d, (x, 296, x + w, 340), RED if on else "#f6ebdd", 22, None if on else "#cdb197", 2)
+        type_line(d, n, x + w / 2, 329, 28, CREAM if on else "#6b4b3e", w - 20)
+        x += w + 15
+
+
+def table_card(im, key, t, appear, highlight, slide=0., top_row=None):
     name, rows, src = STATES[key]
     dx = round(W * slide)
-    x0, y0, x1, y1 = 90 + dx, 318, 990 + dx, 1010
+    x0, y0, x1, y1 = 80 + dx, 360, 1000 + dx, 905
     panel(im, (x0, y0, x1, y1), "#fbecda")
     d = ImageDraw.Draw(im)
-    box(d, (x0 + 24, y0 + 22, x1 - 24, y0 + 108), RED, 16)
-    type_line(d, f"{name} · GDS से MTS 2026", (x0 + x1) / 2, y0 + 82, 50, CREAM, 820)
-    cols = (x0 + 150, x0 + 445, x0 + 730)
+    box(d, (x0 + 22, y0 + 18, x1 - 22, y0 + 92), RED, 16)
+    type_line(d, f"{name} · GDS से MTS 2026", (x0 + x1) / 2, y0 + 72, 46, CREAM, 840)
+    cols = (x0 + 150, x0 + 455, x0 + 750)
     for cx, word in zip(cols, ("वर्ग", "सबसे ऊँचा", "आखिरी चयन")):
-        type_line(d, word, cx, y0 + 150, 32, RED, 260)
+        type_line(d, word, cx, y0 + 134, 30, RED, 270)
     for i, (cat, top, last) in enumerate(rows):
-        a = ease((t - .07 * i) / .22) if appear else 1
+        a = ease((t - .06 * i) / .2) if appear else 1
         if a <= .02:
             continue
-        y = y0 + 172 + i * 88 + round(24 * (1 - a))
-        on = highlight == i
-        fill = "#ffffff" if on else "#f6e3cc"
-        box(d, (x0 + 40, y, x1 - 40, y + 76), fill, 16, RED if on else None, 5 if on else 2)
-        type_line(d, cat, cols[0], y + 54, 42, INK, 220)
-        type_line(d, str(top), cols[1], y + 54, 44, INK, 220)
-        pulse = 1 + (.12 * math.sin(min(1, t * 2.2) * math.pi) if on else 0)
-        bw = round(120 * pulse)
-        box(d, (cols[2] - bw, y + 6, cols[2] + bw, y + 70), "#ffe9a6" if not on else RED, 14)
-        type_line(d, str(last), cols[2], y + 56, round(46 * pulse), RED if not on else CREAM, 220)
-    type_line(d, src, (x0 + x1) / 2, y1 - 22, 24, "#7a5a48", 840)
+        y = y0 + 152 + i * 70 + round(20 * (1 - a))
+        on = highlight is not None and i in (highlight if isinstance(highlight, tuple) else (highlight,))
+        box(d, (x0 + 36, y, x1 - 36, y + 62), "#ffffff" if on else "#f6e3cc", 14, RED if on else None, 5 if on else 2)
+        type_line(d, cat, cols[0], y + 45, 38, INK, 220)
+        if top_row == i:
+            kt = pop(t, .05)
+            box(d, (cols[1] - round(95 * kt), y + 5, cols[1] + round(95 * kt), y + 57), "#1f2f4f", 13)
+            type_line(d, str(top), cols[1], y + 46, round(42 * kt), "#ffd86b", 200)
+        else:
+            type_line(d, str(top), cols[1], y + 45, 40, INK, 220)
+        k = pop(t, .05) if on else 1
+        bw = round(112 * k)
+        box(d, (cols[2] - bw, y + 5, cols[2] + bw, y + 57), RED if on else "#ffe9a6", 13)
+        type_line(d, str(last), cols[2], y + 46, round(42 * k), CREAM if on else RED, 220)
+    type_line(d, src, (x0 + x1) / 2, y1 - 20, 23, "#7a5a48", 860)
 
 
 def compare(im, t, dur):
     heading(im, "UR का आखिरी चयन", "GDS से MTS 2026 · 100 में से")
-    for i, (name, val, x) in enumerate((("बिहार", 94, 120), ("राजस्थान", 80, 570))):
-        a = ease((t - .12 * i) / .3)
-        y = 450 + round(30 * (1 - a))
-        panel(im, (x, y, x + 390, y + 340), CREAM)
-        d = ImageDraw.Draw(im)
-        box(d, (x + 16, y + 16, x + 374, y + 96), RED, 16)
-        type_line(d, name, x + 195, y + 74, 48, CREAM, 340)
-        shown = round(val * ease((t - .12 * i) / .55))
-        type_line(d, str(shown), x + 195, y + 260, 160, RED, 360)
-        type_line(d, "अंक", x + 195, y + 318, 32, INK, 300)
-    p = ease((t - dur * .42) / .3)
+    data = (("UP", 96), ("बिहार", 94), ("राजस्थान", 80))
+    panel(im, (80, 450, 1000, 905), CREAM)
+    d = ImageDraw.Draw(im)
+    for i, (name, val) in enumerate(data):
+        a = ease((t - .1 * i) / .5)
+        cx = 245 + i * 295
+        base, top = 760, 760 - round(230 * val / 100 * a)
+        box(d, (cx - 80, top, cx + 80, base), RED if i == 0 else "#c98c5a", 14)
+        type_line(d, str(round(val * a)), cx, top - 14, 64, RED if i == 0 else INK, 220)
+        type_line(d, name, cx, 806, 36, INK, 260)
+    p = ease((t - dur * .45) / .3)
     if p > .03:
-        y = 815 + round(24 * (1 - p))
-        panel(im, (100, y, 980, y + 195), "#2f211e")
-        d = ImageDraw.Draw(im)
-        type_line(d, "अपना लेवल जाँचो", 540, y + 66, 46, "#f4cca1", 820)
-        box(d, (230, y + 92, 850, y + 172), "#ecc48e", 40)
-        type_line(d, "फ्री मॉक · postaledge.in", 540, y + 148, 44, INK, 580)
+        y = 832 + round(14 * (1 - p))
+        box(d, (200, y - 10, 880, y + 62), "#ecc48e", 36)
+        type_line(d, "फ्री मॉक · postaledge.in", 540, y + 42, 42, INK, 640)
 
 
 def comment_card(im, t, dur):
     heading(im, "आपके राज्य का कटऑफ?", "कमेंट करो · अगली वीडियो उसी पर")
-    panel(im, (90, 450, 990, 1015), "#fbecda")
+    panel(im, (80, 450, 1000, 905), "#fbecda")
     d = ImageDraw.Draw(im)
     bob = round(8 * math.sin(t * 5))
-    box(d, (450, 478 + bob, 630, 584 + bob), RED, 28)
-    d.polygon(((485, 580 + bob), (485, 625 + bob), (528, 582 + bob)), fill=RED)
+    box(d, (450, 470 + bob, 630, 570 + bob), RED, 28)
+    d.polygon(((485, 566 + bob), (485, 610 + bob), (528, 568 + bob)), fill=RED)
     for k in range(3):
-        d.ellipse((493 + k * 50, 517 + bob, 521 + k * 50, 545 + bob), fill=CREAM)
-    type_line(d, "कमेंट में अपना राज्य लिखो", 540, 690, 56, RED, 840)
+        d.ellipse((493 + k * 50, 506 + bob, 521 + k * 50, 534 + bob), fill=CREAM)
+    type_line(d, "कमेंट में अपना राज्य लिखो", 540, 672, 54, RED, 860)
     for i, word in enumerate(CHIPS):
-        a = ease((t - .25 - .07 * i) / .2)
+        a = ease((t - .2 - .06 * i) / .2)
         if a < .03:
             continue
-        cx = 260 + (i % 4) * 187
-        cy = 725 + (i // 4) * 92 + round(16 * (1 - a))
-        box(d, (cx - 84, cy, cx + 84, cy + 74), "#ffffff", 37, "#d9b48f", 3)
-        type_line(d, word, cx, cy + 52, 32, INK, 150)
-    p = ease((t - dur * .55) / .3)
+        cx = 250 + (i % 4) * 193
+        cy = 705 + (i // 4) * 88 + round(14 * (1 - a))
+        box(d, (cx - 86, cy, cx + 86, cy + 72), "#ffffff", 36, "#d9b48f", 3)
+        type_line(d, word, cx, cy + 50, 32, INK, 152)
+    p = ease((t - dur * .5) / .3)
     if p > .03:
         box(d, (150, 920, 930, 995), "#2f211e", 20)
         type_line(d, "सेव करो · साथी को भेजो", 540, 972, 40, "#f4cca1", 740)
@@ -237,8 +253,8 @@ def grade_scene(name):
     return bg
 
 
-ROOM = {"hook_a": "counter", "hook_b": "counter", "bihar_ur": "study", "bihar_rest": "study",
-        "raj_q": "study", "raj_a": "study", "compare": "notebook", "comment": "outside"}
+ROOM = {"hook_a": "counter", "hook_b": "counter", "up": "study", "bihar": "notebook",
+        "raj_q": "study", "raj_a": "study", "compare": "counter", "comment": "outside"}
 
 
 def moving_room(scene, t, dur):
@@ -262,21 +278,21 @@ def draw_one(im, golu, t, mouth, mood, gesture, arm, x, foot, width, facing):
 
 
 def cast(im, scene, role, t, talk):
-    foot, width = 1500, 300
+    foot, width = 1505, 400
     speaking_golu = role == "golu"
     if scene == "hook_a":  # Bhaiya alone, announcing
-        draw_one(im, False, t, talk, "surprise", "pointup", .62, 540, foot, 330, -.2)
+        draw_one(im, False, t, talk, "surprise", "pointup", .66, 540, foot, 430, -.2)
         return
-    gx = 300
+    gx = 285
     if scene == "hook_b":
-        gx = -150 + 450 * ease(t / .35)
-    gmood = "surprise" if scene in ("hook_b", "bihar_ur") else ("think" if scene == "raj_q" else "rest")
+        gx = -200 + 485 * ease(t / .3)
+    gmood = "surprise" if scene in ("hook_b", "up") else ("think" if scene == "raj_q" else "rest")
     draw_one(im, True, t, talk if speaking_golu else None, gmood,
-             "raise" if speaking_golu else "chin", .6 if speaking_golu else .4, gx, foot, width, .6)
+             "raise" if speaking_golu else "chin", .62 if speaking_golu else .4, gx, foot, width, .6)
     bmood = "surprise" if scene == "hook_b" else "rest"
-    bges = "pointup" if (not speaking_golu and scene in ("bihar_ur", "raj_a", "compare")) else "open"
+    bges = "pointup" if (not speaking_golu and scene in ("up", "bihar", "raj_a", "compare")) else "open"
     draw_one(im, False, t, None if speaking_golu else talk, bmood, bges,
-             .55 if not speaking_golu else .35, 780, foot, width, -.6)
+             .58 if not speaking_golu else .35, 795, foot, width, -.6)
 
 
 def caption(im, role, line):
@@ -314,7 +330,7 @@ def pace(line, speed):
 
 
 # extra seconds a scene keeps after its line so the screen can be read
-HOLD = {0: .05, 1: .25, 2: .35, 3: .45, 4: .05, 5: .45, 6: .40, 7: .60}
+HOLD = {0: .05, 1: .2, 2: .45, 3: .4, 4: .05, 5: .45, 6: .35, 7: .7}
 
 
 def prepare(root, out):
@@ -351,8 +367,8 @@ def effects(mix, timings):
         a, b = round(begin + start * RATE), round(begin + end * RATE)
         bed[a:b] *= .4
         if i == 0:  # ticks while the number rolls
-            for k in range(14):
-                at = begin + round((.25 + k * .1) * RATE)
+            for k in range(16):
+                at = begin + round((.05 + k * .1) * RATE)
                 L = round(.018 * RATE)
                 x = np.arange(L, dtype=np.float32) / RATE
                 bed[at:at + L] += .05 * np.sin(math.tau * 2200 * x) * np.exp(-x * 260)
@@ -360,7 +376,7 @@ def effects(mix, timings):
             L = round(.28 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             bed[begin:begin + L] += .22 * np.sin(math.tau * (95 - 120 * x) * x) * np.exp(-x * 16)
-        if i in (2, 4, 6, 7):  # soft whoosh on a new card
+        if i in (2, 3, 4, 6, 7):  # soft whoosh on a new card
             L = round(.3 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             rng = np.random.default_rng(i)
@@ -373,25 +389,45 @@ def effects(mix, timings):
 # ---------------- main ----------------
 def draw_scene(im, scene, t, dur, start, end, number_t):
     if scene == "hook_a":
-        roll = ease((t - .2) / max(.3, dur * .75))
-        whatsapp(im, 40 + round(60 * (1 - (1 - roll) ** 2)), t)
+        roll = ease(t / max(.3, dur * .8))
+        whatsapp(im, 81 + round(15 * roll), t)
     elif scene == "hook_b":
-        whatsapp(im, 100, number_t, stamp_t=t, reply_t=t - .35)
-    elif scene == "bihar_ur":
-        table_card(im, "bihar", t, True, 0 if t > .5 else None)
-    elif scene == "bihar_rest":
+        whatsapp(im, 96, number_t, stamp_t=t, reply_t=t - .3)
+    elif scene == "up":
+        progress(im, "up")
         p = (t - start) / max(.1, end - start)
-        table_card(im, "bihar", t, False, 1 if p < .36 else (3 if p < .7 else 4))
+        table_card(im, "up", t, True, (1, 3) if p < .62 else 4)
+    elif scene == "bihar":
+        progress(im, "bihar")
+        p = (t - start) / max(.1, end - start)
+        table_card(im, "bihar", t, True, (0,) if p >= .55 else None, top_row=0 if p < .55 else None)
     elif scene == "raj_q":
+        progress(im, "raj")
         s = ease(t / .35)
         table_card(im, "bihar", t, False, None, slide=-s)
         table_card(im, "raj", t, False, None, slide=1 - s)
     elif scene == "raj_a":
+        progress(im, "raj")
         table_card(im, "raj", t, False, 0)
     elif scene == "compare":
         compare(im, t, dur)
     else:
         comment_card(im, t, dur)
+
+
+def camera(im, scene, t):
+    """Small punch-in on the big reveals (premium feel)."""
+    kick = 0.
+    if scene == "hook_a":
+        kick = .05 * ease(t / 1.6)
+    elif scene == "hook_b":
+        kick = .05 + .03 * math.exp(-t * 6) * math.cos(t * 40)
+    if kick <= 0:
+        return im
+    z = 1 + kick
+    cw, ch = round(W / z), round(H / z)
+    ax, ay = (W - cw) // 2, round((H - ch) * .35)
+    return im.crop((ax, ay, ax + cw, ay + ch)).resize((W, H), Image.Resampling.BICUBIC)
 
 
 def main():
@@ -422,6 +458,7 @@ def main():
                 draw_scene(im, scene, t, dur, start, end, elapsed + t)
                 talk = mouth[min(count, len(mouth) - 1)] if start <= t < end else None
                 cast(im, scene, role, elapsed + t, talk)
+                im = camera(im, scene, t)
                 caption(im, role, active_caption(index, t, start, end))
                 if i == total // 2 or (index == 0 and i == 0):
                     im.resize((270, 480), Image.Resampling.LANCZOS).convert("RGB").save(out / f"qc-{index:02d}-{i}.jpg", quality=90)
