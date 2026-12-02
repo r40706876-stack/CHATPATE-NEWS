@@ -35,8 +35,9 @@ CAPTIONS = (
     ("बिहार में टॉपर के पूरे 100!", "UR आखिरी 94।"),
     ("और राजस्थान?",),
     ("टॉप 82, आखिरी 80।",),
-    ("मतलब एक-एक नंबर पर सीट जाती है।", "अपना टारगेट आज ही तय करो।"),
-    ("इस वीडियो को सेव कर लो,", "पेपर से पहले अपने राज्य का", "कटऑफ यहीं मिलेगा।"),
+    ("मतलब एक-एक नंबर पर सीट जाती है!",),
+    ("अपना लेवल Postal Edge के फ्री मॉक में जाँचो,", "गलती हो तो वजह और ट्रिक", "वहीं मिलेगी।"),
+    ("सेव कर लो,", "पेपर से पहले कटऑफ यहीं मिलेगा।"),
     ("अपने राज्य का कटऑफ चाहिए? कमेंट करो,", "और सबसे पहले पाने के लिए", "फॉलो करो!"),
 )
 
@@ -231,11 +232,60 @@ def compare(im, t, dur):
         box(d, (cx - 80, top, cx + 80, base), RED if i == 0 else "#c98c5a", 14)
         type_line(d, str(round(val * a)), cx, top - 14, 64, RED if i == 0 else INK, 220)
         type_line(d, name, cx, 806, 36, INK, 260)
-    p = ease((t - dur * .45) / .3)
+    if t > dur * .35:
+        circle_mark(im, 245, 560 - 70, 110, 64, ease((t - dur * .35) / .3))
+    p = 0
     if p > .03:
         y = 832 + round(14 * (1 - p))
         box(d, (200, y - 10, 880, y + 62), "#ecc48e", 36)
         type_line(d, "लेवल जाँचो: फ्री मॉक · postaledge.in", 540, y + 42, 38, INK, 640)
+
+
+@lru_cache(maxsize=2)
+def shot(name):
+    return Image.open(HERE / "assets" / f"{name}.png").convert("RGBA")
+
+
+def mock_card(im, t, dur):
+    heading(im, "postaledge.in · फ्री मॉक")
+    fx0, fy0, fx1, fy1 = 200, 450, 880, 900
+    d = ImageDraw.Draw(im)
+    box(d, (fx0 - 18, fy0 - 18, fx1 + 18, fy1 + 18), "#1d1d22", 46)
+    box(d, (fx0, fy0, fx1, fy1), "#f4f1ec", 30)
+    tap = dur * .3
+    iw = fx1 - fx0 - 30
+    before = shot("q_before")
+    after = shot("q_after")
+    sc = iw / before.width
+    if t < tap + .12:
+        img = before.resize((iw, round(before.height * sc)), Image.Resampling.LANCZOS)
+        off = 0
+    else:
+        img = after.resize((iw, round(after.height * sc)), Image.Resampling.LANCZOS)
+        room = img.height - (fy1 - fy0 - 30)
+        off = round(max(0, room) * ease((t - tap - .5) / .9))
+    view = img.crop((0, off, iw, min(img.height, off + fy1 - fy0 - 30)))
+    mask = Image.new("L", view.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, view.width, view.height), radius=22, fill=255)
+    im.paste(view, (fx0 + 15, fy0 + 15), mask)
+    # finger tap on option B (wrong) then ring on the correct one
+    bx, by = fx0 + 15 + round(460 * sc), fy0 + 15 + round(380 * sc)
+    if tap - .35 < t < tap + .45:
+        p = ease((t - tap + .35) / .35)
+        r = 34
+        fy = by + round(60 * (1 - p))
+        d = ImageDraw.Draw(im)
+        d.ellipse((bx + 140 - r, fy - r, bx + 140 + r, fy + r), fill=(255, 255, 255, 230), outline="#333333", width=4)
+        if t > tap:
+            rr = 30 + 120 * ease((t - tap) / .4)
+            ring = Image.new("RGBA", (W, H))
+            ImageDraw.Draw(ring).ellipse((bx + 140 - rr, by - rr, bx + 140 + rr, by + rr), outline=(229, 57, 53, round(220 * max(0, 1 - (t - tap) / .45))), width=7)
+            im.alpha_composite(ring)
+    if t > tap + .15:
+        a = ease((t - tap - .15) / .25)
+        d = ImageDraw.Draw(im)
+        box(d, (fx1 - 250, fy0 - 40, fx1 + 30, fy0 + 14), "#1E9E55", 26)
+        type_line(d, "वजह + ट्रिक", fx1 - 110, fy0 - 2, 32, "#ffffff", 260)
 
 
 def save_card(im, t, dur):
@@ -314,7 +364,7 @@ def grade_scene(name):
 
 
 ROOM = {"hook_a": "counter", "hook_b": "counter", "up": "study", "bihar": "notebook",
-        "raj_q": "study", "raj_a": "study", "compare": "counter", "save": "notebook", "follow": "outside"}
+        "raj_q": "study", "raj_a": "study", "compare": "counter", "mock": "study", "save": "notebook", "follow": "outside"}
 
 
 def moving_room(scene, t, dur):
@@ -360,14 +410,15 @@ def cast(im, scene, role, t, talk, local):
     gmood, gges, garm = "rest", "chin", .4
     if scene == "hook_b":
         gx = -200 + 485 * ease(local / .3)
-        glift += hop(local, .3, 90) + hop(local, 1.2, 45)
-        gmood, gges, garm = "surprise", "raise", .7
+        glift += hop(local, .3, 110) + hop(local, 1.1, 60) + hop(local, 1.7, 35)
+        gmood, gges, garm = "surprise", ("stop" if local < 1.0 else "raise"), .9
+        gw += 50
     elif speaking_golu:
         gmood, gges, garm = "think", "raise", .62
         glift += hop(local, .05, 30)
     elif scene in ("up", "bihar") and local < .8:
         gmood, glift = "surprise", glift + hop(local, .15, 40)
-    elif scene in ("compare", "save"):
+    elif scene in ("compare", "save", "mock"):
         gmood, gges, garm = "rest", "open", .5
     draw_one(im, True, t, talk if speaking_golu else None, gmood, gges, garm, gx, foot, gw, .6, lift=glift)
     # Bhaiya
@@ -417,7 +468,7 @@ def pace(line, speed):
 
 
 # extra seconds a scene keeps after its line so the screen can be read
-HOLD = {0: .05, 1: .15, 2: .4, 3: .35, 4: .05, 5: .4, 6: .25, 7: .3, 8: .8}
+HOLD = {0: .05, 1: .15, 2: .4, 3: .35, 4: .05, 5: .4, 6: .2, 7: .5, 8: .25, 9: .8}
 
 
 def prepare(root, out):
@@ -463,7 +514,7 @@ def effects(mix, timings):
             L = round(.28 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             bed[begin:begin + L] += .22 * np.sin(math.tau * (95 - 120 * x) * x) * np.exp(-x * 16)
-        if i in (2, 3, 4, 6, 7, 8):  # soft whoosh on a new card
+        if i in (2, 3, 4, 6, 7, 8, 9):  # soft whoosh on a new card
             L = round(.3 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             rng = np.random.default_rng(i)
@@ -483,7 +534,10 @@ def draw_scene(im, scene, t, dur, start, end, number_t):
         return 560, .05 * ease(t / 1.6)
     if scene == "hook_b":
         whatsapp(im, 96, number_t, stamp_t=t, reply_t=t - .3)
-        return 560, .05 + .03 * math.exp(-t * 6) * math.cos(t * 40)
+        if t < .35:  # stamp impact shake
+            return 560, .05 + .03 * math.exp(-t * 6) * math.cos(t * 40)
+        z = .26 * ease((t - .35) / .35) * (1 - ease((t - dur + .55) / .5))
+        return 1180, max(.05 * (1 - ease((t - .35) / .35)), z), 300 + 40 * math.sin(t * 30) * math.exp(-(t - .35) * 4)
     if scene == "up":
         progress(im, "up")
         if p < .62:
@@ -511,6 +565,9 @@ def draw_scene(im, scene, t, dur, start, end, number_t):
     if scene == "compare":
         compare(im, t, dur)
         return 640, .04 * ease(t / 1.5)
+    if scene == "mock":
+        mock_card(im, t, dur)
+        return 700, .05 * ease((t - dur * .45) / .6)
     if scene == "save":
         save_card(im, t, dur)
         return 640, .03 * ease(t / 1.5)
@@ -520,12 +577,13 @@ def draw_scene(im, scene, t, dur, start, end, number_t):
 
 def camera(im, focus):
     """Smooth punch-in towards the number being talked about."""
-    fy, kick = focus
+    fy, kick = focus[0], focus[1]
+    fx = focus[2] if len(focus) > 2 else W / 2
     if kick <= .001:
         return im
     z = 1 + kick
     cw, ch = round(W / z), round(H / z)
-    ax = (W - cw) // 2
+    ax = max(0, min(W - cw, round(fx - cw * fx / W)))
     ay = max(0, min(H - ch, round(fy - ch * fy / H)))
     return im.crop((ax, ay, ax + cw, ay + ch)).resize((W, H), Image.Resampling.BICUBIC)
 
@@ -544,10 +602,12 @@ def main():
     with wave.open(str(out / "reel.wav"), "wb") as w:
         w.setparams((1, 2, RATE, 0, "NONE", "not compressed"))
         w.writeframes((final * 32767).astype("<i2").tobytes())
+    run("ffmpeg", "-y", "-v", "error", "-i", str(out / "reel.wav"), "-af", "loudnorm=I=-14:TP=-1.2:LRA=11",
+        "-ar", str(RATE), "-ac", "1", str(out / "reel_loud.wav"))
     mouth = measure_mouth(mix[::3], FPS, len(mix) / RATE)
     name = out / "Postal_Edge_GDS_MTS_Cutoff_2026_Bihar_Rajasthan.mp4"
     cmd = ("ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "pipe:0", "-i", str(out / "reel.wav"), "-vf", "fps=30", "-c:v", "libx264", "-preset", "veryfast",
+           "-i", "pipe:0", "-i", str(out / "reel_loud.wav"), "-vf", "fps=30", "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-b:a", "160k",
            "-movflags", "+faststart", str(name))
     count = 0
