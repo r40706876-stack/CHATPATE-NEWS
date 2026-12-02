@@ -1,0 +1,74 @@
+name: Postal Edge cutoff 2026 reel (Bihar + Rajasthan, ~30s)
+# Sirf is preview branch par chalta hai. main ya koi purani file nahi chhuti.
+on:
+  push:
+    branches: ['preview/postal-cutoff-2026']
+    paths: ['.github/workflows/postal_cutoff_reel.yml', 'oneoffs/postal_cutoff_2026/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: postal-cutoff-reel
+  cancel-in-progress: true
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: |
+          if ! command -v ffmpeg || ! test -f /usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
+          fi
+          python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+      - name: Golu + Dakia Bhaiya ki approved Gemini awaaz
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          ref=../reference/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" bhaiya
+          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" golu
+      - name: Reel banao
+        env:
+          PYTHONPATH: ${{ github.workspace }}/core
+          OPENBLAS_NUM_THREADS: '1'
+        run: |
+          python -u production/oneoffs/postal_cutoff_2026/body.py /tmp/postal-cutoff-voice out
+          f=out/Postal_Edge_GDS_MTS_Cutoff_2026_Bihar_Rajasthan.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"
+          ffmpeg -v error -y -i "$f" -vf "fps=1/2,scale=216:384,tile=8x2" -frames:v 1 out/contact.jpg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Postal_Edge_Cutoff_2026_Reel
+          path: |
+            out/*.mp4
+            out/contact.jpg
+            out/qc-*.jpg
+          if-no-files-found: error
