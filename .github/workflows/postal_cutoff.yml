@@ -1,0 +1,63 @@
+name: Postal cutoff 2026 (Bakra ki Gemini keys, code+nateeja postal-wala-core mein)
+# Sirf haath se chalta hai. India Post ke aadhikarik result PDF -> har circle + varg ka sabse ooncha ank
+# aur aakhri chayan ka ank. Code core ke postal_cutoff/ se; nateeja core ke postal_cutoff/out mein. Naam/roll save nahi.
+on:
+  workflow_dispatch:
+    inputs:
+      circles:
+        description: "Kaun se circle"
+        default: "UP,Bihar,MP,Rajasthan,Maharashtra"
+      extra_ids:
+        description: "PDF id jo zaroor padhni hain (comma se)"
+        default: ""
+      max_pages:
+        description: "Result list ke kitne page palatne hain"
+        default: "15"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-cutoff
+  cancel-in-progress: false
+
+jobs:
+  cutoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GEMINI_API_KEYS: "${{ secrets.GEMINI_API_KEY }},${{ secrets.GEMINI_API_KEY2 }},${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }}"
+      TARGET_CIRCLES: ${{ inputs.circles }}
+      EXTRA_IDS: ${{ inputs.extra_ids }}
+      MAX_PAGES: ${{ inputs.max_pages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          sparse-checkout: |
+            postal_cutoff
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Tools
+        run: |
+          pip install requests playwright pypdfium2 pillow
+          python -m playwright install chromium || echo "runner ka Google Chrome use hoga"
+      - name: Result list se PDF dhoondho
+        run: python -u postal_cutoff/find_results.py
+      - name: Chayan suchi padho (Gemini) + cutoff nikalo
+        timeout-minutes: 100
+        run: python -u postal_cutoff/extract.py
+      - name: Nateeja dikhao
+        if: always()
+        run: cat postal_cutoff/out/summary.md >> "$GITHUB_STEP_SUMMARY" || echo "summary nahi bani" >> "$GITHUB_STEP_SUMMARY"
+      - name: Core mein save
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add postal_cutoff/out || true
+          git commit -m "Postal cutoff 2026: official PDF data (Bakra run ${{ github.run_number }})" || echo "kuch naya nahi"
+          git pull --rebase origin main && git push
