@@ -23,7 +23,7 @@ from hook_puppet import puppet  # noqa: E402
 from postal_edge_lip_shapes import measure_mouth  # noqa: E402
 
 ASSETS = HERE.parent / "promotion_2027_episode" / "assets"
-W, H, FPS, RATE = 1080, 1920, 24, 48000
+W, H, FPS, RATE = 1080, 1920, 30, 48000
 CREAM, RED, INK, PALE = "#fff4e6", "#772838", "#342721", "#f1dfcb"
 ROWS = json.loads((HERE / "dialogue.json").read_text())
 TARGET = 30.0
@@ -386,10 +386,10 @@ def moving_room(scene, t, dur):
     bg = grade_scene(ROOM[scene])
     p = ease(t / dur)
     zoom = 1.035 + .023 * p
-    cw, ch = round(W / zoom), round(H / zoom)
-    ax = round((W - cw) * (.33 + .27 * p))
-    ay = round((H - ch) * (.56 - .10 * p))
-    return bg.crop((ax, ay, ax + cw, ay + ch)).resize((W, H), Image.Resampling.BILINEAR)
+    cw, ch = W / zoom, H / zoom  # float box: smooth sub-pixel drift, no repeated frames
+    ax = (W - cw) * (.33 + .27 * p)
+    ay = (H - ch) * (.56 - .10 * p)
+    return bg.resize((W, H), Image.Resampling.BILINEAR, box=(ax, ay, ax + cw, ay + ch))
 
 
 def draw_one(im, golu, t, mouth, mood, gesture, arm, x, foot, width, facing, lift=0., walk=0.):
@@ -474,6 +474,24 @@ def audio(path):
     return data[max(0, active[0] - 650):min(len(data), active[-1] + 1400)]
 
 
+def compact_pauses(line, keep=.12, longest=.26):
+    """Shorten silent gaps inside a take (no dead air between words)."""
+    win = RATE // 100
+    frames = line[:len(line) // win * win].reshape(-1, win)
+    quiet = np.sqrt(np.mean(frames ** 2, axis=1)) < .012
+    edges = np.flatnonzero(np.diff(np.r_[False, quiet, False])).reshape(-1, 2)
+    parts, start = [], 0
+    for a, b in edges:
+        if a == 0 or b >= len(frames) or (b - a) * .01 < longest:
+            continue
+        cut_a = (a * win) + round(keep / 2 * RATE)
+        cut_b = (b * win) - round(keep / 2 * RATE)
+        parts.append(line[start:cut_a])
+        start = cut_b
+    parts.append(line[start:])
+    return np.concatenate(parts)
+
+
 def pace(line, speed):
     if speed <= 1.001:
         return line
@@ -483,11 +501,11 @@ def pace(line, speed):
 
 
 # extra seconds a scene keeps after its line so the screen can be read
-HOLD = {0: .05, 1: .15, 2: .4, 3: .35, 4: .05, 5: .4, 6: .2, 7: .45, 8: .5, 9: .25, 10: .8}
+HOLD = {0: .0, 1: .08, 2: .12, 3: .12, 4: .0, 5: .12, 6: .08, 7: .15, 8: .2, 9: .08, 10: .45}
 
 
 def prepare(root, out):
-    takes = [audio(root / f"voice{i}.wav") for i in range(len(ROWS))]
+    takes = [compact_pauses(audio(root / f"voice{i}.wav")) for i in range(len(ROWS))]
     lead = .03
     fixed = sum(lead + HOLD[i] for i in range(len(ROWS)))
     speech = sum(len(x) / RATE for x in takes)
@@ -625,7 +643,7 @@ def main():
     mouth = measure_mouth(mix[::3], FPS, len(mix) / RATE)
     name = out / "Postal_Edge_GDS_MTS_Cutoff_2026_Bihar_Rajasthan.mp4"
     cmd = ("ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-           "-i", "pipe:0", "-i", str(out / "reel_loud.wav"), "-vf", "fps=30", "-c:v", "libx264", "-preset", "veryfast",
+           "-i", "pipe:0", "-i", str(out / "reel_loud.wav"), "-c:v", "libx264", "-preset", "veryfast",
            "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "48000", "-b:a", "160k",
            "-movflags", "+faststart", str(name))
     count = 0
