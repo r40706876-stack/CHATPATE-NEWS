@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: postal-cutoff-reel
   cancel-in-progress: true
@@ -42,6 +43,17 @@ jobs:
             sudo apt-get install -y -qq ffmpeg fonts-noto-core libraqm0
           fi
           python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+      - name: Pichli awaaz (cache) - jo line nahi badli use dobara nahi banayenge
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/voice-cache
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_Edge_Cutoff_2026_Voices&per_page=1" --jq '.artifacts[0].id // empty')
+          if [ -n "$id" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/v.zip && unzip -o -q /tmp/v.zip -d /tmp/voice-cache && ls /tmp/voice-cache
+          else
+            echo "cache nahi mila"
+          fi
       - name: Golu + Dakia Bhaiya ki approved Gemini awaaz
         working-directory: core
         env:
@@ -53,8 +65,14 @@ jobs:
           DEEP_FAST_QUOTA_FAIL: '1'
         run: |
           ref=../reference/oneoffs/postal_recruitment_two_voices/render.py
-          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" bhaiya
-          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" golu
+          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" bhaiya /tmp/voice-cache
+          python -u ../production/oneoffs/postal_cutoff_2026/record.py "$ref" golu /tmp/voice-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Postal_Edge_Cutoff_2026_Voices
+          path: /tmp/postal-cutoff-voice/
+          if-no-files-found: warn
       - name: Reel banao
         env:
           PYTHONPATH: ${{ github.workspace }}/core
