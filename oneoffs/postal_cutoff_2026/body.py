@@ -36,9 +36,10 @@ CAPTIONS = (
     ("और राजस्थान?",),
     ("टॉप 82, आखिरी 80।",),
     ("मतलब एक-एक नंबर पर सीट जाती है!",),
+    ("आपके राज्य का कटऑफ चाहिए?", "अभी कमेंट में राज्य का नाम लिखो।"),
     ("अपना लेवल Postal Edge के फ्री मॉक में जाँचो,", "गलती हो तो वजह और ट्रिक", "वहीं मिलेगी।"),
     ("सेव कर लो,", "पेपर से पहले कटऑफ यहीं मिलेगा।"),
-    ("अपने राज्य का कटऑफ चाहिए? कमेंट करो,", "और सबसे पहले पाने के लिए", "फॉलो करो!"),
+    ("और हर नया कटऑफ सबसे पहले", "पाने के लिए फॉलो करो!"),
 )
 
 # Official 2026 GDS -> MTS selections (Paper-I, out of 100): (category, highest, last selected)
@@ -312,28 +313,41 @@ def save_card(im, t, dur):
         type_line(d, str(v), x, y + 96, 50, RED, 250)
 
 
-def follow_card(im, t, dur):
-    heading(im, "आपके राज्य का कटऑफ?", "कमेंट करो · सबसे पहले पाने के लिए फॉलो")
+def comment_card(im, t, dur):
+    heading(im, "आपके राज्य का कटऑफ?", "अभी कमेंट करो · अगली वीडियो उसी पर")
     panel(im, (80, 450, 1000, 905), "#fbecda")
     d = ImageDraw.Draw(im)
+    bob = round(8 * math.sin(t * 5))
+    box(d, (450, 470 + bob, 630, 570 + bob), RED, 28)
+    d.polygon(((485, 566 + bob), (485, 610 + bob), (528, 568 + bob)), fill=RED)
+    for k in range(3):
+        d.ellipse((493 + k * 50, 506 + bob, 521 + k * 50, 534 + bob), fill=CREAM)
+    type_line(d, "कमेंट में अपना राज्य लिखो", 540, 672, 54, RED, 860)
     for i, word in enumerate(CHIPS):
-        a = ease((t - .1 - .05 * i) / .2)
+        a = ease((t - .2 - .06 * i) / .2)
         if a < .03:
             continue
         cx = 250 + (i % 4) * 193
-        cy = 478 + (i // 4) * 84 + round(14 * (1 - a))
-        box(d, (cx - 86, cy, cx + 86, cy + 68), "#ffffff", 34, "#d9b48f", 3)
-        type_line(d, word, cx, cy + 48, 30, INK, 152)
+        cy = 705 + (i // 4) * 88 + round(14 * (1 - a))
+        box(d, (cx - 86, cy, cx + 86, cy + 72), "#ffffff", 36, "#d9b48f", 3)
+        type_line(d, word, cx, cy + 50, 32, INK, 152)
+
+
+def follow_card(im, t, dur):
+    heading(im, "हर नया कटऑफ सबसे पहले", "फॉलो करो · Postal Edge")
+    panel(im, (80, 450, 1000, 905), "#fbecda")
+    d = ImageDraw.Draw(im)
+    type_line(d, "अगला: बाकी राज्यों का कटऑफ", 540, 560, 44, RED, 840)
     # profile + follow button with a tap
-    box(d, (130, 670, 950, 880), "#ffffff", 26, "#e2c9ad", 2)
-    d.ellipse((160, 700, 300, 840), fill=RED)
-    type_line(d, "PE", 230, 795, 56, CREAM, 120)
-    type_line(d, "postal_edge", 470, 752, 44, INK, 300)
-    type_line(d, "GDS से MTS / Postman", 470, 800, 28, "#7a5a48", 300)
-    tap = dur * .62
+    box(d, (130, 640, 950, 850), "#ffffff", 26, "#e2c9ad", 2)
+    d.ellipse((160, 675, 300, 815), fill=RED)
+    type_line(d, "PE", 230, 770, 56, CREAM, 120)
+    type_line(d, "postal_edge", 470, 727, 44, INK, 300)
+    type_line(d, "GDS से MTS / Postman", 470, 775, 28, "#7a5a48", 300)
+    tap = dur * .45
     done = t >= tap
     k = pop(t, tap, .25) if done else (1 - .06 * ease((t - tap + .2) / .2) if t > tap - .2 else 1)
-    bx, by, bw, bh = 800, 775, round(120 * k), round(46 * k)
+    bx, by, bw, bh = 800, 745, round(120 * k), round(46 * k)
     box(d, (bx - bw, by - bh, bx + bw, by + bh), "#dbdbdb" if done else "#1877f2", 18)
     type_line(d, "Following ✓".replace(" ✓", "") if done else "Follow", bx, by + 14, 40, INK if done else "#ffffff", 220)
     if t > tap - .25:
@@ -364,7 +378,8 @@ def grade_scene(name):
 
 
 ROOM = {"hook_a": "counter", "hook_b": "counter", "up": "study", "bihar": "notebook",
-        "raj_q": "study", "raj_a": "study", "compare": "counter", "mock": "study", "save": "notebook", "follow": "outside"}
+        "raj_q": "study", "raj_a": "study", "compare": "counter", "comment": "outside", "mock": "study",
+        "save": "notebook", "follow": "outside"}
 
 
 def moving_room(scene, t, dur):
@@ -468,7 +483,7 @@ def pace(line, speed):
 
 
 # extra seconds a scene keeps after its line so the screen can be read
-HOLD = {0: .05, 1: .15, 2: .4, 3: .35, 4: .05, 5: .4, 6: .2, 7: .5, 8: .25, 9: .8}
+HOLD = {0: .05, 1: .15, 2: .4, 3: .35, 4: .05, 5: .4, 6: .2, 7: .45, 8: .5, 9: .25, 10: .8}
 
 
 def prepare(root, out):
@@ -514,7 +529,7 @@ def effects(mix, timings):
             L = round(.28 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             bed[begin:begin + L] += .22 * np.sin(math.tau * (95 - 120 * x) * x) * np.exp(-x * 16)
-        if i in (2, 3, 4, 6, 7, 8, 9):  # soft whoosh on a new card
+        if i in (2, 3, 4, 6, 7, 8, 9, 10):  # soft whoosh on a new card
             L = round(.3 * RATE)
             x = np.arange(L, dtype=np.float32) / RATE
             rng = np.random.default_rng(i)
@@ -571,8 +586,11 @@ def draw_scene(im, scene, t, dur, start, end, number_t):
     if scene == "save":
         save_card(im, t, dur)
         return 640, .03 * ease(t / 1.5)
+    if scene == "comment":
+        comment_card(im, t, dur)
+        return 700, .05 * ease(t / 1.2)
     follow_card(im, t, dur)
-    return 760, .06 * ease((t - dur * .5) / .4)
+    return 740, .06 * ease((t - dur * .35) / .4)
 
 
 def camera(im, focus):
