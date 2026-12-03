@@ -5,8 +5,6 @@ name: Postal course queue (Clause 12-15, Hindi + English) - 1:30 PM IST
 #   2) jis clause ki DONO bhasha bani (script sha match) -> postal-wala-core site/course_releases.json me tareekh ke saath jud jaati hai
 #      C12 = 6 Dec, C13 = 7 Dec, C14 = 8 Dec, C15 = 9 Dec (shaam 7 baje). Fail = laal, publish nahi.
 on:
-  schedule:
-    - cron: '0 8 3 12 *'
   workflow_dispatch:
 
 permissions:
