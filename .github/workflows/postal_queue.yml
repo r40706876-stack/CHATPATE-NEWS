@@ -1,0 +1,94 @@
+name: Postal course queue (Clause 12-15, Hindi + English) - 1:30 PM IST
+
+# 2026-12-03: Gemini awaaz ki free limit 1:30 PM IST (08:00 UTC) ke baad khulti hai. Ye kataar tab khud chalti hai:
+#   1) Clause 12-15 Hindi + English video, ek saath 2 (postal_premium.yml) - har video me line-speed jaanch (_sane) andar hi hai
+#   2) jis clause ki DONO bhasha bani (script sha match) -> postal-wala-core site/course_releases.json me tareekh ke saath jud jaati hai
+#      C12 = 6 Dec, C13 = 7 Dec, C14 = 8 Dec, C15 = 9 Dec (shaam 7 baje). Fail = laal, publish nahi.
+on:
+  schedule:
+    - cron: '0 8 3 12 *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then echo "sirf 2026 ke liye"; exit 1; fi
+          echo ok
+  render:
+    needs: gate
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        clause: ["12", "12_en", "13", "13_en", "14", "14_en", "15", "15_en"]
+    uses: ./.github/workflows/postal_premium.yml
+    with:
+      clause: ${{ matrix.clause }}
+    secrets: inherit
+
+  publish:
+    needs: [gate, render]
+    if: always() && needs.gate.result == 'success'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - name: Publish (sirf jo dono bhasha me pass)
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          python3 - <<'PY'
+          import json, subprocess, sys
+          def sh(*a): return subprocess.run(a, capture_output=True, text=True)
+          META = {12: (5, "डाक शुल्क नकद में", "Prepayment of postage in cash"),
+                  13: (6, "खराब या बिगड़े डाक टिकट", "Spoilt or defaced stamps"),
+                  14: (7, "नकली (फ़र्ज़ी) डाक टिकट", "Fictitious stamps"),
+                  15: (8, "पैकिंग", "Packing")}
+          rel = json.load(open("site/course_releases.json", encoding="utf-8"))
+          ok, bad = [], []
+          for n, (day, hi, en) in META.items():
+              src = {}
+              for lang, N in (("hi", str(n)), ("en", f"{n}_en")):
+                  br = f"premium-{N}-yt-v2"
+                  if sh("git", "fetch", "-q", "--depth=1", "origin", br).returncode:
+                      break
+                  c = sh("git", "rev-parse", "FETCH_HEAD").stdout.strip()
+                  f = f"clause{N}_premium.mp4"
+                  saved = sh("git", "show", f"{c}:script_c{N}.sha").stdout.strip()
+                  cur = sh("sha256sum", f"deep/premium/c{N}.json").stdout[:16]
+                  has = sh("git", "cat-file", "-e", f"{c}:{f}").returncode == 0
+                  print(N, br, c[:10], "video" if has else "NO VIDEO", "sha ok" if saved == cur else f"sha {saved} != {cur}")
+                  if not has or saved != cur:
+                      break
+                  src[lang] = f"{c}:{f}"
+              if len(src) != 2:
+                  bad.append(n); continue
+              rel = [r for r in rel if r.get("clause") != n]
+              rel.append({"clause": n, "day": day, "hi": hi, "en": en, "video": f"clause{n}-hi-v1", "video_en": f"clause{n}-en-v1",
+                          "notes": ["deep", "sketch"], "src": src})
+              ok.append(n)
+          rel.sort(key=lambda r: r["day"])
+          json.dump(rel, open("site/course_releases.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+          open("/tmp/ok", "w").write(" ".join(map(str, ok))); open("/tmp/bad", "w").write(" ".join(map(str, bad)))
+          print("PUBLISH:", ok, "FAIL:", bad)
+          PY
+          OK=$(cat /tmp/ok); BAD=$(cat /tmp/bad)
+          if [ -n "$OK" ]; then
+            for k in 1 2 3; do
+              git add site/course_releases.json
+              git commit -qm "Course: Clause $OK videos (Hindi + English) live on daily 7 pm schedule [queue run ${{ github.run_id }}]" || break
+              N=$(git ls-tree -r HEAD --name-only | wc -l); [ "$N" -gt 5000 ] || { echo "file guard fail $N"; exit 1; }
+              git push -q origin HEAD:main && break
+              git reset -q --soft HEAD~1; git stash -q; git pull -q --rebase origin main; git stash pop -q || true
+            done
+          fi
+          [ -z "$BAD" ] || { echo "::error::ye clause publish nahi hue (video fail ya script badli): $BAD"; exit 1; }
