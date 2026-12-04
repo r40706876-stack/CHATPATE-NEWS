@@ -1,0 +1,83 @@
+name: Postal vyakhya-jaanch (Gemini + PO Guide saboot) — raat me
+
+# Sawalon ki vyakhya (why/wrong/trap/trick) me galti dhoondhna. Jawab kabhi nahi badalta.
+# Nateeja: core repo ki branch "postal-an-audit" (aa_0/1/2.json). Sudhaar Claude dekh kar lagata hai.
+on:
+  schedule:
+    - cron: "11 17 * * *"     # raat 10:41 IST
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: "har key par kitni AI calls (20 sawal/call)"
+        default: "25"
+      banks:
+        description: "kaun se bank (kram se)"
+        default: "pyq_bank,hard_bank,mock_extra,gen_mcq,fact_mcq"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-an-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -q requests pypdf pillow numpy
+      - name: Pichhli jaanch lo
+        run: |
+          git fetch -q origin postal-an-audit 2>/dev/null && git show FETCH_HEAD:aa_${{ matrix.shard }}.json > aa_${{ matrix.shard }}.json 2>/dev/null || rm -f aa_${{ matrix.shard }}.json
+      - name: Jaanch
+        run: |
+          case "${{ matrix.shard }}" in
+            0) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" ;;
+            1) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY2 }}" ;;
+            *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
+          esac
+          SHARD=${{ matrix.shard }} NSHARD=3 AUDIT_MAX_CALLS=${{ inputs.calls || '25' }} AUDIT_BANKS="${{ inputs.banks || 'pyq_bank,hard_bank,mock_extra,gen_mcq,fact_mcq' }}" python deep/an_audit.py aa_${{ matrix.shard }}.json 2>&1 | tail -n 40
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aa_${{ matrix.shard }}
+          path: aa_${{ matrix.shard }}.json
+          if-no-files-found: ignore
+
+  save:
+    needs: audit
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+      - name: Branch par save
+        run: |
+          git config user.name "postal-bot"; git config user.email "bot@postaledge.in"
+          git fetch -q origin postal-an-audit && git checkout -q -B postal-an-audit FETCH_HEAD || git checkout -q --orphan postal-an-audit
+          git rm -rq --cached . 2>/dev/null || true
+          for s in 0 1 2; do [ -f res/aa_$s/aa_$s.json ] && cp res/aa_$s/aa_$s.json aa_$s.json; done
+          git add aa_*.json 2>/dev/null || true
+          git commit -qm "vyakhya-jaanch $(date -u +%F)" || exit 0
+          git push -q origin postal-an-audit
