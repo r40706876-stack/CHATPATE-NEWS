@@ -1,14 +1,14 @@
-name: Postal Edge result-map reel - Golu + Dakia Bhaiya locked voices
+name: Postal Edge MTS seedhi v2 reel - Golu + Dakia Bhaiya locked voices
 # Sirf is preview branch par. main ya koi purani file nahi chhuti.
 on:
   push:
-    branches: ['preview/postal-result-map-20261205']
-    paths: ['.github/workflows/postal_result_map_voice.yml', 'oneoffs/postal_result_map/**']
+    branches: ['preview/postal-mts-seedhi-v2-20261205']
+    paths: ['.github/workflows/postal_mts_v2_voice.yml', 'oneoffs/postal_mts_v2/**']
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: postal-result-map-voice
+  group: postal-mts-v2-voice
   cancel-in-progress: true
 jobs:
   voice:
@@ -43,7 +43,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p /tmp/voice-cache
-          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_Result_Map_Voices&per_page=1" --jq '.artifacts[0].id // empty')
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_MTS_V2_Voices&per_page=1" --jq '.artifacts[0].id // empty')
           if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/v.zip && unzip -o -q /tmp/v.zip -d /tmp/voice-cache; else echo "cache nahi"; fi
       - name: Golu + Dakia Bhaiya ki approved Gemini awaaz
         working-directory: core
@@ -56,18 +56,18 @@ jobs:
           DEEP_FAST_QUOTA_FAIL: '1'
         run: |
           ref=../reference/oneoffs/postal_recruitment_two_voices/render.py
-          python -u ../production/oneoffs/postal_result_map/record.py "$ref" bhaiya /tmp/voice-cache
-          python -u ../production/oneoffs/postal_result_map/record.py "$ref" golu /tmp/voice-cache
+          python -u ../production/oneoffs/postal_mts_v2/record.py "$ref" bhaiya /tmp/voice-cache
+          python -u ../production/oneoffs/postal_mts_v2/record.py "$ref" golu /tmp/voice-cache
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Postal_Result_Map_Voices
-          path: /tmp/postal-result-map-voice/
+          name: Postal_MTS_V2_Voices
+          path: /tmp/postal-mts-v2-voice/
           if-no-files-found: warn
       - name: Branch par save
         if: always()
         working-directory: production
         run: |
-          mkdir -p oneoffs/postal_result_map/voice && cp /tmp/postal-result-map-voice/* oneoffs/postal_result_map/voice/ 2>/dev/null || true
+          mkdir -p oneoffs/postal_mts_v2/voice && cp /tmp/postal-mts-v2-voice/* oneoffs/postal_mts_v2/voice/ 2>/dev/null || true
           git config user.name "postal-bot"; git config user.email "bot@postaledge.in"
-          git add oneoffs/postal_result_map/voice && git commit -qm "voices [skip ci]" && git push -q || echo "kuch save nahi"
+          git add oneoffs/postal_mts_v2/voice && git commit -qm "voices [skip ci]" && git push -q || echo "kuch save nahi"
