@@ -1,0 +1,67 @@
+name: Postal Edge result-map reel - Golu + Dakia Bhaiya locked voices
+# Sirf is preview branch par. main ya koi purani file nahi chhuti.
+on:
+  push:
+    branches: ['preview/postal-result-map-20261205']
+    paths: ['.github/workflows/postal_result_map_voice.yml', 'oneoffs/postal_result_map/**']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: postal-result-map-voice
+  cancel-in-progress: true
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+      - name: Pichli awaaz (cache)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/voice-cache
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_Result_Map_Voices&per_page=1" --jq '.artifacts[0].id // empty')
+          if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/v.zip && unzip -o -q /tmp/v.zip -d /tmp/voice-cache; else echo "cache nahi"; fi
+      - name: Golu + Dakia Bhaiya ki approved Gemini awaaz
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          ref=../reference/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/postal_result_map/record.py "$ref" bhaiya /tmp/voice-cache
+          python -u ../production/oneoffs/postal_result_map/record.py "$ref" golu /tmp/voice-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Postal_Result_Map_Voices
+          path: /tmp/postal-result-map-voice/
+          if-no-files-found: warn
