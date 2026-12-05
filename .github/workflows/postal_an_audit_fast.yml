@@ -1,0 +1,113 @@
+name: Postal vyakhya-jaanch TEZ (4 Gemini keys, khatam hone tak)
+
+# Raat wali jaanch (postal_an_audit.yml) jaisi hi rehti hai. Ye usi kaam ko 4 keys me baant kar jaldi khatam karta hai.
+# - Pichhle saare nateeje (aa_0/1/2) jod kar har shard ko dete hain -> koi sawal dobara nahi jaanchta.
+# - Kaam 4 hisson me (4 keys). Ant me nateeje wapas aa_0/1/2 me (raat wali jaanch + website refresh wahi padhte hain).
+# - Har 4 ghante apne aap chalta hai; sab jaanch ho chuke to turant khatam (Gemini call nahi).
+# - Jawab (answer key) kabhi nahi badalta.
+on:
+  schedule:
+    - cron: "40 */4 * * *"
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: "har key par kitni AI calls (20 sawal/call)"
+        default: "100"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-an-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install -q requests pypdf pillow numpy
+      - name: Pichhli saari jaanch jodo
+        run: |
+          mkdir -p prev
+          if git fetch -q --depth=1 origin postal-an-audit 2>/dev/null; then
+            for s in 0 1 2; do git show FETCH_HEAD:aa_$s.json > prev/aa_$s.json 2>/dev/null || rm -f prev/aa_$s.json; done
+          fi
+          python - <<'EOF'
+          import glob, json
+          d = {}
+          for f in sorted(glob.glob("prev/aa_*.json")):
+              d.update(json.load(open(f, encoding="utf-8")))
+          json.dump(d, open("aa_run.json", "w", encoding="utf-8"), ensure_ascii=False)
+          print("pehle se jaanche:", len(d))
+          EOF
+      - name: Jaanch
+        run: |
+          case "${{ matrix.shard }}" in
+            0) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" ;;
+            1) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY2 }}" ;;
+            2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
+            *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
+          esac
+          if [ -z "$GEMINI_API_KEY" ]; then echo "::warning::is shard ki key nahi mili"; exit 0; fi
+          SHARD=${{ matrix.shard }} NSHARD=4 AUDIT_MAX_CALLS=${{ inputs.calls || '100' }} python deep/an_audit.py aa_run.json 2>&1 | tail -n 40
+          mv aa_run.json aa_f${{ matrix.shard }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aa_f${{ matrix.shard }}
+          path: aa_f${{ matrix.shard }}.json
+          if-no-files-found: ignore
+
+  save:
+    needs: audit
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          sparse-checkout: .github
+      - uses: actions/download-artifact@v4
+        with:
+          path: res
+      - name: Branch par save (aa_0/1/2 me wapas)
+        run: |
+          git config user.name "postal-bot"; git config user.email "bot@postaledge.in"
+          git fetch -q origin postal-an-audit && git checkout -q -B postal-an-audit FETCH_HEAD || git checkout -q --orphan postal-an-audit
+          python - <<'EOF'
+          import glob, json, os, zlib
+          d = {}
+          for f in sorted(glob.glob("aa_[012].json")) + sorted(glob.glob("res/*/aa_f*.json")):
+              try:
+                  d.update(json.load(open(f, encoding="utf-8")))
+              except Exception as e:
+                  print("padh nahi paya", f, e)
+          if not d:
+              raise SystemExit(0)
+          parts = [{}, {}, {}]
+          for k, v in d.items():
+              parts[zlib.crc32(k.encode()) % 3][k] = v
+          for s in range(3):
+              json.dump(parts[s], open(f"aa_{s}.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+          print("kul jaanche:", len(d), "galti wale:", sum(1 for v in d.values() if not v.get("ok")))
+          EOF
+          git rm -rq --cached . 2>/dev/null || true
+          git add aa_0.json aa_1.json aa_2.json
+          git commit -qm "vyakhya-jaanch tez $(date -u +%F_%H%M)" || exit 0
+          git push -q origin postal-an-audit
