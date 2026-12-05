@@ -5,7 +5,7 @@ on:
     branches: ['preview/postal-result-map-20261205']
     paths: ['.github/workflows/postal_result_map_voice.yml', 'oneoffs/postal_result_map/**']
 permissions:
-  contents: read
+  contents: write
   actions: read
 concurrency:
   group: postal-result-map-voice
@@ -18,7 +18,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           path: production
-          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           ref: preview/postal-recruitment-draft-20261120
@@ -65,3 +64,10 @@ jobs:
           name: Postal_Result_Map_Voices
           path: /tmp/postal-result-map-voice/
           if-no-files-found: warn
+      - name: Branch par save
+        if: always()
+        working-directory: production
+        run: |
+          mkdir -p oneoffs/postal_result_map/voice && cp /tmp/postal-result-map-voice/* oneoffs/postal_result_map/voice/ 2>/dev/null || true
+          git config user.name "postal-bot"; git config user.email "bot@postaledge.in"
+          git add oneoffs/postal_result_map/voice && git commit -qm "voices [skip ci]" && git push -q || echo "kuch save nahi"
