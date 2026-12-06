@@ -2,12 +2,13 @@ name: Postal SYLLABUS videos (Bakra ki keys)
 
 # 2026-12-07: paid class ke liye 2 syllabus video (1 = poora syllabus, 2 = hum kaise cover karenge), Hindi + English.
 # Script + animation Claude ki (core: deep/premium/syl_script.py, syl_common.js, syl_v1.js, syl_v2.js, build_syl.py).
-# Gemini awaaz ki limit 1:30 PM IST par khulti hai -> 7 Dec 2026 ko 1:35 PM IST khud chalega (ya Run workflow).
+# 7 Dec 2026 raat: user ke kehne par abhi chalaya (keys khaali thi). Push par chalta hai (ya Run workflow).
 # Video + awaaz -> postal-wala-core branch "premium-syl1-yt-v2" jaisi (har video alag).
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "5 8 7 12 *"
+  push:
+    branches: [main]
+    paths: ['.github/workflows/postal_syllabus.yml']
 
 env:
   CLAUSE: "5"
