@@ -1,5 +1,6 @@
 name: Postal sach ya afwah 1 reel (Bakra ki keys)
 # MODE=hook: poori awaaz (Golu 1 call + Bhaiya 1 call) banti hai aur save hoti hai, video sirf pehle ~5 second ka.
+# CTA (XLINES) ki alag chhoti take: take_x (sirf pehli baar 1 Gemini call).
 # MODE=full: wahi saved awaaz (script na badli ho to Gemini call nahi), poori reel.
 on:
   workflow_dispatch:
@@ -49,6 +50,7 @@ jobs:
               echo "DEEP_TAKE_G=sach_reel/out/take_g.wav" >> $GITHUB_ENV
               echo "purani awaaz mili - Gemini call nahi"
             fi
+            if [ -f /tmp/old/take_x.wav.voice.json ]; then cp /tmp/old/take_x.wav /tmp/old/take_x.wav.voice.json sach_reel/out/; echo "DEEP_TAKE_X=sach_reel/out/take_x.wav" >> $GITHUB_ENV; fi
             cp /tmp/old/*.mp4 /tmp/old/contact*.jpg sach_reel/out/ 2>/dev/null || true
           fi
       - name: Awaaz + animation + sound
@@ -60,6 +62,7 @@ jobs:
           WHISPER_MODEL: medium
           DEEP_TAKE_SAVE: sach_reel/out/take_b.wav
           DEEP_TAKE_SAVE_G: sach_reel/out/take_g.wav
+          DEEP_TAKE_SAVE_X: sach_reel/out/take_x.wav
         run: |
           export GEMINI_API_KEY="$K1"
           export GEMINI_TTS_KEYS="$K2,$K3,$K4"
@@ -71,7 +74,7 @@ jobs:
           cd sach_reel/out
           echo "$SH" > script.sha
           ls -la
-          mkdir -p /tmp/pub && cp -f *.mp4 *.cues.json contact*.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json transcript.txt script.sha /tmp/pub/ 2>/dev/null || true
+          mkdir -p /tmp/pub && cp -f *.mp4 *.cues.json contact*.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json take_x.wav take_x.wav.voice.json transcript.txt script.sha /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && git init -q && git checkout -q -b out
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "sach reel $MODE (run ${{ github.run_id }})" || exit 0
