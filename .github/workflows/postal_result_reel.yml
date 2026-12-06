@@ -56,10 +56,8 @@ jobs:
         run: |
           export GEMINI_API_KEY="$K1"
           export GEMINI_TTS_KEYS="$K2,$K3,$K4"
-          python deep/premium/voice_premium.py result_reel/top10_reel.html result_reel/out/top10_voice.mp4
-      - name: Clause 5 class ki jhalak + cover + caption (awaaz-jaanch ke saath)
-        env:
-          WHISPER_MODEL: medium
+          python result_reel/voice_reel.py result_reel/top10_reel.html result_reel/out/top10_voice.mp4
+      - name: Clause 5 class ki jhalak + cover + caption
         run: python result_reel/finish_reel.py result_reel/out/top10_voice.mp4 result_reel/out/top10_reel_final.mp4
       - name: Save (core branch result-reel-out)
         if: always()
