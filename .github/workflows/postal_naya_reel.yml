@@ -1,5 +1,5 @@
 name: Postal naya niyam (wazan) reel (Bakra ki keys)
-# 2026-12-06 19:40: jaanch ke baad sudhar, dobara
+# 2026-12-06 20:00: kataai kachchi take par (purani awaaz, Gemini call nahi)
 on:
   workflow_dispatch:
   push:
@@ -57,7 +57,7 @@ jobs:
         run: |
           export GEMINI_API_KEY="$K1"
           export GEMINI_TTS_KEYS="$K2,$K3,$K4"
-          python result_reel/voice_reel.py naya_niyam_reel/naya_reel.html naya_niyam_reel/out/naya_voice.mp4
+          python naya_niyam_reel/voice_naya.py naya_niyam_reel/naya_reel.html naya_niyam_reel/out/naya_voice.mp4
       - name: Khaas awaazein + Clause 5 class ki jhalak + cover + caption
         run: python naya_niyam_reel/finish_reel.py naya_niyam_reel/out/naya_voice.mp4 naya_niyam_reel/out/naya_reel_final.mp4
       - name: Save (core branch result-reel-out)
