@@ -1,0 +1,78 @@
+name: Postal sach ya afwah 1 reel (Bakra ki keys)
+# MODE=hook: poori awaaz (Golu 1 call + Bhaiya 1 call) banti hai aur save hoti hai, video sirf pehle ~5 second ka.
+# MODE=full: wahi saved awaaz (script na badli ho to Gemini call nahi), poori reel.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/postal_sach_reel.yml']
+permissions:
+  contents: read
+concurrency:
+  group: postal-sach-reel
+  cancel-in-progress: true
+env:
+  MODE: hook
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core libraqm0
+          pip install requests pypdf pillow numpy scipy edge-tts playwright==1.47.0 faster-whisper
+          python -m playwright install --with-deps chromium
+      - name: HTML + purani awaaz (script na badli ho to Gemini call nahi)
+        run: |
+          mkdir -p sach_reel/out
+          if [ "$MODE" = "hook" ]; then python sach_reel/build_reel.py --hook; echo "HTML=sach_reel/sach_hook.html" >> $GITHUB_ENV; echo "OUT=sach_reel/out/sach_hook.mp4" >> $GITHUB_ENV
+          else python sach_reel/build_reel.py; echo "HTML=sach_reel/sach_reel.html" >> $GITHUB_ENV; echo "OUT=sach_reel/out/sach_reel_final.mp4" >> $GITHUB_ENV; fi
+          H=$(ls sach_reel/sach_*.html | head -1)
+          SH=$(python -c "import hashlib,sys;s=open(sys.argv[1],encoding='utf-8').read();i=s.index('const LINES = [');print(hashlib.sha256(s[i:s.index(chr(10)+'];',i)].encode()).hexdigest()[:16])" $H)
+          echo "SH=$SH" >> $GITHUB_ENV
+          if git fetch -q --depth=1 origin sach-reel-out 2>/dev/null; then
+            mkdir -p /tmp/old && git archive FETCH_HEAD | tar -x -C /tmp/old
+            if [ "$(cat /tmp/old/script.sha 2>/dev/null)" = "$SH" ] && [ -f /tmp/old/take_b.wav.voice.json ] && [ -f /tmp/old/take_g.wav.voice.json ]; then
+              cp /tmp/old/take_b.wav /tmp/old/take_g.wav /tmp/old/take_b.wav.voice.json /tmp/old/take_g.wav.voice.json sach_reel/out/
+              echo "DEEP_TAKE=sach_reel/out/take_b.wav" >> $GITHUB_ENV
+              echo "DEEP_TAKE_G=sach_reel/out/take_g.wav" >> $GITHUB_ENV
+              echo "purani awaaz mili - Gemini call nahi"
+            fi
+            cp /tmp/old/*.mp4 /tmp/old/contact*.jpg sach_reel/out/ 2>/dev/null || true
+          fi
+      - name: Awaaz + animation + sound
+        env:
+          K1: ${{ secrets.GEMINI_API_KEY4 }}
+          K2: ${{ secrets.GEMINI_API_KEY3 }}
+          K3: ${{ secrets.GEMINI_API_KEY2 }}
+          K4: ${{ secrets.GEMINI_API_KEY }}
+          WHISPER_MODEL: medium
+          DEEP_TAKE_SAVE: sach_reel/out/take_b.wav
+          DEEP_TAKE_SAVE_G: sach_reel/out/take_g.wav
+        run: |
+          export GEMINI_API_KEY="$K1"
+          export GEMINI_TTS_KEYS="$K2,$K3,$K4"
+          python sach_reel/voice_sach.py "$HTML" "$OUT"
+          if [ "$MODE" = "hook" ]; then cp sach_reel/out/contact.jpg sach_reel/out/contact_hook.jpg; fi
+      - name: Save (core branch sach-reel-out)
+        if: always()
+        run: |
+          cd sach_reel/out
+          echo "$SH" > script.sha
+          ls -la
+          mkdir -p /tmp/pub && cp -f *.mp4 *.cues.json contact*.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json transcript.txt script.sha /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub && git init -q && git checkout -q -b out
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "sach reel $MODE (run ${{ github.run_id }})" || exit 0
+          git push -f "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" out:sach-reel-out
