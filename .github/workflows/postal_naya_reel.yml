@@ -1,5 +1,5 @@
 name: Postal naya niyam (wazan) reel (Bakra ki keys)
-# 2026-12-06 20:33: naya hook (core main par aa gaya) - sirf Golu ki nayi awaaz
+# 2026-12-06 21:00: seema whisper se (dono purani awaaz, Gemini call nahi)
 on:
   workflow_dispatch:
   push:
