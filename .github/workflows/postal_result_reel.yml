@@ -57,7 +57,9 @@ jobs:
           export GEMINI_API_KEY="$K1"
           export GEMINI_TTS_KEYS="$K2,$K3,$K4"
           python deep/premium/voice_premium.py result_reel/top10_reel.html result_reel/out/top10_voice.mp4
-      - name: Clause 5 class ki jhalak + cover + caption
+      - name: Clause 5 class ki jhalak + cover + caption (awaaz-jaanch ke saath)
+        env:
+          WHISPER_MODEL: medium
         run: python result_reel/finish_reel.py result_reel/out/top10_voice.mp4 result_reel/out/top10_reel_final.mp4
       - name: Save (core branch result-reel-out)
         if: always()
@@ -65,7 +67,7 @@ jobs:
           cd result_reel/out
           echo "$SH" > script.sha
           ls -la
-          mkdir -p /tmp/pub && cp -f top10_reel_final.mp4 cover.jpg caption.txt contact.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json script.sha top10_voice.mp4.cues.json /tmp/pub/ 2>/dev/null || true
+          mkdir -p /tmp/pub && cp -f top10_reel_final.mp4 cover.jpg caption.txt contact.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json transcript.txt script.sha top10_voice.mp4.cues.json /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && git init -q && git checkout -q -b out
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "result reel (run ${{ github.run_id }})" || exit 0
