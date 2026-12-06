@@ -1,5 +1,5 @@
 name: Postal naya niyam (wazan) reel (Bakra ki keys)
-# 2026-12-06 20:15: andh sahitya thappa theek (purani awaaz, Gemini call nahi)
+# 2026-12-06 20:30: naya hook (sirf Golu ki nayi awaaz, Bhaiya purani)
 on:
   workflow_dispatch:
   push:
@@ -38,7 +38,8 @@ jobs:
           echo "SH=$SH" >> $GITHUB_ENV
           if git fetch -q --depth=1 origin naya-reel-out 2>/dev/null; then
             mkdir -p /tmp/old && git archive FETCH_HEAD | tar -x -C /tmp/old
-            if [ "$(cat /tmp/old/script.sha 2>/dev/null)" = "$SH" ] && [ -f /tmp/old/take_b.wav.voice.json ] && [ -f /tmp/old/take_g.wav.voice.json ]; then
+            # हर take की अपनी जाँच (voice.json में उसी बोलने वाले की लाइनें): जिसकी लाइनें नहीं बदलीं, उसकी आवाज़ दोबारा नहीं बनती
+            if [ -f /tmp/old/take_b.wav.voice.json ] && [ -f /tmp/old/take_g.wav.voice.json ]; then
               cp /tmp/old/take_b.wav /tmp/old/take_g.wav /tmp/old/take_b.wav.voice.json /tmp/old/take_g.wav.voice.json naya_niyam_reel/out/
               echo "DEEP_TAKE=naya_niyam_reel/out/take_b.wav" >> $GITHUB_ENV
               echo "DEEP_TAKE_G=naya_niyam_reel/out/take_g.wav" >> $GITHUB_ENV
