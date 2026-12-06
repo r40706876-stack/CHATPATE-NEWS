@@ -37,8 +37,8 @@ jobs:
           echo "SH=$SH" >> $GITHUB_ENV
           if git fetch -q --depth=1 origin result-reel-out 2>/dev/null; then
             mkdir -p /tmp/old && git archive FETCH_HEAD | tar -x -C /tmp/old
-            if [ "$(cat /tmp/old/script.sha 2>/dev/null)" = "$SH" ] && [ -f /tmp/old/take_b.wav ] && [ -f /tmp/old/take_g.wav ]; then
-              cp /tmp/old/take_b.wav /tmp/old/take_g.wav result_reel/out/
+            if [ "$(cat /tmp/old/script.sha 2>/dev/null)" = "$SH" ] && [ -f /tmp/old/take_b.wav.voice.json ] && [ -f /tmp/old/take_g.wav.voice.json ]; then
+              cp /tmp/old/take_b.wav /tmp/old/take_g.wav /tmp/old/take_b.wav.voice.json /tmp/old/take_g.wav.voice.json result_reel/out/
               echo "DEEP_TAKE=result_reel/out/take_b.wav" >> $GITHUB_ENV
               echo "DEEP_TAKE_G=result_reel/out/take_g.wav" >> $GITHUB_ENV
               echo "purani awaaz mili - Gemini call nahi"
@@ -65,7 +65,7 @@ jobs:
           cd result_reel/out
           echo "$SH" > script.sha
           ls -la
-          mkdir -p /tmp/pub && cp -f top10_reel_final.mp4 cover.jpg caption.txt contact.jpg take_b.wav take_g.wav script.sha top10_voice.mp4.cues.json /tmp/pub/ 2>/dev/null || true
+          mkdir -p /tmp/pub && cp -f top10_reel_final.mp4 cover.jpg caption.txt contact.jpg take_b.wav take_g.wav take_b.wav.voice.json take_g.wav.voice.json script.sha top10_voice.mp4.cues.json /tmp/pub/ 2>/dev/null || true
           cd /tmp/pub && git init -q && git checkout -q -b out
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "result reel (run ${{ github.run_id }})" || exit 0
