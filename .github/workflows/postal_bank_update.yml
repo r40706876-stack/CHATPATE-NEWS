@@ -1,0 +1,126 @@
+name: Postal prashn bank update - saare PYQ paper (4 Gemini keys)
+# Core repo ke saare pyq_papers/*.pdf (MTS + Postman) dobara padho -> jo sawal bank me nahi, unhe poore vishleshan
+# (purana/naya niyam bhi) ke saath jodo. Kaam 4 keys me barabar bata: paper 4 hisse, naye sawal 4 hisse.
+# Har hissa apni state core repo ki branch bank-update-s<N> par rakhta hai (public artifact nahi).
+# Nateeja: core repo branch "bank-update" (pyq_bank.json + paper_types.json + Postman paper alag) - main tabhi
+# badlega jab merge karenge. Kaam baaki ho to dobara chalao, wahin se aage.
+on:
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: "har key par is run me max kitni AI calls"
+        default: "150"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-bank-update
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -q requests pypdf pillow numpy edge-tts
+      - name: Pichhla kaam (chaaron hisse) lo
+        run: |
+          mkdir -p pyq_papers/bank_update
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-update-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > pyq_papers/bank_update/s$k.json 2>/dev/null || rm -f pyq_papers/bank_update/s$k.json
+          done
+          ls -la pyq_papers/bank_update
+      - name: Paper padho + naye sawal ka vishleshan (Gemini)
+        timeout-minutes: 310
+        run: |
+          case "${{ matrix.shard }}" in
+            0) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" ;;
+            1) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY2 }}" ;;
+            2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
+            *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
+          esac
+          SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '150' }} TIME_MIN=290 python -u deep/bank_update.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 250
+      - name: Apna hissa core repo me save
+        if: always()
+        run: |
+          f=pyq_papers/bank_update/s${{ matrix.shard }}.json
+          [ -f "$f" ] || exit 0
+          mkdir o && cp "$f" o/ && cd o
+          git init -q && git checkout -q -b bank-update-s${{ matrix.shard }}
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "bank update hissa ${{ matrix.shard }} (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-update-s${{ matrix.shard }}
+
+  merge:
+    needs: work
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -q requests pypdf pillow numpy edge-tts
+      - name: Chaaron hisse lo
+        run: |
+          mkdir -p pyq_papers/bank_update
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-update-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > pyq_papers/bank_update/s$k.json 2>/dev/null || true
+          done
+      - name: Bank me jodo + MTS/Postman paper
+        run: |
+          python -u deep/bank_update.py merge 2>&1 | grep -v edge-tts
+          python site/paper_types.py
+          python3 - <<'PY'
+          # Postman paper me sirf Postman PDF ke sawal (MTS PDF wale alag); MTS = MTS PDF ya Postman ka MTS hissa
+          p = "site/build_site.py"; s = open(p, encoding="utf-8").read()
+          a = '            ids = sub if len(sub) >= 15 else [i for i in allq if _bq[i].get("sy") not in P2_TAGS]\n'
+          b = a + '''        elif t == "pm" and "mts" in ts:                 # dono paper: Postman me sirf woh sawal jo pakka sirf MTS PDF ke nahi
+                      mf = {f for f, v in ptypes.items() if v["l"] == lab and v["t"] == "mts"}
+                      pf = {f for f, v in ptypes.items() if v["l"] == lab and v["t"] == "pm"}
+                      def _only_mts(i):
+                          s = src_of.get(i, [])
+                          return bool(s) and len(s) < 3 and any(x in mf for x in s) and not any(x in pf for x in s)
+                      ids = [i for i in allq if not _only_mts(i)]
+          '''
+          if 'elif t == "pm" and "mts" in ts' not in s:
+              assert s.count(a) == 1, "build_site badla hua hai - Postman sudhar nahi laga"
+              s = s.replace(a, b); open(p, "w", encoding="utf-8").write(s)
+          import py_compile; py_compile.compile(p, doraise=True); print("Postman/MTS alag: ok")
+          PY
+      - name: Nateeja
+        if: always()
+        run: |
+          cat pyq_papers/bank_update/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+      - name: Core repo branch bank-update par
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B bank-update
+          git add pyq_papers/pyq_bank.json pyq_papers/paper_types.json pyq_papers/bank_update/report.md site/build_site.py
+          git commit -qm "Prashn bank update (run ${{ github.run_id }})" || echo "kuch naya nahi"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-update
