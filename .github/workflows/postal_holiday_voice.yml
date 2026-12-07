@@ -1,0 +1,73 @@
+name: Postal Edge holiday 2027 reel - Golu + Dakia Bhaiya locked voices
+# Sirf is preview branch par. main ya koi purani file nahi chhuti.
+on:
+  push:
+    branches: ['preview/postal-holiday-2027-20261207']
+    paths: ['.github/workflows/postal_holiday_voice.yml', 'oneoffs/postal_holiday/**']
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: postal-holiday-voice
+  cancel-in-progress: true
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: 135c9104ca85845e3c11254f8a08102faa86e51c
+          path: core
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools
+        run: |
+          if ! command -v ffmpeg; then sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; fi
+          python -m pip install -q pillow numpy scipy requests playwright edge-tts pymupdf pypdf
+      - name: Pichli awaaz (cache)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/voice-cache
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_Holiday_Voices&per_page=1" --jq '.artifacts[0].id // empty')
+          if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/v.zip && unzip -o -q /tmp/v.zip -d /tmp/voice-cache; else echo "cache nahi"; fi
+      - name: Golu + Dakia Bhaiya ki approved Gemini awaaz
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          ref=../reference/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/postal_holiday/record.py "$ref" bhaiya /tmp/voice-cache
+          python -u ../production/oneoffs/postal_holiday/record.py "$ref" golu /tmp/voice-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Postal_Holiday_Voices
+          path: /tmp/postal-holiday-voice/
+          if-no-files-found: warn
+      - name: Branch par save
+        if: always()
+        working-directory: production
+        run: |
+          mkdir -p oneoffs/postal_holiday/voice && cp /tmp/postal-holiday-voice/* oneoffs/postal_holiday/voice/ 2>/dev/null || true
+          git config user.name "postal-bot"; git config user.email "bot@postaledge.in"
+          git add oneoffs/postal_holiday/voice && git commit -qm "voices [skip ci]" && git push -q || echo "kuch save nahi"
