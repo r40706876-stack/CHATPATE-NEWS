@@ -3,6 +3,7 @@ name: Postal PREMIUM deep class (Bakra ki keys)
 # 2026-11-18: Postak by Postal Wala - Clause 1-5 demo videos. Script Claude ki (core: deep/premium/cN.json),
 # premium animation, poori awaaz EK baar (kaati nahi jaati) - Bakra News ki Gemini keys (2,3,4,1) se.
 # Bakra ka code/main nahi chhuta. Naya clause: neeche CLAUSE badlo aur commit karo (ya Run workflow). [run: Clause 5 Hindi; English: dispatch clause=5_en]
+# 2026-12-07: awaaz ke saath uski pehchaan (.wav.voice.json) bhi save/wapas - iske bina dobara run me saved awaaz maani nahi jaati thi (Gemini dobara).
 # Video + awaaz -> postal-wala-core branch "premium-<CLAUSE>" (har bhag alag branch, runs saath chal sakte) (awaaz save -> dobara bane to Gemini call nahi).
 on:
   workflow_dispatch:
@@ -57,9 +58,9 @@ jobs:
             git archive FETCH_HEAD | tar -x -C /tmp/try
             OLD=$(cat /tmp/try/script_c$N.sha 2>/dev/null || true); echo "$B: script sha $SH, saved: $OLD"
             if [ -f /tmp/try/take_premium_c$N.wav ] && { [ "$OLD" = "$SH" ] || { [ -z "$OLD" ] && [ "$TRUST_TAKE" = "1" ]; }; }; then
-              cp /tmp/try/take_premium_c$N.wav demo_out/deep/; cp /tmp/try/take_premium_c$N.wav /tmp/keep/
+              cp /tmp/try/take_premium_c$N.wav* demo_out/deep/; cp /tmp/try/take_premium_c$N.wav* /tmp/keep/
               echo "DEEP_TAKE=demo_out/deep/take_premium_c$N.wav" >> $GITHUB_ENV; echo "purani awaaz mili ($B) - Gemini call nahi"
-              if [ -f /tmp/try/take_premium_c${N}_g.wav ]; then cp /tmp/try/take_premium_c${N}_g.wav demo_out/deep/; cp /tmp/try/take_premium_c${N}_g.wav /tmp/keep/; echo "DEEP_TAKE_G=demo_out/deep/take_premium_c${N}_g.wav" >> $GITHUB_ENV; echo "Golu ki purani awaaz bhi mili"; fi
+              if [ -f /tmp/try/take_premium_c${N}_g.wav ]; then cp /tmp/try/take_premium_c${N}_g.wav* demo_out/deep/; cp /tmp/try/take_premium_c${N}_g.wav* /tmp/keep/; echo "DEEP_TAKE_G=demo_out/deep/take_premium_c${N}_g.wav" >> $GITHUB_ENV; echo "Golu ki purani awaaz bhi mili"; fi
               break
             fi
           done
@@ -92,7 +93,7 @@ jobs:
         if: always()
         run: |
           [ -f demo_out/deep/take_premium_c$N.wav ] && sha256sum deep/premium/c$N.json | cut -c1-16 > /tmp/keep/script_c$N.sha
-          for f in demo_out/deep/take_premium_c$N.wav demo_out/deep/take_premium_c${N}_g.wav demo_out/deep/clause${N}_premium.mp4.cues.json demo_out/deep/clause${N}_premium_chapters.txt; do [ -f "$f" ] && cp "$f" /tmp/keep/; done
+          for f in demo_out/deep/take_premium_c$N.wav demo_out/deep/take_premium_c${N}_g.wav demo_out/deep/take_premium_c$N.wav.voice.json demo_out/deep/take_premium_c${N}_g.wav.voice.json demo_out/deep/clause${N}_premium.mp4.cues.json demo_out/deep/clause${N}_premium_chapters.txt; do [ -f "$f" ] && cp "$f" /tmp/keep/; done
           V=demo_out/deep/clause${N}_premium.mp4
           if [ -f "$V" ]; then
             SZ=$(stat -c %s "$V")
