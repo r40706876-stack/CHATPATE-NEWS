@@ -2,8 +2,8 @@ name: Postal prashn bank update - saare PYQ paper (4 Gemini keys)
 # Core repo ke saare pyq_papers/*.pdf (MTS + Postman) dobara padho -> jo sawal bank me nahi, unhe poore vishleshan
 # (purana/naya niyam bhi) ke saath jodo. Kaam 4 keys me barabar bata: paper 4 hisse, naye sawal 4 hisse.
 # Har hissa apni state core repo ki branch bank-update-s<N> par rakhta hai (public artifact nahi).
-# Nateeja: core repo branch postal-pyq-out (pyq_bank.json) -> core ka site_refresh har 6 ghante naye sawal/vyakhya
-# aur pehle se wale sawalon ke naye rajya-saal/paper-naam main me jodta hai (kuch mitata nahi).
+# Nateeja: core repo branch bank-update (= postal-pyq-out + naye sawal). Site par live NAHI. Jaanch ke baad hi ye commit
+# postal-pyq-out par jayega; tab core ka site_refresh use main/website me jodega.
 # Kaam baaki ho to dobara chalao, wahin se aage.
 on:
   workflow_dispatch:
@@ -103,10 +103,10 @@ jobs:
         if: always()
         run: |
           cat pyq_papers/bank_update/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-      - name: postal-pyq-out par save (main me site_refresh khud jodega)
+      - name: Jaanch ke liye branch bank-update par save (abhi live NAHI - jaanch ke baad hi postal-pyq-out me jayega)
         run: |
           cd po
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add pyq_bank.json bank_update_report.md
           git commit -qm "prashn bank update: naye PYQ sawal + vishleshan (run ${{ github.run_id }})" || { echo "kuch naya nahi"; exit 0; }
-          git push -q "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:postal-pyq-out
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-update
