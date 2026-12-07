@@ -3,6 +3,7 @@ name: Postal SYLLABUS videos (Bakra ki keys)
 # 2026-12-07: paid class ke liye 2 syllabus video (1 = poora syllabus, 2 = hum kaise cover karenge), Hindi + English.
 # Script + animation Claude ki (core: deep/premium/syl_script.py, syl_common.js, syl_v1.js, syl_v2.js, build_syl.py).
 # 7 Dec 2026 raat: user ke kehne par abhi chalaya (keys khaali thi). Push par chalta hai (ya Run workflow).
+# 7 Dec subah: syl1_en me whisper ki galti se pehli 2 line ki awaaz kati thi -> voice_syl.py (seema asli chuppi par), saved awaaz se dobara.
 # Video + awaaz -> postal-wala-core branch "premium-syl1-yt-v2" jaisi (har video alag).
 on:
   workflow_dispatch:
@@ -31,7 +32,7 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        clause: ["syl1", "syl1_en", "syl2", "syl2_en"]
+        clause: ["syl1_en"]          # 7 Dec subah: sirf English video 1 dobara (saved awaaz, Gemini nahi). Pehle: syl1, syl1_en, syl2, syl2_en
     runs-on: ubuntu-24.04
     timeout-minutes: 170
     steps:
@@ -54,9 +55,9 @@ jobs:
             git archive FETCH_HEAD | tar -x -C /tmp/try
             OLD=$(cat /tmp/try/script_c$N.sha 2>/dev/null || true); echo "$B: script sha $SH, saved: $OLD"
             if [ -f /tmp/try/take_premium_c$N.wav ] && { [ "$OLD" = "$SH" ] || { [ -z "$OLD" ] && [ "$TRUST_TAKE" = "1" ]; }; }; then
-              cp /tmp/try/take_premium_c$N.wav demo_out/deep/; cp /tmp/try/take_premium_c$N.wav /tmp/keep/
+              cp /tmp/try/take_premium_c$N.wav* demo_out/deep/; cp /tmp/try/take_premium_c$N.wav* /tmp/keep/
               echo "DEEP_TAKE=demo_out/deep/take_premium_c$N.wav" >> $GITHUB_ENV; echo "purani awaaz mili ($B) - Gemini call nahi"
-              if [ -f /tmp/try/take_premium_c${N}_g.wav ]; then cp /tmp/try/take_premium_c${N}_g.wav demo_out/deep/; cp /tmp/try/take_premium_c${N}_g.wav /tmp/keep/; echo "DEEP_TAKE_G=demo_out/deep/take_premium_c${N}_g.wav" >> $GITHUB_ENV; echo "Golu ki purani awaaz bhi mili"; fi
+              if [ -f /tmp/try/take_premium_c${N}_g.wav ]; then cp /tmp/try/take_premium_c${N}_g.wav* demo_out/deep/; cp /tmp/try/take_premium_c${N}_g.wav* /tmp/keep/; echo "DEEP_TAKE_G=demo_out/deep/take_premium_c${N}_g.wav" >> $GITHUB_ENV; echo "Golu ki purani awaaz bhi mili"; fi
               break
             fi
           done
@@ -84,12 +85,13 @@ jobs:
           case "$N" in *_en) export VOICE_LANG=en; echo "English video (wahi locked awaaz)";; esac
           export DEEP_TAKE_SAVE=demo_out/deep/take_premium_c$N.wav
           export DEEP_TAKE_SAVE_G=demo_out/deep/take_premium_c${N}_g.wav
-          python deep/premium/voice_premium.py deep/premium_c$N.html demo_out/deep/clause${N}_premium.mp4
+          [ -n "$DEEP_TAKE" ] && export SYL_NO_NEW_VOICE=1
+          python deep/premium/voice_syl.py deep/premium_c$N.html demo_out/deep/clause${N}_premium.mp4
       - name: Save (core branch premium-<N>) - awaaz pehle, video 95MB se chhoti karke
         if: always()
         run: |
           [ -f demo_out/deep/take_premium_c$N.wav ] && sha256sum deep/premium/c$N.json | cut -c1-16 > /tmp/keep/script_c$N.sha
-          for f in demo_out/deep/take_premium_c$N.wav demo_out/deep/take_premium_c${N}_g.wav demo_out/deep/clause${N}_premium.mp4.cues.json demo_out/deep/clause${N}_premium_chapters.txt; do [ -f "$f" ] && cp "$f" /tmp/keep/; done
+          for f in demo_out/deep/take_premium_c$N.wav demo_out/deep/take_premium_c${N}_g.wav demo_out/deep/take_premium_c$N.wav.voice.json demo_out/deep/take_premium_c${N}_g.wav.voice.json demo_out/deep/clause${N}_premium.mp4.cues.json demo_out/deep/clause${N}_premium_chapters.txt; do [ -f "$f" ] && cp "$f" /tmp/keep/; done
           V=demo_out/deep/clause${N}_premium.mp4
           if [ -f "$V" ]; then
             SZ=$(stat -c %s "$V")
