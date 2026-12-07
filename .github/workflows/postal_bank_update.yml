@@ -2,8 +2,9 @@ name: Postal prashn bank update - saare PYQ paper (4 Gemini keys)
 # Core repo ke saare pyq_papers/*.pdf (MTS + Postman) dobara padho -> jo sawal bank me nahi, unhe poore vishleshan
 # (purana/naya niyam bhi) ke saath jodo. Kaam 4 keys me barabar bata: paper 4 hisse, naye sawal 4 hisse.
 # Har hissa apni state core repo ki branch bank-update-s<N> par rakhta hai (public artifact nahi).
-# Nateeja: core repo branch "bank-update" (pyq_bank.json + paper_types.json + Postman paper alag) - main tabhi
-# badlega jab merge karenge. Kaam baaki ho to dobara chalao, wahin se aage.
+# Nateeja: core repo branch postal-pyq-out (pyq_bank.json) -> core ka site_refresh har 6 ghante naye sawal/vyakhya
+# aur pehle se wale sawalon ke naye rajya-saal/paper-naam main me jodta hai (kuch mitata nahi).
+# Kaam baaki ho to dobara chalao, wahin se aage.
 on:
   workflow_dispatch:
     inputs:
@@ -92,35 +93,20 @@ jobs:
           for k in 0 1 2 3; do
             git fetch -q --depth 1 origin bank-update-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > pyq_papers/bank_update/s$k.json 2>/dev/null || true
           done
-      - name: Bank me jodo + MTS/Postman paper
+      - name: postal-pyq-out ke bank me jodo (wahi raasta jisse site_refresh har 6 ghante main me jodta hai)
         run: |
-          python -u deep/bank_update.py merge 2>&1 | grep -v edge-tts
-          python site/paper_types.py
-          python3 - <<'PY'
-          # Postman paper me sirf Postman PDF ke sawal (MTS PDF wale alag); MTS = MTS PDF ya Postman ka MTS hissa
-          p = "site/build_site.py"; s = open(p, encoding="utf-8").read()
-          a = '            ids = sub if len(sub) >= 15 else [i for i in allq if _bq[i].get("sy") not in P2_TAGS]\n'
-          b = a + '''        elif t == "pm" and "mts" in ts:                 # dono paper: Postman me sirf woh sawal jo pakka sirf MTS PDF ke nahi
-                      mf = {f for f, v in ptypes.items() if v["l"] == lab and v["t"] == "mts"}
-                      pf = {f for f, v in ptypes.items() if v["l"] == lab and v["t"] == "pm"}
-                      def _only_mts(i):
-                          s = src_of.get(i, [])
-                          return bool(s) and len(s) < 3 and any(x in mf for x in s) and not any(x in pf for x in s)
-                      ids = [i for i in allq if not _only_mts(i)]
-          '''
-          if 'elif t == "pm" and "mts" in ts' not in s:
-              assert s.count(a) == 1, "build_site badla hua hai - Postman sudhar nahi laga"
-              s = s.replace(a, b); open(p, "w", encoding="utf-8").write(s)
-          import py_compile; py_compile.compile(p, doraise=True); print("Postman/MTS alag: ok")
-          PY
+          git fetch -q --depth 1 origin postal-pyq-out
+          git worktree add -q po FETCH_HEAD
+          BANK_FILE="$PWD/po/pyq_bank.json" python -u deep/bank_update.py merge 2>&1 | grep -v edge-tts
+          cp pyq_papers/bank_update/report.md po/bank_update_report.md
       - name: Nateeja
         if: always()
         run: |
           cat pyq_papers/bank_update/report.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
-      - name: Core repo branch bank-update par
+      - name: postal-pyq-out par save (main me site_refresh khud jodega)
         run: |
+          cd po
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
-          git checkout -q -B bank-update
-          git add pyq_papers/pyq_bank.json pyq_papers/paper_types.json pyq_papers/bank_update/report.md site/build_site.py
-          git commit -qm "Prashn bank update (run ${{ github.run_id }})" || echo "kuch naya nahi"
-          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-update
+          git add pyq_bank.json bank_update_report.md
+          git commit -qm "prashn bank update: naye PYQ sawal + vishleshan (run ${{ github.run_id }})" || { echo "kuch naya nahi"; exit 0; }
+          git push -q "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:postal-pyq-out
