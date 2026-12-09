@@ -9,6 +9,9 @@ on:
       clauses:
         description: "Clause numbers (space separated)"
         default: "5 7 8 9 10"
+      key:
+        description: "Gemini key number (2, 3, 4)"
+        default: "2"
 
 permissions:
   contents: read
@@ -30,7 +33,7 @@ jobs:
         run: pip install requests pypdf pillow numpy
       - name: Gemini se notes JSON
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_API_KEY: ${{ secrets[format('GEMINI_API_KEY{0}', inputs.key)] }}
         run: python deep/notes_gem.py ${{ inputs.clauses }}
       - name: Save (core branch notes-gem)
         if: always()
