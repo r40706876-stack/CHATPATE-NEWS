@@ -1,0 +1,42 @@
+name: Postal NOTES via Gemini (English deep + short + sketch data)
+
+# 2026-12-09: postal-wala-core deep/notes_gem.py — पहले से बने हिंदी नोट्स से Gemini (Bakra की key) English डीप नोट्स,
+# हिंदी+English शॉर्ट नोट्स और स्केच डेटा (सिर्फ़ JSON) बनाता है. हर क्लॉज़ 2 कॉल (7 में 3). सिर्फ़ हाथ से चलाओ.
+# आउटपुट -> postal-wala-core branch "notes-gem" (Claude जाँचकर PDF/तस्वीर बनाएगा और साइट पर डालेगा).
+on:
+  workflow_dispatch:
+    inputs:
+      clauses:
+        description: "Clause numbers (space separated)"
+        default: "5 7 8 9 10"
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: pip install requests pypdf pillow numpy
+      - name: Gemini se notes JSON
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+        run: python deep/notes_gem.py ${{ inputs.clauses }}
+      - name: Save (core branch notes-gem)
+        if: always()
+        run: |
+          ls -la deep/gem_out || exit 0
+          mkdir -p /tmp/keep && cp deep/gem_out/*.json /tmp/keep/ && cd /tmp/keep && git init -q && git checkout -q -b notes-gem
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "notes gem (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" notes-gem:notes-gem
