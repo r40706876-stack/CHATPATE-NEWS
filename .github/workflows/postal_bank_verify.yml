@@ -1,0 +1,99 @@
+name: Postal prashn bank - naye sawalon ki sakht jaanch (live se pehle)
+# core branch bank-update ke naye sawal (auto x2) ki dobara sakht jaanch, 4 Gemini keys me barabar baat kar.
+# Kuch bhi live nahi karta. Nateeja: core branch bank-verify (verify.json + verify_report.md).
+# Kaam baaki ho to dobara chalao, wahin se aage.
+on:
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: "har key par is run me max kitni AI calls"
+        default: "150"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-bank-update
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -q requests pypdf pillow numpy edge-tts
+      - name: Naye sawal + pichhli jaanch lo
+        run: |
+          git fetch -q --depth 1 origin bank-update && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
+          mkdir -p pyq_papers/bank_verify
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null && git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || rm -f pyq_papers/bank_verify/v$k.json
+          done
+          ls -la pyq_papers/bank_verify
+      - name: Sakht jaanch (Gemini)
+        timeout-minutes: 310
+        run: |
+          case "${{ matrix.shard }}" in
+            0) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" ;;
+            1) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY2 }}" ;;
+            2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
+            *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
+          esac
+          BANK_FILE=/tmp/bank.json SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '150' }} TIME_MIN=290 python -u deep/bank_verify.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 200
+      - name: Apna hissa core repo me save
+        if: always()
+        run: |
+          f=pyq_papers/bank_verify/v${{ matrix.shard }}.json
+          [ -f "$f" ] || exit 0
+          mkdir o && cp "$f" o/ && cd o
+          git init -q && git checkout -q -b bank-verify-s${{ matrix.shard }}
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "bank verify hissa ${{ matrix.shard }} (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-verify-s${{ matrix.shard }}
+
+  merge:
+    needs: work
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Nateeja jodo
+        run: |
+          git fetch -q --depth 1 origin bank-update && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
+          mkdir -p pyq_papers/bank_verify
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null && git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || true
+          done
+          BANK_FILE=/tmp/bank.json python -u deep/bank_verify.py merge
+          cat pyq_papers/bank_verify/verify_report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: core branch bank-verify par save
+        run: |
+          mkdir o && cp pyq_papers/bank_verify/verify.json pyq_papers/bank_verify/verify_report.md o/ && cd o
+          git init -q && git checkout -q -b bank-verify
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "naye sawalon ki jaanch (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:bank-verify
