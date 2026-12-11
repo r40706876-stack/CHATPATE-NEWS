@@ -8,6 +8,9 @@ on:
       calls:
         description: "har key par is run me max kitni AI calls"
         default: "150"
+      mode:
+        description: "run = naye sawal ki jaanch; held = roke gaye sawal (purana niyam?) ki jaanch"
+        default: "run"
 
 permissions:
   contents: read
@@ -43,7 +46,10 @@ jobs:
           git fetch -q --depth 1 origin bank-update && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
           mkdir -p pyq_papers/bank_verify
           for k in 0 1 2 3; do
-            git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null && git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || rm -f pyq_papers/bank_verify/v$k.json
+            if git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null; then
+              git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || rm -f pyq_papers/bank_verify/v$k.json
+              git show FETCH_HEAD:h$k.json > pyq_papers/bank_verify/h$k.json 2>/dev/null || rm -f pyq_papers/bank_verify/h$k.json
+            fi
           done
           ls -la pyq_papers/bank_verify
       - name: Sakht jaanch (Gemini)
@@ -55,13 +61,14 @@ jobs:
             2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
             *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
           esac
-          BANK_FILE=/tmp/bank.json SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '150' }} TIME_MIN=290 python -u deep/bank_verify.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 200
+          BANK_FILE=/tmp/bank.json SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '150' }} TIME_MIN=290 python -u deep/bank_verify.py ${{ inputs.mode || 'run' }} 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 200
       - name: Apna hissa core repo me save
         if: always()
         run: |
-          f=pyq_papers/bank_verify/v${{ matrix.shard }}.json
-          [ -f "$f" ] || exit 0
-          mkdir o && cp "$f" o/ && cd o
+          mkdir o
+          for f in pyq_papers/bank_verify/v${{ matrix.shard }}.json pyq_papers/bank_verify/h${{ matrix.shard }}.json; do [ -f "$f" ] && cp "$f" o/; done
+          [ -n "$(ls o)" ] || exit 0
+          cd o
           git init -q && git checkout -q -b bank-verify-s${{ matrix.shard }}
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "bank verify hissa ${{ matrix.shard }} (run ${{ github.run_id }})"
@@ -86,13 +93,16 @@ jobs:
           git fetch -q --depth 1 origin bank-update && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
           mkdir -p pyq_papers/bank_verify
           for k in 0 1 2 3; do
-            git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null && git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || true
+            if git fetch -q --depth 1 origin bank-verify-s$k 2>/dev/null; then
+              git show FETCH_HEAD:v$k.json > pyq_papers/bank_verify/v$k.json 2>/dev/null || true
+              git show FETCH_HEAD:h$k.json > pyq_papers/bank_verify/h$k.json 2>/dev/null || rm -f pyq_papers/bank_verify/h$k.json
+            fi
           done
           BANK_FILE=/tmp/bank.json python -u deep/bank_verify.py merge
           cat pyq_papers/bank_verify/verify_report.md >> "$GITHUB_STEP_SUMMARY"
       - name: core branch bank-verify par save
         run: |
-          mkdir o && cp pyq_papers/bank_verify/verify.json pyq_papers/bank_verify/verify_report.md o/ && cd o
+          mkdir o && cp pyq_papers/bank_verify/verify.json pyq_papers/bank_verify/verify_report.md pyq_papers/bank_verify/rules.json o/ && cd o
           git init -q && git checkout -q -b bank-verify
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "naye sawalon ki jaanch (run ${{ github.run_id }})"
