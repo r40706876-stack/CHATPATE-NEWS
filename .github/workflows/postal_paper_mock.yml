@@ -1,0 +1,107 @@
+name: Postal PYQ paper-mock (har PDF poora paper, asli kram)
+# Har PYQ PDF ka poora mock: bank ke jaanche sawal + baaki sthaan ke liye Gemini (2 baar) se faisla:
+# kunji sahi / kunji galat (sahi uttar + note) / prashn truti-poorn (sabko ank) / purana niyam (naya niyam note).
+# Kuch live NAHI karta. Nateeja: core branch paper-mock (paper_mocks.json + mock_items.json + report.md).
+on:
+  workflow_dispatch:
+    inputs:
+      calls:
+        description: "har key par max AI calls"
+        default: "150"
+      only:
+        description: "sirf ye PDF (| se alag), khaali = sab"
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-bank-update
+  cancel-in-progress: false
+
+jobs:
+  work:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -q requests pypdf pillow numpy edge-tts
+      - name: Bank + pichhla kaam lo
+        run: |
+          git fetch -q --depth 1 origin postal-pyq-out && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
+          mkdir -p /tmp/upd pyq_papers/paper_mock
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-update-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > /tmp/upd/s$k.json 2>/dev/null || true
+            git fetch -q --depth 1 origin paper-mock-s$k 2>/dev/null && git show FETCH_HEAD:m$k.json > pyq_papers/paper_mock/m$k.json 2>/dev/null || rm -f pyq_papers/paper_mock/m$k.json
+          done
+      - name: Paper-mock (Gemini)
+        timeout-minutes: 310
+        run: |
+          case "${{ matrix.shard }}" in
+            0) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" ;;
+            1) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY2 }}" ;;
+            2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
+            *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
+          esac
+          BANK_FILE=/tmp/bank.json UPD_DIR=/tmp/upd ONLY="${{ inputs.only }}" SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '150' }} TIME_MIN=290 python -u deep/paper_mock.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 120
+      - name: Apna hissa save
+        if: always()
+        run: |
+          f=pyq_papers/paper_mock/m${{ matrix.shard }}.json
+          [ -f "$f" ] || exit 0
+          mkdir o && cp "$f" o/ && cd o
+          git init -q && git checkout -q -b paper-mock-s${{ matrix.shard }}
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "paper mock hissa ${{ matrix.shard }} (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:paper-mock-s${{ matrix.shard }}
+
+  build:
+    needs: work
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils
+          pip install -q requests pypdf pillow numpy edge-tts
+      - name: Mock banao
+        run: |
+          git fetch -q --depth 1 origin postal-pyq-out && git show FETCH_HEAD:pyq_bank.json > /tmp/bank.json
+          mkdir -p /tmp/upd pyq_papers/paper_mock
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin bank-update-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > /tmp/upd/s$k.json 2>/dev/null || true
+            git fetch -q --depth 1 origin paper-mock-s$k 2>/dev/null && git show FETCH_HEAD:m$k.json > pyq_papers/paper_mock/m$k.json 2>/dev/null || true
+          done
+          BANK_FILE=/tmp/bank.json UPD_DIR=/tmp/upd ONLY="${{ inputs.only }}" python -u deep/paper_mock.py build
+          cat pyq_papers/paper_mock/report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: core branch paper-mock par save
+        run: |
+          mkdir o && cp pyq_papers/paper_mock/paper_mocks.json pyq_papers/paper_mock/mock_items.json pyq_papers/paper_mock/report.md o/ && cd o
+          git init -q && git checkout -q -b paper-mock
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "paper mock (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" HEAD:paper-mock
