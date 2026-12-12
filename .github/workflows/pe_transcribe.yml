@@ -1,0 +1,28 @@
+name: PE clip transcribe (ad edit helper)
+# 2026-12-12: influencer clips ki awaaz -> text + har shabd ka samay (faster-whisper, Gemini nahi). Clips: core branch pe-tx-src.
+on:
+  push:
+    branches: [pe-transcribe]
+permissions:
+  contents: read
+jobs:
+  tx:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: pe-tx-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Transcribe
+        run: |
+          pip install faster-whisper
+          WHISPER_MODEL=large-v3 python pe_tx/transcribe.py pe_tx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pe-transcript
+          path: out/transcript.json
