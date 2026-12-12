@@ -6,6 +6,9 @@ on:
       clause:
         description: "Clause number"
         required: true
+      key:
+        description: "Gemini key number (2, 3, 4) - jiska quota bacha ho"
+        default: "2"
 jobs:
   notes:
     runs-on: ubuntu-latest
@@ -23,7 +26,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Deep notes
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_API_KEY: ${{ secrets[format('GEMINI_API_KEY{0}', inputs.key || '2')] }}
         run: python -u deep/notes_deep.py "${{ inputs.clause }}"
       - name: Core repo ki alag branch par save
         run: |
