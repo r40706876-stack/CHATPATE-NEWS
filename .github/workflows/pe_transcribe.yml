@@ -22,6 +22,11 @@ jobs:
         run: |
           pip install faster-whisper
           WHISPER_MODEL=large-v3 python pe_tx/transcribe.py pe_tx
+      - name: Save transcript to core branch pe-tx-src
+        run: |
+          cp out/transcript.json pe_tx/transcript.json
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pe_tx/transcript.json && git commit -qm "pe-tx: transcript" && git push -q origin HEAD:pe-tx-src
       - uses: actions/upload-artifact@v4
         with:
           name: pe-transcript
