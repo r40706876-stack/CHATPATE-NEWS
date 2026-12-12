@@ -1,0 +1,96 @@
+name: Postal Edge GDS se Inspector seedhi reel - Golu + Dakia Bhaiya locked voices
+# Sirf is preview branch par chalta hai. main ya koi purani file nahi chhuti.
+on:
+  push:
+    branches: ['preview/postal-gds-inspector-seedhi-20261213']
+    paths: ['.github/workflows/postal_gds_inspector_seedhi.yml', 'oneoffs/postal_gds_inspector_seedhi/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: postal-gds-inspector-seedhi
+  cancel-in-progress: true
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: production
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_action_cut
+      - uses: actions/checkout@v4
+        with:
+          ref: preview/postal-recruitment-draft-20261120
+          path: reference2
+          persist-credentials: false
+          sparse-checkout: oneoffs/postal_recruitment_two_voices
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Tools + Hindi font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-core fonts-noto-color-emoji
+          python -m pip install -q pillow numpy scipy requests playwright==1.47.0 edge-tts pymupdf pypdf
+          python -m playwright install --with-deps chromium
+      - name: Pichli awaaz (cache) - same line par Gemini dobara nahi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p /tmp/voice-cache
+          id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=Postal_GDS_Inspector_Voices&per_page=1" --jq '.artifacts[0].id // empty')
+          if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/v.zip && unzip -o -q /tmp/v.zip -d /tmp/voice-cache; else echo "cache nahi"; fi
+      - name: Golu + Dakia Bhaiya ki approved Gemini awaaz (brand_config.json wali, koi fallback nahi)
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python - <<'EOF'
+          import json; c=json.load(open('brand_config.json'))['character_voices']
+          assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
+          EOF
+          ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/postal_gds_inspector_seedhi/record.py "$ref" bhaiya /tmp/gi-voice /tmp/voice-cache
+          python -u ../production/oneoffs/postal_gds_inspector_seedhi/record.py "$ref" golu /tmp/gi-voice /tmp/voice-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Postal_GDS_Inspector_Voices
+          path: /tmp/gi-voice/
+          if-no-files-found: warn
+      - name: Clause 16 premium class ki jhalak (seal + sealing wax animation)
+        working-directory: core
+        run: |
+          C16=34afba45feaad2df249c15c587f957fc78b7b595
+          git fetch -q --depth=1 origin $C16
+          git show $C16:clause16_premium.mp4 > /tmp/class.mp4
+          ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/class.mp4
+      - name: Animation + camera + SFX + awaaz -> final reel
+        run: |
+          python -u production/oneoffs/postal_gds_inspector_seedhi/build.py --core core --out /tmp/gi-out \
+            --bgdir reference/oneoffs/postal_recruitment_action_cut --voices /tmp/gi-voice \
+            --clip /tmp/class.mp4 --clip-start 36.5 --name GDS_se_Inspector_seedhi.mp4
+          ffmpeg -v error -y -i /tmp/gi-out/GDS_se_Inspector_seedhi.mp4 -vf "fps=1,scale=216:384,tile=8x4" -frames:v 1 /tmp/gi-out/contact.jpg
+      - name: Video branch par (preview/postal-gds-inspector-seedhi-out)
+        run: |
+          mkdir -p /tmp/pub && cp /tmp/gi-out/GDS_se_Inspector_seedhi.mp4 /tmp/gi-out/contact.jpg /tmp/gi-out/timeline.json /tmp/pub/
+          cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "GDS se Inspector seedhi reel (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/postal-gds-inspector-seedhi-out
