@@ -66,8 +66,8 @@ PW = 160
 def plan(lines, total):
     s = lambda k: S(lines, k); e = lambda k: E(lines, k); d = lambda k: Dd(lines, k)
     slam = min(s("hook") + d("hook") * .46, 1.55)
-    lock_in = s("pa") + d("pa") * .45
-    lock_open = e("pa") - .05
+    lock_in = s("pa") + d("pa") * .74
+    lock_open = e("pa") + .25
     G0 = [COLS[0], TOPS[0]]
     jumps = [
         dict(t0=s("mts") + .35, t1=s("mts") + .85, frm=G0, to=[COLS[1], TOPS[1]], h=70),
@@ -79,7 +79,7 @@ def plan(lines, total):
     ]
     for j in jumps:
         j["from"] = j.pop("frm")
-    st_in = s("postman") + d("postman") * .30
+    st_in = s("postman") + d("postman") * .55
     fy = TOPS[0] - 160      # Golu ke chehre ka beech (world)
     cy = lambda sc: 680 - 232 / sc          # zameen hamesha subtitle ke upar
     cam = [
@@ -95,9 +95,10 @@ def plan(lines, total):
         [e("postman"), 272, cy(1.1), 1.1, 0],
         [s("pa") + .6, 300, cy(1.1), 1.1, 0],
         [lock_in + .12, 345, 330, 1.35, 1.5, "whip"],
-        [lock_open + .1, 350, 335, 1.3, 0],
-        [lock_open + .62, 360, 380, 1.22, 0],
-        [e("ip"), 358, 382, 1.24, 0],
+        [lock_open + .1, 350, 335, 1.36, 0],
+        [lock_open + .7, 330, cy(1.0), 1.0, 0, "whip"],
+        [e("ip"), 330, cy(1.02), 1.02, 0],
+        [e("ip2"), 325, cy(1.04), 1.04, 0],
         [s("save") + .35, 270, cy(.95), 0.95, 0, "whip"],
         [e("save"), 270, cy(.98), 0.98, 0],
         [s("me") + .35, 420, 300, 1.45, 0, "whip"],
@@ -112,10 +113,11 @@ def plan(lines, total):
     sfx += [["pop", s("mts") + .25], ["hop", s("mts") + .35], ["land", s("mts") + .9],
             ["tick", s("mts") + d("mts") * .52], ["tick", s("mts") + d("mts") * .78]]
     sfx += [["hop", s("postman") + .42], ["land", s("postman") + 1.02], ["stamp", st_in], ["pop", s("postman") + .25],
-            ["scratch", s("postman") + d("postman") * .62], ["ding", s("postman") + d("postman") * .62 + .18]]
+            ["scratch", s("postman") + d("postman") * .7], ["ding", s("postman") + d("postman") * .7 + .18]]
     sfx += [["hop", s("pa") + .4], ["land", s("pa") + 1.02], ["chain", lock_in - .05], ["clank", lock_in + .28],
             ["unlock", lock_open], ["hop", lock_open + .12], ["shimmer", lock_open + .55], ["ding", lock_open + .62]]
-    sfx += [["whoosh", s("save") + .02], ["pop", s("save") + .1], ["swoosh", s("save") + d("save") * .42]]
+    sfx += [["tick", s("pa") + d("pa") * x] for x in (.08, .36, .55)] + [["pop", s("ip2") + .2], ["pop", s("mts") + .6]]
+    sfx += [["whoosh", s("save") + .02], ["pop", s("save") + .1]] + [["tick", s("save") + .35 + i * .16] for i in range(6)] + [["swoosh", s("save") + d("save") * .62]]
     msg_len = 18
     for k in range(msg_len):
         sfx.append(["type", s("me") + .1 + k * (d("me") * .75 / msg_len)])
@@ -155,6 +157,8 @@ def direction(lines, P, t):
             gm, gg = "happy", "hop" if golu_air(P["jumps"], t) else "open"
     elif cur == "ip":
         gm, gg, gs = "happy", "pointup" if t < P["lock_open"] + .8 else "raise", .95
+    elif cur == "ip2":
+        gm, gg, gs = "happy", "thumbs", .9
     elif cur == "save":
         gm, gg = "happy", "thumbs"
     elif cur == "me":
@@ -168,6 +172,7 @@ def direction(lines, P, t):
     elif cur == "postman": bg, bs = "pointleft", .95
     elif cur == "pa": bm, bg, bs = ("concern", "stop", .9) if t >= P["lock_in"] else ("happy", "left", .8)
     elif cur == "ip": bm, bg = "happy", "thumbs"
+    elif cur == "ip2": bm, bg, bs = "happy", "pointup", .9
     elif cur == "save": bg, bs = "welcome", .85
     elif cur == "me": bg, bs = "open", .5
     elif cur == "comment": bg, bs = "pointup", .9
@@ -346,7 +351,7 @@ def main():
         clip_frames = len(fs)
         shutil.copyfile(cd / "0000.jpg", out / "class_still.jpg")
     data = dict(total=total, lines=lines, slam=P["slam"], jumps=P["jumps"], cam=P["cam"], shakes=P["shakes"],
-                sfx=P["sfx"], pfps=PFPS, ground=GROUND, cols=COLS, tops=TOPS, cw=CW, pw=PW, bx=452, bscale=1.15, lockOpen=P["lock_open"], hookPulse=P["hk"], nframes=math.ceil(total * PFPS), gdir="golu", bdir="bhaiya", clipFrames=clip_frames)
+                sfx=P["sfx"], pfps=PFPS, ground=GROUND, cols=COLS, tops=TOPS, cw=CW, pw=PW, bx=452, bscale=1.15, lockOpen=P["lock_open"], lockIn=P["lock_in"], hookPulse=P["hk"], nframes=math.ceil(total * PFPS), gdir="golu", bdir="bhaiya", clipFrames=clip_frames)
     html = out / "scene.html"
     html.write_text((HERE / "scene.html").read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
     peek = [float(x) for x in a.peek.split(",")] if a.peek else None

@@ -70,15 +70,27 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .unit{font:900 22px/1 Deva,sans-serif;color:#2b1a12}
 .arrow{font:900 34px/1 "Noto Sans",sans-serif;color:#c28a2c}
 .tiny{font:700 12px/1.25 Deva,sans-serif;color:#7d6a58;text-align:center}
-#stamp{position:absolute;left:408px;top:66px;font-size:24px!important;padding:6px 14px 3px;border:4px solid #d32b22;border-radius:10px;color:#d32b22;font:900 30px/1 "Noto Sans",FreeSans,sans-serif;letter-spacing:3px;background:#fff1ee55;transform-origin:50% 50%;opacity:0}
+#stamp{display:inline-block;margin-left:8px;vertical-align:4px;padding:4px 7px 2px;border:3px solid #d32b22;border-radius:8px;color:#d32b22;font:900 15px/1 "Noto Sans",FreeSans,sans-serif;letter-spacing:2px;background:#fff1ee55;transform-origin:50% 50%;opacity:0}
 #step{position:absolute;left:247px;width:46px;text-align:center;top:58px;padding-left:0!important;padding-right:0!important;padding:7px 12px 5px;border-radius:12px;background:#2a1410e6;border:2px solid #f6d28c;color:#ffe38a;font:900 22px/1 "Noto Sans",FreeSans,sans-serif;opacity:0}
 #sub{position:absolute;left:26px;right:74px;top:726px;text-align:center;opacity:0}
 #sub .who{display:inline-block;font:800 12px/1 Deva,sans-serif;color:#fff;background:#a3302a;border-radius:7px;padding:5px 9px 3px;margin-bottom:-4px;position:relative;z-index:2}
 #sub .t{background:#fff8ecf2;border-radius:14px;padding:10px 12px 8px;font:800 20px/1.28 Deva,sans-serif;color:#2b1a12;box-shadow:0 8px 20px #0008}
 #sub .t em{font-style:normal;color:#b3261e}
+.svc{font:800 17px/1.2 Deva,sans-serif;color:#2b1a12;background:#ffe38a;border-radius:10px;padding:7px 10px 5px;margin:2px 0 4px;display:inline-block}
+.svc b{color:#7a1b18;font-size:20px}
+.row{display:flex;justify-content:space-between;align-items:center;font:800 16px/1.2 Deva,sans-serif;color:#2b1a12;background:#f3e6cf;border-radius:9px;padding:6px 9px 4px;margin-top:6px;opacity:0}
+.row b{font:900 18px/1 Deva,"Noto Sans",sans-serif;color:#7a1b18}
+#lockBan{position:absolute;left:18px;top:96px;padding:11px 14px 9px;border-radius:14px;background:#7a1b18;border:2px solid #ffb4a8;color:#fff;font:900 22px/1.1 Deva,sans-serif;box-shadow:0 12px 26px #000b;opacity:0;transform-origin:0 50%}
 /* save + share */
-#save{position:absolute;left:18px;top:96px;width:218px;opacity:0}
-#save .b{display:flex;align-items:center;gap:10px;background:#ffe38a;border-radius:16px;padding:12px 14px 9px;font:900 24px/1.1 Deva,sans-serif;color:#5a2a05;box-shadow:0 12px 26px #000a}
+#save{position:absolute;left:14px;top:90px;width:262px;opacity:0}
+#save .tbl{margin-top:8px;background:#fff8ec;border-radius:14px;padding:6px 8px 7px;box-shadow:0 12px 26px #000b}
+#save .tr{display:flex;justify-content:space-between;align-items:center;font:800 15px/1.15 Deva,"Noto Sans",sans-serif;color:#2b1a12;padding:6px 4px 4px;border-bottom:1px dashed #e2cfae;opacity:0}
+#save .tr b{font:900 16px/1 Deva,"Noto Sans",sans-serif;color:#7a1b18}
+#save .tr b small{font-size:11px;color:#1f8a4c}
+#save .tr.gold{background:#ffe38a;border-radius:8px;border:0}
+#save .foot{font:700 11px/1.2 Deva,sans-serif;color:#7d6a58;margin-top:5px}
+#save .share{margin-top:8px;background:#0b6b5f;color:#fff;border-radius:12px;padding:9px 10px 7px;text-align:center;font:900 16px/1 Deva,sans-serif;box-shadow:0 8px 18px #0009;opacity:0}
+#save .b{display:flex;align-items:center;gap:10px;background:#ffe38a;border-radius:14px;padding:10px 12px 8px;font:900 21px/1.1 Deva,sans-serif;color:#5a2a05;box-shadow:0 12px 26px #000a}
 #save .ic{width:30px;height:38px;background:#7a1b18;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
 #wa{position:absolute;left:18px;top:176px;width:218px;border-radius:18px;overflow:hidden;background:#efeae2;box-shadow:0 14px 30px #000b;opacity:0}
 #wa .bar{background:#0b6b5f;color:#fff;font:800 14px/1 Deva,sans-serif;padding:10px 12px 8px}
@@ -141,26 +153,40 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
  <div id="step">1/4</div>
  <div class="card" id="cMts" style="top:96px">
   <div class="k">GDS से सीधे</div><div class="h">MTS</div>
+  <div class="svc" id="svMts">सेवा: <b>3 साल</b></div>
   <div style="display:flex;gap:6px"><div class="chip" style="flex:1"><span class="x">✕</span>पढ़ाई<div class="strike"></div></div>
   <div class="chip" style="flex:1"><span class="x">✕</span>उम्र<div class="strike"></div></div></div>
-  <div class="tiny" style="margin-top:5px">की कोई शर्त नहीं</div>
  </div>
  <div class="card" id="cPm" style="top:96px">
-  <div class="k">GDS से सीधे · सेवा</div><div class="h">POSTMAN</div>
+  <div class="k">GDS से सीधे · सेवा</div><div class="h">POSTMAN<span id="stamp">DRAFT</span></div>
   <div class="big5"><div class="num old">5<div class="cut"></div></div><div class="arrow">→</div><div class="num new">3</div><div class="unit">साल</div></div>
-  <div class="tiny">प्रस्तावित भर्ती नियम (ड्राफ्ट) · 20 नवंबर 2026</div>
+  <div class="tiny"><b style="color:#7a1b18">अभी 5 साल</b> → <b style="color:#1f8a4c">ड्राफ्ट में 3 साल</b><br>प्रस्तावित भर्ती नियम · 20 नवंबर 2026</div>
  </div>
- <div id="stamp">DRAFT</div>
  <div class="card" id="cPa" style="top:96px;left:18px">
-  <div class="k">GDS से सीधे</div><div class="h">PA</div>
-  <div class="chip" style="background:#ffe2dc"><span class="x" style="background:#7a1b18">!</span>पर एक बड़ी शर्त…</div>
+  <div class="k">PA बनने के लिए सेवा</div><div class="h">PA</div>
+  <div class="row" id="pr0"><span>GDS से</span><b>5 साल*</b></div>
+  <div class="row" id="pr1"><span>MTS से</span><b>5 साल</b></div>
+  <div class="row" id="pr2"><span>Postman से</span><b>3 साल</b></div>
+  <div class="tiny" style="text-align:left;margin-top:5px">*17.06.2022 के बाद join: 8 साल</div>
  </div>
+ <div id="lockBan">🔒 पर एक बड़ी शर्त…</div>
  <div class="card" id="cIp" style="top:96px;left:18px">
   <div class="k">PA से आगे</div><div class="h">INSPECTOR</div>
-  <div class="tiny" style="text-align:left">विभागीय परीक्षा से</div>
+  <div class="svc" id="svIp">PA में सेवा: <b>8 साल</b></div>
+  <div class="tiny" style="text-align:left;margin-top:5px">फिर विभागीय परीक्षा</div>
  </div>
- <div id="save"><div class="b"><div class="ic"></div>अभी सेव करो</div></div>
- <div id="wa"><div class="bar">GDS साथी ग्रुप</div><div class="msg">GDS से Inspector तक की पूरी सीढ़ी 🪜<small>Postal Edge</small></div><div class="fw">ऐसे दोस्त को भेजो ➜</div></div>
+ <div id="save"><div class="b"><div class="ic"></div>सेवा कितनी चाहिए?</div>
+  <div class="tbl">
+   <div class="tr" id="tr0"><span>GDS → MTS</span><b>3 साल</b></div>
+   <div class="tr" id="tr1"><span>GDS → Postman</span><b>5 <small>(ड्राफ्ट 3)</small></b></div>
+   <div class="tr" id="tr2"><span>GDS → PA</span><b>5 साल*</b></div>
+   <div class="tr" id="tr3"><span>MTS → PA</span><b>5 साल</b></div>
+   <div class="tr" id="tr4"><span>Postman → PA</span><b>3 साल</b></div>
+   <div class="tr gold" id="tr5"><span>PA → Inspector</span><b>8 साल</b></div>
+   <div class="foot">*17.06.2022 के बाद join: 8 साल</div>
+  </div>
+  <div class="share" id="share">📤 GDS दोस्त को भेजो</div>
+ </div>
  <div id="phone"><div class="scr"><div class="ct">कमेंट</div>
   <div class="cm"><div class="av"></div><div class="tx" id="typed"></div></div>
   <div class="in"><span id="typing"></span><span id="cursor"></span></div></div></div>
@@ -282,7 +308,7 @@ window.seek = function(t){
     b.style.opacity=t<D.slam?1:0; b.style.left=(g.x-PW/2+bx-15)+'px'; b.style.top=(g.y-FOOT+by)+'px';
     b.style.transform=`rotate(${i?18:-18}deg)`; b.style.width=(30/340*PW*1.0)+'px'}
   // lock on PA rung
-  const lk=$('lock'); const lockIn=S('pa')+C.pa.d*.45, lockOpen=E('pa')-.05;
+  const lk=$('lock'); const lockIn=D.lockIn, lockOpen=D.lockOpen;
   if(t<lockIn){lk.style.opacity=0}else{
     const u=(t-lockIn)/.28; const drop=u<1?-160*(1-u*u):6*Math.exp(-(t-lockIn-.28)*8)*Math.cos((t-lockIn)*30);
     const open=ramp(t,lockOpen,lockOpen+.18); const fade=1-ramp(t,lockOpen+.25,lockOpen+.55);
@@ -307,16 +333,21 @@ window.seek = function(t){
   card('cMts',S('mts')+.25,S('postman'));
   [...$('cMts').querySelectorAll('.strike')].forEach((s,k)=>{const a=S('mts')+C.mts.d*(k?.78:.52); s.style.transform=`scaleX(${eo((t-a)/.22)})`;});
   card('cPm',S('postman')+.25,S('pa'));
-  const cutAt=S('postman')+C.postman.d*.62; $('cPm').querySelector('.cut').style.transform=`rotate(-12deg) scaleX(${eo((t-cutAt)/.2)})`;
+  const cutAt=S('postman')+C.postman.d*.7; $('cPm').querySelector('.cut').style.transform=`rotate(-12deg) scaleX(${eo((t-cutAt)/.2)})`;
   const nw=$('cPm').querySelector('.num.new'); const nb=pop(t,cutAt+.18,.35); nw.style.transform=`scale(${t<cutAt+.18?0:Math.max(0,nb)})`; nw.style.display='block';
-  const stIn=S('postman')+C.postman.d*.30; const stO=1-ramp(t,S('pa')-.1,S('pa')+.05);
-  if(t<stIn){$('stamp').style.opacity=0}else{const u=(t-stIn)/.16; const s=u<1?2.6-1.6*u:1; $('stamp').style.opacity=Math.min(1,u*1.5)*stO; $('stamp').style.transform=`scale(${s}) rotate(-12deg)`}
-  card('cPa',S('pa')+.2,D.lockOpen+.4);
+  const stIn=S('postman')+C.postman.d*.55;
+  if(t<stIn){$('stamp').style.opacity=0}else{const u=(t-stIn)/.16; const s=u<1?2.8-1.8*u:1; $('stamp').style.opacity=Math.min(1,u*1.5); $('stamp').style.transform=`scale(${s}) rotate(-10deg)`}
+  card('cPa',S('pa')+1.12,D.lockIn-.02);
+  for(let i=0;i<3;i++){const tt=S('pa')+Math.max(1.2,C.pa.d*[.08,.36,.55][i]); const r=$('pr'+i); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-24}px) scale(${1+.08*Math.max(0,Math.sin(Math.min(1,(t-tt)/.4)*Math.PI))})`}
+  const lb=pop(t,D.lockIn,.35), lbo=1-ramp(t,D.lockOpen+.3,D.lockOpen+.5); $('lockBan').style.opacity=t<D.lockIn?0:Math.min(1,lb)*lbo; $('lockBan').style.transform=`scale(${t<D.lockIn?.5:.5+.5*Math.min(1.08,lb)})`;
   card('cIp',act[4]+.1,S('save'));
+  const si=pop(t,S('ip2')+.2,.35); $('svIp').style.transform=`scale(${t<S('ip2')+.2?0:Math.min(1.08,si)})`;
+  const sm2=pop(t,S('mts')+.6,.35); $('svMts').style.transform=`scale(${t<S('mts')+.6?0:Math.min(1.08,sm2)})`;
   // save + whatsapp
   const sv=pop(t,S('save')+.1,.35); const svo=1-ramp(t,S('me')-.15,S('me'));
-  show('save',t<S('save')+.1?0:Math.min(1,sv)*svo,.6+.4*sv+.04*Math.sin(t*9)*(t<S('save')+C.save.d*.4),0,0);
-  const wa=pop(t,S('save')+C.save.d*.42,.4); show('wa',t<S('save')+C.save.d*.42?0:Math.min(1,wa)*svo,.7+.3*wa,(1-Math.min(1,wa))*80,0);
+  show('save',t<S('save')+.1?0:Math.min(1,sv)*svo,.75+.25*Math.min(1,sv),0,0);
+  for(let i=0;i<6;i++){const tt=S('save')+.35+i*.16; const r=$('tr'+i); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-30}px)`}
+  const shT=S('save')+C.save.d*.62; const shp=pop(t,shT,.35); $('share').style.opacity=t<shT?0:Math.min(1,shp); $('share').style.transform=`scale(${t<shT?.5:.7+.3*Math.min(1,shp)})`;
   // phone typing (golu)
   const ph=pop(t,S('me')-.05,.35), pho=1-ramp(t,S('comment')+.2,S('comment')+.45);
   show('phone',t<S('me')-.05?0:Math.min(1,ph)*pho,.7+.3*ph,0,(1-Math.min(1,ph))*40);
