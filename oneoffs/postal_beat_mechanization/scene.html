@@ -178,7 +178,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
  <div class="card" id="nextC"><div class="k">अगली वीडियो में</div><div class="h">तीनों सवालों का सच</div><div id="follow">+ फ़ॉलो</div></div>
  <div id="course"><div class="chipc">Postal Edge वीडियो कोर्स · क्लॉज़ 16</div>
   <div id="clip"><img id="clipimg"></div><img class="pup" id="bh2">
-  <div class="howto"><b>ऐसे पढ़ाते हैं 👆</b><div class="li" id="li0">📘 पूरी PO गाइड</div><div class="li" id="li1">📖 सारी परिभाषाएँ</div><div class="li" id="li2">🖼️ हर नियम चित्रों से</div></div><div class="demo"><small>एक बार डेमो ज़रूर देखें 👇</small>postaledge.in</div></div>
+  <div class="howto"><b>ऐसे पढ़ाते हैं 👆</b><div class="li" id="li0">📘 पूरी PO गाइड</div><div class="li" id="li1">📖 हर परिभाषा</div><div class="li" id="li2">🖼️ हर नियम चित्रों से</div></div><div class="demo"><small>एक बार डेमो ज़रूर देखें 👇</small>postaledge.in</div></div>
  <div id="topbar"><span>POSTAL EDGE</span><b>postaledge.in</b></div>
  <div id="savering"></div><div id="savear"><div class="pl">यहाँ दबाकर <b>SAVE</b> करो</div><svg viewBox="0 0 60 34" width="60" height="34"><path d="M2 17H44" stroke="#ffd34a" stroke-width="7" stroke-linecap="round"/><path d="M36 4L56 17L36 30Z" fill="#ffd34a"/></svg></div>
  <div id="sub"><div class="who" id="who">गोलू</div><div class="t" id="subt"></div></div>
@@ -288,7 +288,7 @@ window.seek=function(tt){T=t=tt;
  setImg($('bh2'),'bhaiya/'+String(fi).padStart(4,'0')+'.png'); const b2=eo((t-V.course-.1)/.4); $('bh2').style.transform=`translateY(${(1-b2)*260}px) scaleX(-1)`;
  const hw=pop(t,V.course+.15,.4); document.querySelector('#course .howto').style.transform=`scale(${t<V.course+.15?0:Math.min(1.05,hw)})`;
  [V.guide,V.pari,V.niyam].forEach((tt,i)=>{const u=eo((t-tt+.1)/.25),e=$('li'+i);e.style.opacity=t<tt-.1?0:u;e.style.transform=`translateX(${(1-u)*-14}px)`;e.style.color=t>V.chitro&&t<V.site?'#7a1b18':'#2b1a12'});
- const dm=pop(t,V.site-.15,.4); document.querySelector('#course .demo').style.transform=`scale(${t<V.site-.15?0:Math.min(1.05,dm)*(1+.06*Math.max(0,Math.sin((t-V.demo)*8))*(t>V.demo))})`;
+ const DM=Math.min(V.site,V.demo)-.15,dm=pop(t,DM,.4); document.querySelector('#course .demo').style.transform=`scale(${t<DM?0:Math.min(1.05,dm)*(1+.06*Math.max(0,Math.sin((t-V.demo)*8))*(t>V.demo))})`;
  // ---- roshni + kan
  $('leak').style.transform=`translate(${30*Math.sin(t*.35)}px,${20*Math.cos(t*.28)}px) rotate(${4*Math.sin(t*.2)}deg)`; $('leak').style.opacity=.3+.12*Math.sin(t*.9);
  const bkh=$('bokeh'); if(!bkh.childElementCount){for(let i=0;i<14;i++){const b=document.createElement('div');b.className='bk';bkh.appendChild(b)}}
