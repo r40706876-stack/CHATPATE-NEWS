@@ -403,7 +403,7 @@ def main():
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "6.5", "-i", a.clip, "-vn", "-ac", "1", "-ar", str(RATE),
                               "-f", "f32le", "-"], capture_output=True).stdout
         if raw:
-            clip_audio = (S(lines, "course") - .05, np.frombuffer(raw, dtype="<f4") * .14)
+            clip_audio = (S(lines, "course") - .05, np.frombuffer(raw, dtype="<f4") * 0.0)
     pcm = (mix(total, audio + ([clip_audio] if clip_audio else []), P["sfx"]) * 32767).astype("<i2")
     with wave.open(str(wav), "wb") as w:
         w.setparams((1, 2, RATE, 0, "NONE", "not compressed")); w.writeframes(pcm.tobytes())
