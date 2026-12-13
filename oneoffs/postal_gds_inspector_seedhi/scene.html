@@ -72,12 +72,11 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .tiny{font:700 12px/1.25 Deva,sans-serif;color:#7d6a58;text-align:center}
 #stamp{display:inline-block;margin-left:8px;vertical-align:4px;padding:4px 7px 2px;border:3px solid #d32b22;border-radius:8px;color:#d32b22;font:900 15px/1 "Noto Sans",FreeSans,sans-serif;letter-spacing:2px;background:#fff1ee55;transform-origin:50% 50%;opacity:0}
 #step{position:absolute;left:247px;width:46px;text-align:center;top:100px;padding-left:0!important;padding-right:0!important;padding:7px 12px 5px;border-radius:12px;background:#2a1410e6;border:2px solid #f6d28c;color:#ffe38a;font:900 22px/1 "Noto Sans",FreeSans,sans-serif;opacity:0}
-#sub{position:absolute;left:22px;right:82px;top:648px;text-align:center;opacity:0}
-#sub .who{display:inline-block;font:800 12px/1 Deva,sans-serif;color:#fff;background:#a3302a;border-radius:7px;padding:5px 9px 3px;margin-bottom:-4px;position:relative;z-index:2}
-#sub .t{background:#fff8ecf2;border-radius:14px;padding:10px 12px 8px;font:800 20px/1.28 Deva,sans-serif;color:#2b1a12;box-shadow:0 8px 20px #0008}
+#sub{position:absolute;left:22px;right:82px;top:662px;text-align:center;opacity:0}
+#sub .who{display:table;margin-left:auto!important;margin-right:auto!important;font:800 12px/1 Deva,sans-serif;color:#fff;background:#a3302a;border-radius:7px;padding:5px 9px 3px;margin-bottom:-4px;position:relative;z-index:2}
+#sub .t{display:inline-block;max-width:100%;background:#fff8ecf2;border-radius:14px;padding:9px 12px 7px;font:900 25px/1.25 Deva,sans-serif;color:#2b1a12;box-shadow:0 8px 20px #0008;white-space:nowrap}
 #sub .t em{font-style:normal;color:#b3261e}
-#sub .t span{display:inline-block;padding:0 2px;margin:0 1px;border-radius:6px}
-#sub .t span.f{opacity:.55}
+#sub .t span{display:inline-block;padding:0 3px;margin:0 1px;border-radius:7px}
 #sub .t span.k{color:#b3261e}
 #sub .t span.on{background:linear-gradient(#ffe38a,#f2c14e);color:#3b0d0a;opacity:1;box-shadow:0 2px 0 #c98d1f;transform:scale(1.08)}
 .hot{box-shadow:0 0 0 3px #ffd54a,0 0 22px 4px #ffd54acc!important}
@@ -380,9 +379,16 @@ window.seek = function(t){
   const sub=$('sub'); const inCourse=t>=cs-.1;
   if(L&&(L.id==='hook'||L.id==='course'))L=null;
   if(L){sub.style.opacity=1; $('who').textContent=L.who==='golu'?'गोलू':'डाकिया भैया'; $('who').style.background=L.who==='golu'?'#2f6fb0':'#a3302a';
-    if(sub.dataset.id!==L.id){sub.dataset.id=L.id; $('subt').innerHTML=L.words.map(w=>`<span class="${w.k?'k':''}">${w.x}</span>`).join(' ');}
-    const sp=[...$('subt').children]; const rt=t-L.t; let ci=-1; L.words.forEach((w,i)=>{if(rt>=w.t-.04)ci=i});
-    sp.forEach((e,i)=>{e.classList.toggle('on',i===ci); e.classList.toggle('f',i>ci)});}
+    // chhoti line: ek baar me 3-4 shabd; shabd bolte hi aaye aur chamke
+    if(!L.chunks){L.chunks=[];let cur=[],len=0;
+      L.words.forEach((w,i)=>{cur.push(i);len+=w.x.length+1; const brk=/[…,!।?:]$/.test(w.x);
+        if(brk||cur.length>=4||len>=20){L.chunks.push(cur);cur=[];len=0}}); if(cur.length)L.chunks.push(cur);}
+    const rt=t-L.t; let ci=-1; L.words.forEach((w,i)=>{if(rt>=w.t-.03)ci=i}); if(ci<0)ci=0;
+    const ck=L.chunks.findIndex(c=>c.includes(ci)); const key=L.id+':'+ck;
+    if(sub.dataset.id!==key){sub.dataset.id=key; $('subt').innerHTML=L.chunks[ck].map(i=>`<span data-i="${i}" class="${L.words[i].k?'k':''}">${L.words[i].x}</span>`).join(' ');}
+    [...$('subt').children].forEach(e=>{const i=+e.dataset.i, w=L.words[i]; const age=rt-w.t;
+      e.classList.toggle('on',i===ci); e.style.display=i<=ci?'inline-block':'none';
+      e.style.transform=i===ci?`scale(${1.12-0.04*Math.min(1,Math.max(0,age)/.15)}) translateY(${-3*Math.max(0,1-age/.12)}px)`:'scale(1)';});}
   else sub.style.opacity=0;
 };
 window.SFX=()=>D.sfx;
