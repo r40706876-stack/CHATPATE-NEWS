@@ -107,8 +107,8 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 #sub .t span.k{color:#b3261e}
 #sub .t span.on{background:linear-gradient(#ffe38a,#f2c14e);color:#3b0d0a;box-shadow:0 2px 0 #c98d1f}
 #course .li{font:800 16px/1.35 Deva,sans-serif;color:#2b1a12;opacity:0}
-#savering{position:absolute;left:478px;top:852px;width:46px;height:46px;border-radius:50%;border:3px solid #ffd34a;box-shadow:0 0 16px #ffd34a,inset 0 0 10px #ffd34a99;opacity:0;box-sizing:border-box}
-#savear{position:absolute;left:226px;top:856px;display:flex;align-items:center;gap:2px;opacity:0}
+#savering{position:absolute;left:458px;top:799px;width:58px;height:58px;border-radius:50%;border:3px solid #ffd34a;box-shadow:0 0 16px #ffd34a,inset 0 0 10px #ffd34a99;opacity:0;box-sizing:border-box}
+#savear{position:absolute;left:206px;top:808px;display:flex;align-items:center;gap:2px;opacity:0}
 #savear .pl{background:linear-gradient(#ffe38a,#f2c14e);color:#3b0d0a;font:900 17px/1 Deva,"Noto Sans",sans-serif;border-radius:12px;padding:9px 11px 7px;box-shadow:0 6px 16px #000a;white-space:nowrap}
 #savear .pl b{color:#b3261e}
 /* course */
@@ -242,9 +242,9 @@ window.seek=function(tt){T=t=tt;
  hd.style.opacity=1-hout; hd.style.transform=`scale(${hp*(1-.15*hout)}) translateY(${-30*hout}px)`;
  const nt=pop(t,.15,.4), nout=ramp(t,V.ruk-.05,V.ruk+.15); vis('notif',t<.15?0:Math.min(1,nt)*(1-nout),.8+.2*Math.min(1,nt),0,(1-Math.min(1,nt))*-30+ (t>V.flood?Math.sin(t*40)*2:0));
  // ---- 'ruk' -> aadesh
- const ak=pop(t,V.ruk+.15,.35), ako=1-ramp(t,V.ruk+1.4,V.ruk+1.6); vis('ask',t<V.ruk+.15?0:Math.min(1,ak)*ako,.7+.3*Math.min(1,ak));
- card('paper',V.ruk+.6,E('order')+.05,-60,0);
- const mg=$('mag'); const mOn=t>V.ruk+.9&&t<V.sub+.2; mg.style.opacity=mOn?1:0; mg.style.left=(150+40*Math.sin(t*2))+'px'; mg.style.top=(180+10*Math.cos(t*2))+'px';
+ const ak=pop(t,V.ruk+.15,.35), ako=1-ramp(t,V.ruk+1.0,V.ruk+1.2); vis('ask',t<V.ruk+.15?0:Math.min(1,ak)*ako,.7+.3*Math.min(1,ak));
+ card('paper',V.ruk+1.2,E('order')+.05,-60,0);
+ const mg=$('mag'); const mOn=t>V.ruk+1.45&&t<V.sub+.2; mg.style.opacity=mOn?1:0; mg.style.left=(150+40*Math.sin(t*2))+'px'; mg.style.top=(180+10*Math.cos(t*2))+'px';
  [['f0',V.sub],['a0',V.sub+.25],['f1',V.div],['a1',V.div+.25],['f2',V.hold]].forEach(([id,tt])=>{const e=$(id),u=pop(t,tt,.35),o=1-ramp(t,E('order')-.1,E('order')+.1);
    e.style.opacity=t<tt?0:Math.min(1,u)*o; e.style.transform=`scale(${t<tt?.4:.4+.6*Math.min(1.1,u)})`});
  $('f2').style.boxShadow=t>V.hold&&t<V.hold+1?'0 0 0 3px #ffb4a8,0 0 24px #ff5a4a':'0 8px 16px #0009';

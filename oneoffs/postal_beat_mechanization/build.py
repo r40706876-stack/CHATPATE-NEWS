@@ -21,7 +21,7 @@ def plan(lines, total):
         kharcha=w("money", "खर्चा", 0, .95),
         dl=w("docs", "DL", 0, .1), rc=w("docs", "RC", 0, .2), bima=w("docs", "बीमा", 0, .3), reg=w("docs", "रजिस्टर", 0, .55),
         bhule=w("docs", "भूले", 0, .7), gine=w("docs", "गिने", 0, .8),
-        sev=w("save", "सेव", 0, .15), bhejo=w("save", "भेजो", 0, .4), aadesh=w("save", "आदेश", 1, .9),
+        sev=w("save", "सेव", 0, .15), bhejo=w("save", "भेज", 0, .4), aadesh=w("save", "आदेश", 1, .9),
         q1=w("qs", "पेट्रोल", 0, .25), q2=w("qs", "टारगेट", 0, .55), q3=w("qs", "BPM", 0, .8),
         nxt=s("next"), follow=w("next", "फ़ॉलो", 0, .7), course=s("course"),
         guide=w("course", "गाइड", 0, .1), pari=w("course", "परिभाषा", 0, .3), niyam=w("course", "चित्रों", 0, .45),
@@ -160,7 +160,7 @@ def main():
     if a.clip:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "8", "-i", a.clip, "-vn", "-ac", "1",
                               "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True).stdout
-        if raw: clip_audio = (P["ev"]["course"] - .05, np.frombuffer(raw, dtype="<f4") * .14)
+        if raw: clip_audio = (P["ev"]["course"] - .05, np.frombuffer(raw, dtype="<f4") * 0.0)
     pcm = (mix(total, audio + ([clip_audio] if clip_audio else []), P["sfx"]) * 32767).astype("<i2")
     wav = out / "mix.wav"
     with wave.open(str(wav), "wb") as wf:
