@@ -30,15 +30,15 @@ def plan(lines, total):
     )
     ev["niyam"] = ev["niyam2"]  # course list ke liye (scene.html V.niyam)
     ev["na_word"] = w("na", "ना!", 0, .05)
-    bgs = [[0, "quiz", "cut"], [ev["y2024"] - .2, "dak_bhawan", "slide"], [s("pakka") - .05, "exam_hall", "slide"],
+    bgs = [[0, "quiz", "cut"], [max(ev["y2024"], ev["galat"] + 1.3) - .2, "dak_bhawan", "slide"], [s("pakka") - .05, "exam_hall", "slide"],
            [s("kaise") - .05, "study", "slide"], [s("josh") - .05, "track", "slide"], [s("cta") - .05, "verandah", "slide"]]
     fy = lambda sc: max(470, FOOT_Y - 268 / sc)
     bface = (BX - 5, FOOT_Y - 222); gface = (GX + 20, FOOT_Y - 215)
     cam = [[0, bface[0], bface[1] + 20, 2.1, 0], [ev["y2"], bface[0] - 10, bface[1] + 40, 1.9, 0],
            [ev["mts"] + .1, 270, fy(1.0), 1.0, 0, "whip"], [s("na") - .05, 268, fy(1.02), 1.02, 0],
            [s("na") + .12, gface[0] + 30, fy(1.4), 1.4, -1.2, "whip"], [e("na"), gface[0] + 30, fy(1.45), 1.45, 0],
-           [ev["galat"] + .1, bface[0] - 20, fy(1.4), 1.4, 1.2, "whip"], [ev["y2024"] - .1, bface[0] - 20, fy(1.42), 1.42, 0],
-           [ev["y2024"] + .3, 270, fy(1.0), 1.0, 0, "whip"], [ev["baithe"], 268, fy(1.06), 1.06, 0],
+           [ev["galat"] + .1, 270, fy(1.0), 1.0, 0, "whip"], [ev["galat"] + 1.0, 270, fy(1.02), 1.02, 0],
+           [ev["galat"] + 1.5, 270, fy(1.0), 1.0, 0, "whip"], [ev["baithe"], 268, fy(1.06), 1.06, 0],
            [s("are") + .1, gface[0] + 30, fy(1.3), 1.3, 0, "whip"], [e("are"), gface[0] + 30, fy(1.3), 1.3, 0],
            [s("pakka") + .4, 270, fy(1.0), 1.0, 0, "whip"], [ev["dhyan"], 272, fy(1.04), 1.04, 0], [ev["d30"] + .1, 268, fy(1.12), 1.12, 0, "whip"],
            [e("pakka"), 268, fy(1.1), 1.1, 0], [s("kaise") + .3, gface[0] + 40, fy(1.25), 1.25, 0, "whip"], [e("kaise"), gface[0] + 40, fy(1.28), 1.28, 0],
@@ -54,7 +54,7 @@ def plan(lines, total):
     bk += [[ev["course"] - .3, BX, 1], [ev["course"] - .1, BX, 0]]
     sfx = [["ding", ev["quiz"] + .05], ["tick", ev["y2"]], ["tick", ev["y2"] + .5], ["tick", ev["y2"] + 1.0], ["tick", ev["mts"]],
            ["buzz", ev["na_word"]], ["clank", ev["galat"] + .02], ["shimmer", ev["galat"] + .35],
-           ["whoosh", ev["y2024"] - .2], ["stamp", ev["chhoot"]], ["pop", ev["baithe"]], ["hop", ev["are"] + .1],
+           ["whoosh", max(ev["y2024"], ev["galat"] + 1.3) - .2], ["stamp", ev["chhoot"]], ["pop", ev["baithe"]], ["hop", ev["are"] + .1],
            ["whoosh", s("pakka") - .05], ["pop", ev["y2026"]], ["page", ev["aadesh"]], ["slam", ev["d30"]],
            ["whoosh", s("kaise") - .05]] + [["hop", ev["kaisew"] - .25 + k * .12] for k in range(4)] + [
            ["whoosh", s("josh") - .05], ["tick", ev["ummeed"]], ["swoosh", ev["intzar"]], ["shimmer", ev["aaj"]], ["ding", ev["aaj"] + .1],

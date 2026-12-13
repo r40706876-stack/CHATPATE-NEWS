@@ -29,7 +29,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .btn.bad{background:#ffe2dc;border-color:#d32b22;color:#b3261e;box-shadow:0 5px 0 #9e1c14}
 .btn.good{background:#e1f7e7;border-color:#2f9e57;color:#1f7a3f;box-shadow:0 5px 0 #1f7a3f,0 0 26px 6px #6fe39a}
 #timer{position:absolute;right:14px;top:10px;width:46px;height:46px}
-#galatS{position:absolute;left:150px;top:228px;border:5px solid #d32b22;border-radius:12px;color:#d32b22;background:#fff6f4;font:900 34px/1 Deva,sans-serif;padding:8px 14px 4px;transform:rotate(-10deg) scale(0);opacity:0;box-shadow:0 8px 18px #0006}
+#galatS{position:absolute;left:300px;top:236px;border:5px solid #d32b22;border-radius:12px;color:#d32b22;background:#fff6f4;font:900 34px/1 Deva,sans-serif;padding:8px 14px 4px;transform:rotate(-10deg) scale(0);opacity:0;box-shadow:0 8px 18px #0006}
 #buzzer{position:absolute;width:62px;height:150px}
 #buzzer .dome{position:absolute;left:3px;top:0;width:56px;height:30px;border-radius:30px 30px 6px 6px;background:radial-gradient(circle at 40% 30%,#ff8a80,#e53935 50%,#a31b14);box-shadow:0 0 18px #ff5a4a88}
 #buzzer .post{position:absolute;left:8px;top:26px;width:46px;height:124px;border-radius:8px;background:linear-gradient(90deg,#f2c14e,#ffe08a 45%,#d9a02a);box-shadow:0 8px 14px #0006}
@@ -67,10 +67,10 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .yr{border-radius:12px;padding:8px 10px 5px;font:900 22px/1 "Noto Sans",Deva,sans-serif;opacity:0;transform:scale(.4)}
 .yr.ok{background:#e1f7e7;color:#1f7a3f;border:3px solid #2f9e57}.yr.q{background:#fff3c2;color:#8a5a05;border:3px dashed #e2a92a}
 #race{position:absolute;left:18px;right:18px;top:222px;border-radius:18px;background:#fffdf6e8;box-shadow:0 0 0 2px #f2c94c,0 14px 28px #0007;padding:10px 12px;opacity:0}
-.lane{position:relative;height:46px;border-radius:10px;background:repeating-linear-gradient(90deg,#e2674a 0 30px,#d85a3d 30px 60px);margin:6px 0;overflow:visible}
-.lane .lb{position:absolute;left:8px;top:-1px;font:900 13px/1 Deva,sans-serif;color:#fff;text-shadow:0 1px 0 #000a;top:4px}
-.lane .rn{position:absolute;top:10px;font:30px/1 sans-serif;transform:scaleX(-1)}
-.lane .fin{position:absolute;right:6px;top:8px;font:26px/1 sans-serif}
+.lane{position:relative;height:56px;border-radius:10px;background:repeating-linear-gradient(90deg,#e2674a 0 30px,#d85a3d 30px 60px);margin:6px 0;overflow:visible}
+.lane .lb{position:absolute;left:8px;top:-1px;font:900 16px/1 Deva,sans-serif;color:#fff;text-shadow:0 1px 0 #000a;top:4px}
+.lane .rn{position:absolute;top:12px;font:38px/1 sans-serif;transform:scaleX(-1)}
+.lane .fin{position:absolute;right:6px;top:12px;font:32px/1 sans-serif}
 #aaj{left:70px;right:70px;top:236px;text-align:center;background:linear-gradient(#fff2b8,#f2c94c 55%,#dba12a);box-shadow:0 0 0 3px #fff,0 0 34px 8px #ffd54acc,0 10px 20px #0005}
 #aaj .h{color:#5a0e0c;font-size:28px}
 /* cta */
@@ -193,16 +193,16 @@ window.seek=function(tt){T=t=tt;
    const s=$(shid);s.style.left=(x-w*.28)+'px';s.style.width=(w*.56)+'px';s.style.top=(D.foot-10)+'px';s.style.opacity=o*.85};
  place('golu','shG',gx,go,D.gw,'golu'); place('bhaiya','shB',bx,bo,D.bw,'bhaiya');
   // ---- QUIZ
- const bd=pop(t,V.quiz+.05,.45),bdo=1-ramp(t,V.y2024-.35,V.y2024-.1); vis('board',t<V.quiz+.05?0:Math.min(1,bd)*bdo,.7+.3*Math.min(1,bd),0,(1-Math.min(1,bd))*-30);
+ const bd=pop(t,V.quiz+.05,.45),bdo=1-ramp(t,V.galat+1.05,V.galat+1.3); vis('board',t<V.quiz+.05?0:Math.min(1,bd)*bdo,.7+.3*Math.min(1,bd),0,(1-Math.min(1,bd))*-30);
  const tleft=Math.max(0,5-Math.floor(Math.max(0,t-V.quiz-.3)*1.2)); $('tnum').textContent=t<V.na_word?tleft:'⏱'; $('tring').setAttribute('stroke-dashoffset',String(119.4*cl((t-V.quiz-.3)/(V.na_word-V.quiz-.3))));
  const bN=$('bNa'),bH=$('bHa'); bN.className='btn'+(t>=V.galat?' bad':(t>=V.na_word?' sel':'')); bH.className='btn'+(t>=V.galat+.35?' good':'');
  bN.style.transform=`translateY(${t>=V.na_word&&t<V.na_word+.15?5:0}px) translateX(${t>V.galat&&t<V.galat+.4?6*Math.sin(t*70):0}px)`;
  bH.style.transform=`scale(${t>V.galat+.35&&t<V.galat+.9?1+.08*Math.sin((t-V.galat)*14):1})`;
- const gs=(t-V.galat)/.18,gso=1-ramp(t,V.y2024-.35,V.y2024-.1); const gS=$('galatS'); gS.style.opacity=t<V.galat?0:gso; gS.style.transform=`rotate(-10deg) scale(${t<V.galat?0:(gs<1?2.4-1.4*gs:1)})`;
- const bz=$('buzzer'); bz.style.left=(gx+58)+'px'; bz.style.top=(D.foot-150)+'px'; bz.style.opacity=1-ramp(t,V.y2024-.3,V.y2024);
+ const gs=(t-V.galat)/.18,gso=1-ramp(t,V.galat+1.05,V.galat+1.3); const gS=$('galatS'); gS.style.opacity=t<V.galat?0:gso; gS.style.transform=`rotate(-10deg) scale(${t<V.galat?0:(gs<1?2.4-1.4*gs:1)})`;
+ const bz=$('buzzer'); bz.style.left=(gx+58)+'px'; bz.style.top=(D.foot-150)+'px'; bz.style.opacity=1-ramp(t,V.galat+1.05,V.galat+1.3);
  bz.querySelector('.dome').style.transform=`translateY(${t>=V.na_word-.05&&t<V.na_word+.2?8:0}px)`; bz.querySelector('.dome').style.filter=t>=V.na_word&&t<V.na_word+.4?'brightness(1.6)':'none';
  // ---- AADESH 2024
- const oc=card('ord',V.y2024-.05,S('pakka')-.05,0,-24);
+ const oc=card('ord',V.galat+1.3,S('pakka')-.05,0,-24);
  $('old3').style.setProperty('--s',String(cl((t-V.chhoot+.35)/.3)));
  const nw=pop(t,V.chhoot-.05,.35); $('new2').style.opacity=t<V.chhoot-.05?0:Math.min(1,nw); $('new2').style.transform=`scale(${.6+.4*Math.min(1.08,nw)})`;
  const sl=(t-V.chhoot)/.16; $('seal').style.transform=`rotate(-14deg) scale(${t<V.chhoot?0:(sl<1?2.2-1.2*sl:1)})`;
@@ -217,7 +217,7 @@ window.seek=function(tt){T=t=tt;
  // ---- KITAABEIN (30 din me kaise?)
  card('clock',S('kaise')+.1,S('josh')-.05,-40,0); $('cnum').textContent='30 दिन?';
  [0,1,2,3].forEach(i=>{const e=$('k'+i),t0=V.kaisew-.3+i*.12,u=(t-t0)/.4;if(t<t0||t>S('josh')-.05){e.style.opacity=0;return}
-   const tgtY=D.foot-336-6-i*18, x=gx-36+(i%2?8:-6); const y=u<1?(tgtY-420)+420*u*u:tgtY; e.style.opacity=1; e.style.left=x+'px'; e.style.top=y+'px';
+   const tgtY=D.foot-296-i*18, x=gx-36+(i%2?8:-6); const y=u<1?(tgtY-420)+420*u*u:tgtY; e.style.opacity=1; e.style.left=x+'px'; e.style.top=y+'px';
    e.style.transform=`rotate(${u<1?(i%2?40:-40)*(1-u):(i%2?4:-5)}deg)`});
  // ---- RACE + saal
  card('yrs',S('josh')+.2,S('cta')-.05,0,-20);
