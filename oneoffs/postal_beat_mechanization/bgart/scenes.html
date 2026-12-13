@@ -1,0 +1,201 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}body{background:#000}svg{display:block;width:720px;height:1280px}
+</style></head><body>
+<!-- साझा परिभाषाएँ हर SVG में दोहराई गई हैं ताकि हर एक अलग से render हो सके -->
+
+<!-- 1. BO counter (अंदर) -->
+<svg id="bo_counter" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="w1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff4dd"/><stop offset="1" stop-color="#f3dcb4"/></linearGradient>
+ <linearGradient id="f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9cfa4"/><stop offset="1" stop-color="#c99b62"/></linearGradient>
+ <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#dff4ff"/></linearGradient>
+ <radialGradient id="g1" cx=".5" cy=".3" r=".7"><stop offset="0" stop-color="#fff9e6" stop-opacity=".35"/><stop offset="1" stop-color="#fff9e6" stop-opacity="0"/></radialGradient>
+ <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".55"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#w1)"/>
+ <rect y="300" width="720" height="34" fill="#c62828"/><rect y="334" width="720" height="8" fill="#f2c14e"/>
+ <g><rect x="70" y="420" width="170" height="250" rx="85" fill="#7a4a22"/><rect x="82" y="432" width="146" height="232" rx="73" fill="url(#sky1)"/>
+  <path d="M155 432 V664 M82 560 H228" stroke="#7a4a22" stroke-width="8"/><ellipse cx="120" cy="620" rx="40" ry="18" fill="#7fc46a"/></g>
+ <g><rect x="480" y="420" width="170" height="250" rx="85" fill="#7a4a22"/><rect x="492" y="432" width="146" height="232" rx="73" fill="url(#sky1)"/>
+  <path d="M565 432 V664 M492 560 H638" stroke="#7a4a22" stroke-width="8"/><ellipse cx="600" cy="628" rx="46" ry="20" fill="#7fc46a"/></g>
+ <polygon points="82,560 228,560 420,1280 120,1280" fill="url(#beam)"/><polygon points="492,560 638,560 700,1280 380,1280" fill="url(#beam)"/>
+ <g><rect x="270" y="380" width="180" height="300" fill="#a8743f"/><g fill="#8a5a2b"><rect x="270" y="455" width="180" height="8"/><rect x="270" y="535" width="180" height="8"/><rect x="270" y="615" width="180" height="8"/></g>
+  <rect x="284" y="410" width="60" height="45" rx="4" fill="#d9b38a"/><rect x="352" y="420" width="82" height="35" rx="4" fill="#c4935c"/>
+  <rect x="290" y="490" width="70" height="45" rx="4" fill="#e1c49c"/><rect x="370" y="498" width="60" height="37" rx="4" fill="#cf9f6a"/>
+  <rect x="284" y="570" width="150" height="45" rx="6" fill="#f2e2c4"/><path d="M290 590 h138" stroke="#c62828" stroke-width="5"/></g>
+ <rect width="720" height="1280" fill="url(#g1)"/>
+ <g><rect x="560" y="760" width="90" height="190" rx="12" fill="#d32f2f"/><ellipse cx="605" cy="760" rx="45" ry="22" fill="#e53935"/><rect x="578" y="800" width="54" height="10" rx="5" fill="#5a0f0d"/>
+  <path d="M585 860 q20-14 40 0" stroke="#ffd54a" stroke-width="6" fill="none"/></g>
+ <rect y="870" width="720" height="410" fill="url(#f1)"/>
+ <g stroke="#b8894f" stroke-width="2" opacity=".6"><path d="M0 950 H720 M0 1060 H720 M0 1190 H720"/><path d="M360 870 L-200 1280 M360 870 L180 1280 M360 870 L540 1280 M360 870 L920 1280"/></g>
+ <ellipse cx="360" cy="1040" rx="330" ry="70" fill="#fff4d6" opacity=".35"/>
+</svg>
+
+<!-- 2. sorting room (डाक के खाने + बोरे) -->
+<svg id="office" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf1df"/><stop offset="1" stop-color="#efd9b4"/></linearGradient>
+ <linearGradient id="f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4c597"/><stop offset="1" stop-color="#bf8f58"/></linearGradient>
+ <linearGradient id="sack" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcb57d"/><stop offset="1" stop-color="#a87a43"/></linearGradient>
+ <linearGradient id="beam2" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c0" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#w2)"/>
+ <g><rect x="40" y="250" width="480" height="560" rx="10" fill="#8a5a2b"/>
+  <g id="pig">
+   <rect x="58" y="268" width="444" height="524" fill="#6e4520"/>
+  </g>
+  <g fill="#f6ead3">
+   <rect x="66" y="278" width="80" height="70"/><rect x="154" y="278" width="80" height="70"/><rect x="242" y="278" width="80" height="70"/><rect x="330" y="278" width="80" height="70"/><rect x="418" y="278" width="76" height="70"/>
+   <rect x="66" y="356" width="80" height="70"/><rect x="154" y="356" width="80" height="70"/><rect x="242" y="356" width="80" height="70"/><rect x="330" y="356" width="80" height="70"/><rect x="418" y="356" width="76" height="70"/>
+   <rect x="66" y="434" width="80" height="70"/><rect x="154" y="434" width="80" height="70"/><rect x="242" y="434" width="80" height="70"/><rect x="330" y="434" width="80" height="70"/><rect x="418" y="434" width="76" height="70"/>
+   <rect x="66" y="512" width="80" height="70"/><rect x="154" y="512" width="80" height="70"/><rect x="242" y="512" width="80" height="70"/><rect x="330" y="512" width="80" height="70"/><rect x="418" y="512" width="76" height="70"/>
+   <rect x="66" y="590" width="80" height="70"/><rect x="154" y="590" width="80" height="70"/><rect x="242" y="590" width="80" height="70"/><rect x="330" y="590" width="80" height="70"/><rect x="418" y="590" width="76" height="70"/>
+   <rect x="66" y="668" width="80" height="70"/><rect x="154" y="668" width="80" height="70"/><rect x="242" y="668" width="80" height="70"/><rect x="330" y="668" width="80" height="70"/><rect x="418" y="668" width="76" height="70"/></g>
+  <g>
+   <rect x="74" y="300" width="60" height="40" fill="#fff" stroke="#ddd"/><rect x="164" y="292" width="58" height="48" fill="#ffe9b0"/><rect x="340" y="296" width="60" height="44" fill="#fff"/>
+   <rect x="80" y="372" width="56" height="46" fill="#d7ecff"/><rect x="250" y="376" width="64" height="42" fill="#fff"/><rect x="424" y="368" width="62" height="50" fill="#ffd6d0"/>
+   <rect x="160" y="450" width="66" height="46" fill="#fff"/><rect x="338" y="452" width="62" height="44" fill="#ffe9b0"/><rect x="72" y="528" width="66" height="46" fill="#fff"/>
+   <rect x="250" y="530" width="62" height="44" fill="#d7ecff"/><rect x="426" y="524" width="60" height="50" fill="#fff"/><rect x="160" y="608" width="64" height="44" fill="#ffd6d0"/>
+   <rect x="336" y="606" width="66" height="46" fill="#fff"/><rect x="76" y="684" width="60" height="46" fill="#ffe9b0"/><rect x="250" y="686" width="62" height="44" fill="#fff"/><rect x="424" y="684" width="60" height="46" fill="#d7ecff"/>
+  </g></g>
+ <g><rect x="560" y="300" width="130" height="300" rx="10" fill="#7a4a22"/><rect x="570" y="310" width="110" height="280" rx="6" fill="#bfe6ff"/>
+  <path d="M625 310 V590 M570 450 H680" stroke="#7a4a22" stroke-width="7"/></g>
+ <polygon points="570,310 680,310 720,1280 300,1280" fill="url(#beam2)"/>
+ <rect y="880" width="720" height="400" fill="url(#f2)"/>
+ <g stroke="#b08048" stroke-width="2" opacity=".55"><path d="M0 960 H720 M0 1080 H720 M0 1210 H720"/></g>
+ <g><path d="M30 1000 q-10-130 70-150 q80 20 70 150 z" fill="url(#sack)"/><path d="M60 900 q40-30 80 0" stroke="#8a5d2a" stroke-width="6" fill="none"/><path d="M68 960 q30-18 60 0" stroke="#c62828" stroke-width="7" fill="none"/>
+  <path d="M600 1010 q-12-140 70-160 q80 20 66 160 z" fill="url(#sack)"/><path d="M640 900 q30-22 62 0" stroke="#8a5d2a" stroke-width="6" fill="none"/><path d="M630 965 q34-20 68 0" stroke="#c62828" stroke-width="7" fill="none"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="60" fill="#fff4d6" opacity=".35"/>
+</svg>
+
+<!-- 3. गाँव की सड़क + लाल डाकघर -->
+<svg id="village" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".6" stop-color="#bfe8ff"/><stop offset="1" stop-color="#fff3d1"/></linearGradient>
+ <radialGradient id="sun3" cx=".8" cy=".12" r=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#fff3b0" stop-opacity=".8"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9a58c"/><stop offset="1" stop-color="#8d7a63"/></linearGradient>
+ <linearGradient id="brick" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4523e"/><stop offset="1" stop-color="#a8331f"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s3)"/><rect width="720" height="1280" fill="url(#sun3)"/>
+ <g fill="#fff" opacity=".9"><ellipse cx="140" cy="200" rx="80" ry="26"/><ellipse cx="190" cy="186" rx="56" ry="30"/><ellipse cx="420" cy="290" rx="70" ry="20"/><ellipse cx="460" cy="278" rx="44" ry="24"/></g>
+ <path d="M0 640 Q180 600 360 630 T720 610 V700 H0z" fill="#7cc36b"/>
+ <path d="M0 680 H720 V760 H0z" fill="#f4d03f"/><path d="M0 700 H720" stroke="#e5b92a" stroke-width="6"/><path d="M0 735 H720" stroke="#9fcf5f" stroke-width="10"/>
+ <g><rect x="380" y="430" width="300" height="270" fill="url(#brick)"/><polygon points="360,440 530,350 700,440" fill="#8e2a1a"/>
+  <rect x="372" y="430" width="316" height="20" fill="#f6e3c3"/><rect x="380" y="560" width="300" height="10" fill="#f6e3c3"/>
+  <path d="M470 700 V620 q60-60 120 0 V700z" fill="#5a2a14"/><path d="M480 700 V625 q50-48 100 0 V700z" fill="#3b1a0b"/>
+  <rect x="400" y="470" width="60" height="70" rx="30" fill="#bfe6ff" stroke="#f6e3c3" stroke-width="6"/><rect x="600" y="470" width="60" height="70" rx="30" fill="#bfe6ff" stroke="#f6e3c3" stroke-width="6"/>
+  <rect x="440" y="378" width="180" height="40" rx="6" fill="#fff4d6"/><path d="M470 398 q60-22 120 0" stroke="#d32f2f" stroke-width="8" fill="none"/><path d="M480 408 q50-16 100 0" stroke="#f2c14e" stroke-width="6" fill="none"/></g>
+ <g><rect x="320" y="600" width="44" height="100" rx="8" fill="#d32f2f"/><ellipse cx="342" cy="600" rx="22" ry="12" fill="#e53935"/><rect x="330" y="622" width="24" height="6" rx="3" fill="#5a0f0d"/></g>
+ <g><rect x="40" y="520" width="16" height="200" fill="#6b4423"/><circle cx="48" cy="500" r="70" fill="#3f9e4a"/><circle cx="90" cy="540" r="50" fill="#56b35c"/><circle cx="10" cy="540" r="46" fill="#4aa752"/>
+  <rect x="250" y="590" width="10" height="110" fill="#6b4423"/><circle cx="255" cy="570" r="40" fill="#4aa752"/></g>
+ <path d="M250 760 L470 760 L760 1280 L-40 1280z" fill="url(#rd)"/>
+ <path d="M360 780 L360 830 M360 880 L360 950 M360 1010 L360 1100 M360 1160 L360 1280" stroke="#fff6dc" stroke-width="10" stroke-dasharray="1 0" opacity=".9"/>
+ <path d="M0 760 H250 L-40 1280 H0z" fill="#8fcf6a"/><path d="M470 760 H720 V1280 H760z" fill="#8fcf6a"/>
+ <ellipse cx="360" cy="1060" rx="300" ry="50" fill="#fff8e1" opacity=".3"/>
+</svg>
+
+<!-- 4. स्कूटर मरम्मत की दुकान -->
+<svg id="repair" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cc0ff"/><stop offset="1" stop-color="#d9f2ff"/></linearGradient>
+ <linearGradient id="wall4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#f4b740"/></linearGradient>
+ <linearGradient id="in4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1d6"/><stop offset="1" stop-color="#ecd2a6"/></linearGradient>
+ <linearGradient id="fl4" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4cc"/><stop offset="1" stop-color="#a9a399"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s4)"/>
+ <rect x="0" y="260" width="720" height="620" fill="url(#wall4)"/>
+ <rect x="0" y="260" width="720" height="70" fill="#2e7d32"/><path d="M0 330 h720" stroke="#1b5e20" stroke-width="8"/>
+ <g fill="#fff" opacity=".9"><path d="M0 330 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40 l40 40 l40-40z" fill="#43a047"/></g>
+ <rect x="60" y="390" width="600" height="490" fill="url(#in4)"/>
+ <g stroke="#9e9e9e" stroke-width="3" opacity=".6"><path d="M60 400 H660 M60 412 H660 M60 424 H660"/></g>
+ <rect x="90" y="450" width="250" height="180" rx="8" fill="#5d4037"/>
+ <g stroke="#cfd8dc" stroke-width="10" stroke-linecap="round"><path d="M120 480 l40 60"/><path d="M200 480 v80"/><path d="M240 485 l30 50"/><path d="M290 480 v70"/></g>
+ <g fill="#ef5350"><circle cx="160" cy="590" r="10"/><circle cx="250" cy="595" r="10"/></g>
+ <g fill="#263238"><circle cx="560" cy="560" r="62"/><circle cx="560" cy="560" r="30" fill="#90a4ae"/><circle cx="560" cy="680" r="62"/><circle cx="560" cy="680" r="30" fill="#90a4ae"/></g>
+ <g><path d="M240 860 q10-120 110-130 h80 q40 0 50 40 l10 90z" fill="#e53935"/><circle cx="270" cy="870" r="34" fill="#263238"/><circle cx="270" cy="870" r="14" fill="#b0bec5"/>
+  <circle cx="460" cy="870" r="34" fill="#263238"/><circle cx="460" cy="870" r="14" fill="#b0bec5"/><path d="M430 720 l30-60 h30" stroke="#37474f" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="300" y="900" width="140" height="16" rx="6" fill="#455a64"/></g>
+ <rect y="880" width="720" height="400" fill="url(#fl4)"/>
+ <g stroke="#8d867b" stroke-width="2" opacity=".5"><path d="M0 980 H720 M0 1110 H720"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff" opacity=".25"/>
+</svg>
+
+<!-- 5. पेट्रोल पंप -->
+<svg id="petrol" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa9f5"/><stop offset=".7" stop-color="#c6ecff"/><stop offset="1" stop-color="#fff4d6"/></linearGradient>
+ <linearGradient id="fl5" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e2da"/><stop offset="1" stop-color="#b8b2a6"/></linearGradient>
+ <linearGradient id="can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8e8e8"/></linearGradient>
+ <radialGradient id="sun5" cx=".15" cy=".15" r=".4"><stop offset="0" stop-color="#fffbe0"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s5)"/><rect width="720" height="1280" fill="url(#sun5)"/>
+ <path d="M0 700 Q200 660 400 690 T720 670 V760 H0z" fill="#8bc97a"/>
+ <g><rect x="40" y="360" width="640" height="70" rx="10" fill="url(#can)"/><rect x="40" y="410" width="640" height="20" fill="#d32f2f"/><rect x="40" y="430" width="640" height="8" fill="#f2c14e"/>
+  <rect x="120" y="438" width="26" height="440" fill="#cfd8dc"/><rect x="574" y="438" width="26" height="440" fill="#cfd8dc"/></g>
+ <g><rect x="210" y="640" width="110" height="240" rx="14" fill="#d32f2f"/><rect x="228" y="666" width="74" height="60" rx="8" fill="#e3f2fd"/><rect x="236" y="680" width="58" height="12" rx="3" fill="#43a047"/><rect x="236" y="700" width="40" height="10" rx="3" fill="#90a4ae"/>
+  <path d="M320 760 q40 10 40 60 v40" stroke="#263238" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="420" y="640" width="110" height="240" rx="14" fill="#d32f2f"/><rect x="438" y="666" width="74" height="60" rx="8" fill="#e3f2fd"/><rect x="446" y="680" width="58" height="12" rx="3" fill="#43a047"/><rect x="446" y="700" width="40" height="10" rx="3" fill="#90a4ae"/>
+  <path d="M530 760 q40 10 40 60 v40" stroke="#263238" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <rect x="190" y="870" width="360" height="20" rx="6" fill="#9e9e9e"/></g>
+ <rect y="880" width="720" height="400" fill="url(#fl5)"/>
+ <g stroke="#f2c14e" stroke-width="10" opacity=".8"><path d="M60 1000 H260 M460 1000 H660"/></g>
+ <ellipse cx="360" cy="1060" rx="320" ry="55" fill="#fff" opacity=".28"/>
+</svg>
+
+<!-- 6. register वाली मेज़ -->
+<svg id="desk" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="w6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf3e1"/><stop offset="1" stop-color="#f1dcb8"/></linearGradient>
+ <linearGradient id="dk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b47a43"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient>
+ <linearGradient id="fl6" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8cfa6"/><stop offset="1" stop-color="#c49a63"/></linearGradient>
+ <linearGradient id="beam6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3c0" stop-opacity=".6"/><stop offset="1" stop-color="#fff3c0" stop-opacity="0"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#w6)"/>
+ <rect y="250" width="720" height="26" fill="#c62828"/><rect y="276" width="720" height="6" fill="#f2c14e"/>
+ <g><rect x="80" y="330" width="250" height="320" rx="10" fill="#7a4a22"/><rect x="92" y="342" width="226" height="296" rx="6" fill="#c3ebff"/>
+  <path d="M205 342 V638 M92 490 H318" stroke="#7a4a22" stroke-width="8"/><circle cx="270" cy="400" r="30" fill="#fff6c8"/></g>
+ <polygon points="92,342 318,342 560,1280 40,1280" fill="url(#beam6)"/>
+ <g><rect x="470" y="380" width="170" height="120" rx="8" fill="#fff" stroke="#e0cfae" stroke-width="4"/><path d="M490 410 h120 M490 435 h100 M490 460 h110" stroke="#d6c7a8" stroke-width="6"/>
+  <circle cx="610" cy="475" r="16" fill="none" stroke="#c62828" stroke-width="4"/></g>
+ <rect x="0" y="690" width="720" height="40" fill="url(#dk)"/><rect x="40" y="730" width="30" height="150" fill="#7a4a22"/><rect x="650" y="730" width="30" height="150" fill="#7a4a22"/>
+ <g><path d="M200 690 l20-50 h140 l20 50z" fill="#fff" stroke="#d6c7a8" stroke-width="3"/><path d="M360 690 l20-50 h140 l20 50z" fill="#fffdf6" stroke="#d6c7a8" stroke-width="3"/>
+  <path d="M230 660 h110 M225 672 h120 M395 660 h110 M392 672 h118" stroke="#c9b48c" stroke-width="3"/><path d="M360 640 v50" stroke="#a1887f" stroke-width="4"/>
+  <rect x="560" y="650" width="70" height="40" rx="6" fill="#455a64"/><rect x="585" y="616" width="20" height="36" rx="6" fill="#6d4c41"/><circle cx="595" cy="612" r="14" fill="#8d6e63"/>
+  <rect x="100" y="664" width="70" height="26" rx="5" fill="#1565c0"/></g>
+ <rect y="880" width="720" height="400" fill="url(#fl6)"/>
+ <g stroke="#b08048" stroke-width="2" opacity=".5"><path d="M0 970 H720 M0 1090 H720 M0 1220 H720"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff4d6" opacity=".35"/>
+</svg>
+
+<!-- 7. बरामदा (लाल मेहराब) -->
+<svg id="verandah" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#e6f6ff"/></linearGradient>
+ <linearGradient id="br7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4523e"/><stop offset="1" stop-color="#ad3724"/></linearGradient>
+ <linearGradient id="fl7" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c8"/><stop offset="1" stop-color="#cdb48a"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s7)"/>
+ <path d="M0 640 H720 V700 H0z" fill="#7cc36b"/><circle cx="560" cy="560" r="80" fill="#5ab25f"/><circle cx="160" cy="580" r="70" fill="#4aa752"/>
+ <rect x="0" y="200" width="720" height="110" fill="url(#br7)"/><rect x="0" y="300" width="720" height="14" fill="#f6e3c3"/>
+ <g fill="url(#br7)"><path d="M0 314 H60 V880 H0z"/><path d="M220 314 H290 V880 H220z"/><path d="M450 314 H520 V880 H450z"/><path d="M680 314 H720 V880 H680z"/></g>
+ <g fill="#f6e3c3"><path d="M60 314 Q140 420 220 314 v18 Q140 440 60 332z"/><path d="M290 314 Q370 420 450 314 v18 Q370 440 290 332z"/><path d="M520 314 Q600 420 680 314 v18 Q600 440 520 332z"/></g>
+ <g fill="#c88a3a"><rect x="228" y="820" width="54" height="60" rx="8"/><rect x="458" y="820" width="54" height="60" rx="8"/></g>
+ <g fill="#3f9e4a"><circle cx="255" cy="790" r="40"/><circle cx="485" cy="790" r="40"/></g>
+ <rect y="880" width="720" height="400" fill="url(#fl7)"/>
+ <g stroke="#bfa57a" stroke-width="2" opacity=".55"><path d="M0 960 H720 M0 1070 H720 M0 1200 H720"/><path d="M360 880 L-260 1280 M360 880 L160 1280 M360 880 L560 1280 M360 880 L980 1280"/></g>
+ <g fill="#000" opacity=".08"><path d="M60 880 L220 880 L260 1280 L-20 1280z"/><path d="M290 880 L450 880 L520 1280 L250 1280z"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff8e1" opacity=".35"/>
+</svg>
+
+<!-- 8. सुनहरी शाम की गली -->
+<svg id="sunset" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb36b"/><stop offset=".55" stop-color="#ffd59a"/><stop offset="1" stop-color="#fff0cf"/></linearGradient>
+ <radialGradient id="sun8" cx=".5" cy=".5" r=".45"><stop offset="0" stop-color="#fffbe0"/><stop offset=".25" stop-color="#ffe28a" stop-opacity=".9"/><stop offset="1" stop-color="#ffe28a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="rd8" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8b48a"/><stop offset="1" stop-color="#ad8a62"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s8)"/><circle cx="360" cy="600" r="300" fill="url(#sun8)"/><circle cx="360" cy="640" r="70" fill="#fff6d0"/>
+ <path d="M0 690 Q200 650 360 680 T720 660 V760 H0z" fill="#c98b4a"/>
+ <g><rect x="300" y="600" width="120" height="100" fill="#c1442f"/><polygon points="290,604 360,560 430,604" fill="#8e2a1a"/><rect x="345" y="650" width="30" height="50" fill="#5a2a14"/></g>
+ <g fill="#5b7d3a"><rect x="60" y="430" width="22" height="330" fill="#6b4423"/><circle cx="70" cy="400" r="110"/><circle cx="150" cy="460" r="70"/>
+  <rect x="610" y="450" width="20" height="310" fill="#6b4423"/><circle cx="620" cy="420" r="100"/><circle cx="560" cy="470" r="60"/></g>
+ <g><rect x="0" y="560" width="160" height="200" fill="#e8b58a"/><polygon points="-10,566 80,520 170,566" fill="#a0522d"/><rect x="40" y="640" width="36" height="120" fill="#7a3e1d"/>
+  <rect x="560" y="570" width="160" height="190" fill="#f0c49a"/><polygon points="550,576 640,530 730,576" fill="#a0522d"/><rect x="620" y="650" width="36" height="110" fill="#7a3e1d"/></g>
+ <path d="M240 760 L480 760 L780 1280 L-60 1280z" fill="url(#rd8)"/>
+ <path d="M0 760 H240 L-60 1280 H0z" fill="#d7a066"/><path d="M480 760 H720 V1280 H780z" fill="#d7a066"/>
+ <g fill="#000" opacity=".12"><path d="M90 760 L120 760 L260 1280 L200 1280z"/><path d="M600 760 L630 760 L560 1280 L500 1280z"/></g>
+ <ellipse cx="360" cy="1060" rx="300" ry="50" fill="#fff4d6" opacity=".35"/>
+</svg>
+</body></html>
