@@ -21,7 +21,7 @@ on:
     paths: ['.github/workflows/postal_premium.yml']
 
 env:
-  CLAUSE: "23"
+  CLAUSE: "23_en"
   LAND: "1"          # 1 = YouTube 16:9 (1920x1080), branch premium-<N>-yt
   BR_SUFFIX: "-v2"    # alag branch, purani demo file na mite
   TRUST_TAKE: "0"    # 1 = purani awaaz bina sha ke bhi (script na badli ho tab hi)
