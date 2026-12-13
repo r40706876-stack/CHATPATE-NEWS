@@ -3,22 +3,27 @@ python bg_fetch.py OUT_DIR FALLBACK_DIR"""
 import shutil, sys, time, urllib.parse, urllib.request
 from pathlib import Path
 
-STYLE = ("warm cinematic 2D illustrated background for an Indian animated explainer, soft painterly shading, "
-         "gentle depth of field, vertical 9:16 composition, empty foreground floor for characters, "
-         "no people, no text, no letters, no logos, no watermark")
+VERSION = "v2-ujla-asli"
+STYLE = ("photorealistic photo, bright natural daylight, cheerful clean and well lit, realistic Indian location, "
+         "eye-level camera at standing height, clear flat floor visible in the lower third where people could stand, "
+         "soft background blur, high detail, vertical 9:16, no people, no text, no letters, no logos, no watermark")
 BG = {
-    "bo_counter": "inside a small rural Indian branch post office, wooden counter with red India Post letter box, "
-                  "parcels and mail bags, dim tube light, slightly gloomy cold morning light",
-    "office":     "Indian government divisional office room, stacks of file folders tied with red tape, old desk, "
-                  "ceiling fan, wall calendar, serious mood",
+    "bo_counter": "inside a clean bright rural India Post branch post office, wooden service counter, red letter box, "
+                  "parcels and mail bags on shelves, sunlight through windows, tiled floor in front of counter",
+    "office":     "bright Indian government post office back office room, neat stacks of files on a desk, white walls, "
+                  "big window with daylight, ceiling fan, clean tiled floor",
     "village":    "Indian village road through green mustard fields, small red rural post office building at roadside, "
-                  "bright morning sun, a scooter parked by the road",
-    "repair":     "roadside two-wheeler repair shop in an Indian small town, tools, tyres, motorcycle on a stand, "
-                  "warm afternoon light",
-    "petrol":     "small petrol pump on an Indian rural highway, fuel dispensers, red and yellow canopy, clear sky",
-    "desk":       "post office desk top view angle, open attendance register, pen, documents, ink stamp, warm lamp light",
-    "verandah":   "verandah of an Indian village post office with arches, bicycle and parcels, golden hour light",
-    "sunset":     "Indian village road at sunset, dust in golden light, small post office in distance, long shadows",
+                  "bright sunny morning, blue sky, smooth road surface in foreground",
+    "repair":     "clean bright roadside two-wheeler service shop in an Indian small town, scooter on stand, tools on wall, "
+                  "daylight, concrete floor in foreground",
+    "petrol":     "clean modern small petrol pump in rural India, fuel dispensers under a white canopy, bright daylight, "
+                  "clean concrete forecourt in foreground",
+    "desk":       "bright Indian post office office room with a wooden desk, register, ink stamp and documents on the desk, "
+                  "large window daylight, clean floor in foreground",
+    "verandah":   "bright verandah of an Indian village post office with arches, red letter box, parcels, warm sunny day, "
+                  "clean stone floor in foreground",
+    "sunset":     "Indian village lane in pleasant late afternoon golden sunlight, small post office in the distance, "
+                  "warm bright light, clean road in foreground",
 }
 FALLBACK = {"bo_counter": "location1", "office": "location2", "village": "location4", "repair": "location3",
             "petrol": "location5", "desk": "location1", "verandah": "location4", "sunset": "location0"}
@@ -39,6 +44,10 @@ def fetch(prompt, out, seed):
 
 def main():
     out, fb = Path(sys.argv[1]), Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
+    ver = out / "version.txt"
+    if not ver.exists() or ver.read_text().strip() != VERSION:      # purane (andhere) backgrounds hatao
+        for f in out.glob("bg_*.jpg"): f.unlink()
+        ver.write_text(VERSION)
     for i, (k, p) in enumerate(BG.items()):
         dst = out / f"bg_{k}.jpg"
         if dst.exists() and dst.stat().st_size > 30000:
