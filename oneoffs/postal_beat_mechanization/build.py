@@ -32,22 +32,23 @@ def plan(lines, total):
            [s("save") - .05, "verandah", "slide"], [s("qs") - .05, "sunset", "slide"]]
     # camera: [t, cx, cy, scale, rot, mode]
     face = (GX + 25, FOOT_Y - 215)
+    fy = lambda sc: max(470, FOOT_Y - 268 / sc)     # pair hamesha subtitle (752) se upar
     cam = [[0, face[0], face[1] + 10, 2.25, 0], [.58, face[0], face[1] + 40, 2.35, 0], [.78, face[0] + 10, face[1] + 70, 2.0, -1.5, "whip"],
            [1.2, 265, 560, 1.15, 0, "whip"], [2.3, 262, 555, 1.2, 0], [ev["ruk"] - .02, 258, 545, 1.24, 0],
-           [ev["ruk"] + .12, 300, 520, 1.12, 1.5, "whip"], [ev["ruk"] + .5, 270, 480, 1.0, 0, "whip"],
-           [ev["sub"], 260, 430, 1.05, 0], [ev["hold"] + .1, 250, 400, 1.12, 0, "whip"], [e("order"), 255, 410, 1.08, 0],
-           [ev["trca"] + .1, 270, 380, 1.18, -1, "whip"], [ev["nahi"] + .15, 270, 380, 1.26, 0, "whip"], [e("trca"), 270, 470, 1.0, 0, "whip"],
-           [ev["km"], 270, 470, 1.04, 0], [ev["r98"] + .2, 280, 460, 1.1, 0, "whip"], [ev["petrol"] + .2, 280, 460, 1.1, 0, "whip"],
-           [e("money"), 270, 470, 1.0, 0, "whip"], [ev["reg"] + .1, 270, 430, 1.1, 0, "whip"], [e("docs"), 270, 470, 1.0, 0, "whip"],
-           [ev["aadesh"], 270, 470, 1.04, 0], [s("qs") + .2, GX + 40, 470, 1.12, 0, "whip"], [e("qs"), GX + 50, 470, 1.15, 0],
-           [ev["nxt"] + .1, 270, 470, 1.0, 0, "whip"], [total, 270, 470, 1.02, 0]]
+           [ev["ruk"] + .12, 268, fy(1.12), 1.12, 1.5, "whip"], [ev["ruk"] + .5, 270, fy(1.0), 1.0, 0, "whip"],
+           [ev["sub"], 262, fy(1.05), 1.05, 0], [ev["hold"] + .1, 255, fy(1.12), 1.12, 0, "whip"], [e("order"), 258, fy(1.08), 1.08, 0],
+           [ev["trca"] + .1, 270, fy(1.14), 1.14, -1, "whip"], [ev["nahi"] + .15, 270, fy(1.2), 1.2, 0, "whip"], [e("trca"), 270, fy(1.0), 1.0, 0, "whip"],
+           [ev["km"], 270, fy(1.04), 1.04, 0], [ev["r98"] + .2, 275, fy(1.1), 1.1, 0, "whip"], [ev["petrol"] + .2, 275, fy(1.1), 1.1, 0, "whip"],
+           [e("money"), 270, fy(1.0), 1.0, 0, "whip"], [ev["reg"] + .1, 270, fy(1.1), 1.1, 0, "whip"], [e("docs"), 270, fy(1.0), 1.0, 0, "whip"],
+           [ev["aadesh"], 270, fy(1.04), 1.04, 0], [s("qs") + .2, GX + 70, fy(1.12), 1.12, 0, "whip"], [e("qs"), GX + 75, fy(1.15), 1.15, 0],
+           [ev["nxt"] + .1, 270, fy(1.0), 1.0, 0, "whip"], [total, 270, fy(1.02), 1.02, 0]]
     shakes = [[ev["slam"], 9, .45], [ev["stamps"][0], 4, .2], [ev["stamps"][1], 4, .2], [ev["stamps"][2], 5, .25],
               [ev["ruk"] + .05, 6, .3], [ev["nahi"], 6, .3], [ev["bhule"], 4, .25]]
     # character jagah: [t, x, opacity]
-    gk = [[0, GX, 1], [s("money") - .05, -160, 1], [s("money") + .05, -160, 1], [s("money") + .75, GX - 10, 1],
-          [s("qs") - .1, GX, 1], [s("qs") + .5, GX + 30, 1], [ev["course"] - .1, GX + 30, 0]]
-    bk = [[0, 720, 1], [ev["ruk"] - .02, 720, 1], [ev["ruk"] + .32, BX, 1], [s("money") - .05, 720, 1], [s("money") + .05, -60, 1],
-          [s("money") + .9, BX + 10, 1], [s("qs") - .1, BX + 10, 1], [s("qs") + .5, BX + 30, 1], [ev["course"] - .1, BX + 30, 0]]
+    gk = [[0, GX, 1], [s("money") - .45, GX, 1], [s("money") - .05, -160, 1], [s("money") + .05, -160, 1], [s("money") + .75, GX - 10, 1],
+          [s("qs") - .1, GX - 10, 1], [s("qs") + .5, GX + 20, 1], [ev["course"] - .3, GX + 20, 1], [ev["course"] - .1, GX + 20, 0]]
+    bk = [[0, 720, 1], [ev["ruk"] - .02, 720, 1], [ev["ruk"] + .32, BX, 1], [s("money") - .45, BX, 1], [s("money") - .05, 720, 1], [s("money") + .05, -60, 1],
+          [s("money") + .9, BX + 10, 1], [s("qs") - .1, BX + 10, 1], [s("qs") + .5, BX + 10, 1], [ev["course"] - .3, BX + 10, 1], [ev["course"] - .1, BX + 10, 0]]
     sfx = [["buzz", .02], ["buzz", .45], ["whoosh", ev["slam"] - .3], ["slam", ev["slam"]]]
     sfx += [["stamp", x] for x in ev["stamps"]] + [["type", ev["flood"] + k * .07] for k in range(8)]
     sfx += [["scratch", ev["ruk"] - .06], ["whoosh", ev["ruk"] + .4], ["tick", ev["sub"]], ["tick", ev["div"]], ["clank", ev["hold"]],

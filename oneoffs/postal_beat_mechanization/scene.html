@@ -8,7 +8,10 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .abs{position:absolute}
 #cam{position:absolute;inset:0;overflow:hidden}
 #stage{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0}
-.bg{position:absolute;left:-40px;top:-60px;width:620px;height:1080px;object-fit:cover;opacity:0;filter:saturate(1.05)}
+.bg{position:absolute;left:-40px;top:-60px;width:620px;height:1080px;object-fit:cover;opacity:0;filter:saturate(1.05) brightness(1.04)}
+#bg_petrol,#bg_sunset{scale:-1 1}
+#bg_sunset{filter:sepia(.25) saturate(1.2) brightness(1.05)}
+#bg_desk{filter:brightness(1.22) saturate(1.05)}
 #shade{position:absolute;left:-40px;top:-60px;width:620px;height:1080px;background:linear-gradient(180deg,#0000 70%,#0000001a 100%)}
 #floorGlow{position:absolute;left:0;right:0;top:722px;height:46px;background:radial-gradient(ellipse 55% 50% at 50% 50%,#0002,#0000 70%)}
 .pup{position:absolute;transform-origin:50% 92%}
@@ -65,11 +68,11 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 #cal{position:absolute;left:204px;top:116px;width:96px;height:106px;border-radius:12px;background:#fff;box-shadow:0 10px 20px #000a;overflow:hidden;opacity:0}
 #cal .top{height:28px;background:#d32b22;color:#fff;font:900 13px/28px Deva,sans-serif;text-align:center}
 #cal .d{font:900 40px/66px "Noto Sans",sans-serif;color:#2b1a12;text-align:center}
-#c98{left:24px;top:250px;width:300px}
-#cPet{left:24px;top:250px;width:300px}
+#c98{left:20px;top:112px;width:256px}
+#cPet{left:20px;top:112px;width:256px}
 .big{font:900 40px/1 "Noto Sans",Deva,sans-serif;color:#1f8a4c;margin-top:6px}
 .small{font:800 13px/1.25 Deva,sans-serif;color:#7d6a58;margin-top:5px}
-#total{left:24px;right:84px;top:396px;text-align:center;background:linear-gradient(#fff3c2,#f2c94c);border-color:#fff}
+#total{left:20px;right:84px;top:262px;text-align:center;background:linear-gradient(#fff3c2,#f2c94c);border-color:#fff}
 #total .big{color:#5a2a05}
 /* docs */
 #docs{position:absolute;left:24px;right:84px;top:112px;display:flex;gap:10px}
