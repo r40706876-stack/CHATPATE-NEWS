@@ -16,7 +16,6 @@ def plan(lines, total):
     ev = dict(
         slam=.62, stamps=[1.38, 1.62, 1.86], buzz=0.05, flood=2.35,
         ruk=s("order"), sub=w("order", "सब-डिवीज़न", 0, .3), div=w("order", "डिवीज़न", 1, .45), hold=w("order", "होल्ड", 0, .85),
-        trca=s("trca") + .1, nahi=w("trca", "नहीं", 0, .8),
         faayda=w("money", "फ़ायदा", 0, .08), gaadi=w("money", "गाड़ी", 0, .2), km=w("money", "किलोमीटर", 0, .35),
         mahine=w("money", "महीने", 0, .5), r98=w("money", "98", 0, .62), petrol=w("money", "पेट्रोल", 0, .85),
         kharcha=w("money", "खर्चा", 0, .95),
@@ -37,13 +36,12 @@ def plan(lines, total):
            [1.2, 265, 560, 1.15, 0, "whip"], [2.3, 262, 555, 1.2, 0], [ev["ruk"] - .02, 258, 545, 1.24, 0],
            [ev["ruk"] + .12, 268, fy(1.12), 1.12, 1.5, "whip"], [ev["ruk"] + .5, 270, fy(1.0), 1.0, 0, "whip"],
            [ev["sub"], 262, fy(1.05), 1.05, 0], [ev["hold"] + .1, 255, fy(1.12), 1.12, 0, "whip"], [e("order"), 258, fy(1.08), 1.08, 0],
-           [ev["trca"] + .1, 270, fy(1.14), 1.14, -1, "whip"], [ev["nahi"] + .15, 270, fy(1.2), 1.2, 0, "whip"], [e("trca"), 270, fy(1.0), 1.0, 0, "whip"],
            [ev["km"], 270, fy(1.04), 1.04, 0], [ev["r98"] + .2, 275, fy(1.1), 1.1, 0, "whip"], [ev["petrol"] + .2, 275, fy(1.1), 1.1, 0, "whip"],
            [e("money"), 270, fy(1.0), 1.0, 0, "whip"], [ev["reg"] + .1, 270, fy(1.1), 1.1, 0, "whip"], [e("docs"), 270, fy(1.0), 1.0, 0, "whip"],
            [ev["aadesh"], 270, fy(1.04), 1.04, 0], [s("qs") + .2, GX + 70, fy(1.12), 1.12, 0, "whip"], [e("qs"), GX + 75, fy(1.15), 1.15, 0],
            [ev["nxt"] + .1, 270, fy(1.0), 1.0, 0, "whip"], [total, 270, fy(1.02), 1.02, 0]]
     shakes = [[ev["slam"], 9, .45], [ev["stamps"][0], 4, .2], [ev["stamps"][1], 4, .2], [ev["stamps"][2], 5, .25],
-              [ev["ruk"] + .05, 6, .3], [ev["nahi"], 6, .3], [ev["bhule"], 4, .25]]
+              [ev["ruk"] + .05, 6, .3], [ev["bhule"], 4, .25]]
     # character jagah: [t, x, opacity]
     gk = [[0, GX, 1], [s("money") - .45, GX, 1], [s("money") - .05, -160, 1], [s("money") + .05, -160, 1], [s("money") + .75, GX - 10, 1],
           [s("qs") - .1, GX - 10, 1], [s("qs") + .5, GX + 20, 1], [ev["course"] - .3, GX + 20, 1], [ev["course"] - .1, GX + 20, 0]]
@@ -52,7 +50,7 @@ def plan(lines, total):
     sfx = [["buzz", .02], ["buzz", .45], ["whoosh", ev["slam"] - .3], ["slam", ev["slam"]]]
     sfx += [["stamp", x] for x in ev["stamps"]] + [["type", ev["flood"] + k * .07] for k in range(8)]
     sfx += [["scratch", ev["ruk"] - .06], ["whoosh", ev["ruk"] + .4], ["tick", ev["sub"]], ["tick", ev["div"]], ["clank", ev["hold"]],
-            ["pop", ev["trca"]], ["stamp", ev["nahi"]], ["shimmer", ev["faayda"]], ["whoosh", s("money") - .05], ["hop", ev["gaadi"]]]
+            ["shimmer", ev["faayda"]], ["whoosh", s("money") - .05], ["hop", ev["gaadi"]]]
     sfx += [["coin", ev["km"] + .25 + k * .32] for k in range(7)] + [["page", ev["mahine"]], ["whoosh", ev["r98"] - .1], ["ding", ev["r98"] + .1],
             ["whoosh", ev["petrol"] - .1], ["ding", ev["petrol"] + .1], ["shimmer", ev["kharcha"]]]
     sfx += [["whoosh", s("docs") - .05], ["tick", ev["dl"]], ["tick", ev["rc"]], ["tick", ev["bima"]], ["page", ev["reg"]],
@@ -81,9 +79,6 @@ def direction(lines, P, t):
     elif cur == "order":
         gm, gg, gs = ("surprise", "open", .7) if t < ev["hold"] else ("sad", "chin", .8)
         bm, bg, bs = ("concern", "stop", .95) if t < ev["ruk"] + .9 else ("happy", "left", .8)
-    elif cur == "trca":
-        gm, gg, gs = "surprise", "headhold", .9
-        bm, bg, bs = "concern", "open", .7
     elif cur == "money":
         gm, gg = ("happy", "thumbs") if t > ev["mahine"] else ("think", "chin")
         bm, bg, bs = "happy", ("pointleft" if t < ev["r98"] else "right"), .9
