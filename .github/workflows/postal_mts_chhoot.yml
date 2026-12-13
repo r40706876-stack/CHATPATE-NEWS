@@ -30,7 +30,8 @@ jobs:
         with: {python-version: '3.11'}
       - name: Tools + Hindi font
         run: |
-          sudo apt-get update -qq
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list /etc/apt/sources.list.d/*microsoft* || true
+          sudo apt-get update -qq || true
           sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-core fonts-noto-color-emoji
           python -m pip install -q pillow numpy scipy requests playwright==1.47.0 edge-tts pymupdf pypdf
           python -m playwright install --with-deps chromium
