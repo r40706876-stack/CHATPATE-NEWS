@@ -124,9 +124,9 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
  <div id="qmark">?</div>
 </div><div id="grade"></div><div id="leak"></div><div id="bokeh"></div></div>
 <div id="ui">
- <div id="board"><span class="tag">❓ सवाल</span>
+ <div id="board"><span class="tag">❓ आज का सवाल</span>
   <svg id="timer" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#fff" stroke="#eee" stroke-width="6"/><circle id="tring" cx="23" cy="23" r="19" fill="none" stroke="#e2a92a" stroke-width="6" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0" transform="rotate(-90 23 23)"/><text id="tnum" x="23" y="30" text-anchor="middle" font-size="18" font-weight="900" font-family="Noto Sans,sans-serif" fill="#7a1b18">5</text></svg>
-  <div class="qq"><b>GDS</b> को <b>2 साल</b> हुए हैं…<br>क्या वो <b>MTS</b> का पेपर दे सकता है?</div>
+  <div class="qq"><b>2 साल</b> वाले <b>GDS</b> 👀<br>क्या आप <b>MTS</b> का पेपर दे सकते हैं?</div>
   <div id="btns"><div class="btn" id="bHa">✅ हाँ</div><div class="btn" id="bNa">❌ ना</div></div></div>
  <div id="galatS">ग़लत! ✕</div>
  <div class="card" id="ord"><div class="k">डाक विभाग का आदेश · 12 जून 2024</div><div class="h">GDS ➜ MTS पेपर</div>
@@ -197,7 +197,7 @@ window.seek=function(tt){T=t=tt;
  const tleft=Math.max(0,5-Math.floor(Math.max(0,t-V.quiz-.3)*1.2)); $('tnum').textContent=t<V.na_word?tleft:'⏱'; $('tring').setAttribute('stroke-dashoffset',String(119.4*cl((t-V.quiz-.3)/(V.na_word-V.quiz-.3))));
  const bN=$('bNa'),bH=$('bHa'); bN.className='btn'+(t>=V.galat?' bad':(t>=V.na_word?' sel':'')); bH.className='btn'+(t>=V.galat+.35?' good':'');
  bN.style.transform=`translateY(${t>=V.na_word&&t<V.na_word+.15?5:0}px) translateX(${t>V.galat&&t<V.galat+.4?6*Math.sin(t*70):0}px)`;
- bH.style.transform=`scale(${t>V.galat+.35&&t<V.galat+.9?1+.08*Math.sin((t-V.galat)*14):1})`;
+ const hp=(tt)=>t>tt&&t<tt+.3?1+.1*Math.sin((t-tt)/.3*Math.PI):1; bH.style.transform=`scale(${t>V.galat+.35&&t<V.galat+.9?1+.08*Math.sin((t-V.galat)*14):hp(V.haana)})`; if(t<V.na_word-.1)bN.style.transform=`scale(${hp(V.haana+.35)})`;
  const gs=(t-V.galat)/.18,gso=1-ramp(t,V.galat+1.05,V.galat+1.3); const gS=$('galatS'); gS.style.opacity=t<V.galat?0:gso; gS.style.transform=`rotate(-10deg) scale(${t<V.galat?0:(gs<1?2.4-1.4*gs:1)})`;
  const bz=$('buzzer'); bz.style.left=(gx+58)+'px'; bz.style.top=(D.foot-150)+'px'; bz.style.opacity=1-ramp(t,V.galat+1.05,V.galat+1.3);
  bz.querySelector('.dome').style.transform=`translateY(${t>=V.na_word-.05&&t<V.na_word+.2?8:0}px)`; bz.querySelector('.dome').style.filter=t>=V.na_word&&t<V.na_word+.4?'brightness(1.6)':'none';
@@ -224,7 +224,7 @@ window.seek=function(tt){T=t=tt;
  [['y0',S('josh')+.4],['y1',S('josh')+.6],['y2',V.ummeed]].forEach(([id,tt])=>{const u=pop(t,tt,.35),e=$(id);e.style.opacity=t<tt?0:Math.min(1,u);e.style.transform=`scale(${t<tt?.4:.4+.6*Math.min(1.1,u)})`});
  const rc=pop(t,V.poore-.2,.35),rco=1-ramp(t,V.aaj-.2,V.aaj+.05); vis('race',t<V.poore-.2?0:Math.min(1,rc)*rco,.85+.15*Math.min(1,rc));
  const LW=440; const ua=cl((t-V.poore)/1.6), ub=cl((t-V.intzar-.2)/3.5)*.45;
- $('rnA').style.left=(10+eo(ua)*(LW-96))+'px'; $('rnB').style.left=(10+ub*(LW-96))+'px';
+ $('rnA').style.left=(150+eo(ua)*(LW-236))+'px'; $('rnB').style.left=(150+ub*(LW-236))+'px';
  $('rnA').style.transform=`scaleX(-1) translateY(${-3*Math.abs(Math.sin(t*18))}px)`; $('rnB').style.transform=`scaleX(-1) translateY(${-2*Math.abs(Math.sin(t*7))}px)`;
  card('aaj',V.aaj-.1,S('cta')+.85,0,30); $('aaj').classList.toggle('hot',t>V.aaj&&t<V.aaj+1.2);
  // ---- CTA

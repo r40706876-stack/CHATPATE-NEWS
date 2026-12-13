@@ -14,7 +14,7 @@ def plan(lines, total):
     s = lambda k: S(lines, k); e = lambda k: E(lines, k); d = lambda k: Dd(lines, k)
     w = lambda lid, nd, n=0, f=.5: wt(lines, lid, nd, n, f)
     ev = dict(
-        quiz=s("quiz"), y2=w("quiz", "2", 0, .3), mts=w("quiz", "MTS", 0, .7),
+        quiz=s("quiz"), y2=w("quiz", "सवाल!", 0, .35), mts=w("quiz", "MTS", 0, .7), haana=w("quiz", "हाँ", 0, .88),
         na=s("na"), niyam=w("na", "नियम", 0, .4),
         galat=s("galat"), y2024=w("galat", "2024", 0, .15), chhoot=w("galat", "छूट", 0, .45), baithe=w("galat", "बैठे", 0, .9),
         are=s("are"),
@@ -48,11 +48,11 @@ def plan(lines, total):
     W1, W2 = s("pakka"), s("josh")
     gk = [[0, GX, 1]]; bk = [[0, BX, 1]]
     for W in (W1, W2):
-        gk += [[W - .45, GX, 1], [W - .05, -160, 1], [W + .05, -160, 1], [W + .75, GX, 1]]
-        bk += [[W - .45, BX, 1], [W - .05, 720, 1], [W + .05, -60, 1], [W + .9, BX, 1]]
+        gk += [[W - .12, GX, 1], [W + .22, -160, 1], [W + .3, -160, 1], [W + 1.0, GX, 1]]
+        bk += [[W - .12, BX, 1], [W + .22, 720, 1], [W + .3, -60, 1], [W + 1.15, BX, 1]]
     gk += [[ev["course"] - .3, GX, 1], [ev["course"] - .1, GX, 0]]
     bk += [[ev["course"] - .3, BX, 1], [ev["course"] - .1, BX, 0]]
-    sfx = [["ding", ev["quiz"] + .05], ["tick", ev["y2"]], ["tick", ev["y2"] + .5], ["tick", ev["y2"] + 1.0], ["tick", ev["mts"]],
+    sfx = [["ding", ev["quiz"] + .05], ["tick", ev["y2"]], ["tick", ev["y2"] + .5], ["tick", ev["y2"] + 1.0], ["tick", ev["mts"]], ["pop", ev["haana"]], ["pop", ev["haana"] + .35],
            ["buzz", ev["na_word"]], ["clank", ev["galat"] + .02], ["shimmer", ev["galat"] + .35],
            ["whoosh", max(ev["y2024"], ev["galat"] + 1.3) - .2], ["stamp", ev["chhoot"]], ["pop", ev["baithe"]], ["hop", ev["are"] + .1],
            ["whoosh", s("pakka") - .05], ["pop", ev["y2026"]], ["page", ev["aadesh"]], ["slam", ev["d30"]],
