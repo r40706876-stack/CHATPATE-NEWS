@@ -1,0 +1,157 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{margin:0;padding:0}body{background:#000}svg{display:block;width:720px;height:1280px}
+text{font-family:"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;font-weight:900}
+</style></head><body>
+
+<!-- 1. quiz studio: chamakdar post-office game show -->
+<svg id="quiz" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="q_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1d8"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient>
+ <linearGradient id="q_cur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b3261e"/><stop offset=".5" stop-color="#e0463a"/><stop offset="1" stop-color="#b3261e"/></linearGradient>
+ <linearGradient id="q_scr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe7ff"/><stop offset="1" stop-color="#eaf7ff"/></linearGradient>
+ <linearGradient id="q_fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#e79a3a"/></linearGradient>
+ <linearGradient id="q_beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe0" stop-opacity=".75"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></linearGradient>
+ <radialGradient id="q_glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#q_w)"/>
+ <g opacity=".5" fill="#ffd27a"><path d="M360 640 L-200 0 H60z"/><path d="M360 640 L200 0 H330z"/><path d="M360 640 L390 0 H520z"/><path d="M360 640 L660 0 H920z"/></g>
+ <!-- parde -->
+ <path d="M0 0 H150 Q120 300 150 620 Q90 760 120 880 H0z" fill="url(#q_cur)"/><path d="M720 0 H570 Q600 300 570 620 Q630 760 600 880 H720z" fill="url(#q_cur)"/>
+ <g stroke="#8e1b15" stroke-width="5" opacity=".45" fill="none"><path d="M40 0 Q30 400 40 880"/><path d="M90 0 Q80 400 85 880"/><path d="M680 0 Q690 400 680 880"/><path d="M630 0 Q640 400 635 880"/></g>
+ <rect x="0" y="0" width="720" height="70" fill="#c62828"/><path d="M0 70 Q60 110 120 70 Q180 110 240 70 Q300 110 360 70 Q420 110 480 70 Q540 110 600 70 Q660 110 720 70z" fill="#c62828"/>
+ <g fill="#ffd54a"><circle cx="60" cy="40" r="8"/><circle cx="160" cy="40" r="8"/><circle cx="260" cy="40" r="8"/><circle cx="360" cy="40" r="8"/><circle cx="460" cy="40" r="8"/><circle cx="560" cy="40" r="8"/><circle cx="660" cy="40" r="8"/></g>
+ <!-- bada screen -->
+ <rect x="180" y="250" width="360" height="300" rx="26" fill="#f2c14e"/>
+ <rect x="196" y="266" width="328" height="268" rx="18" fill="url(#q_scr)"/>
+ <g fill="#fff" opacity=".9"><circle cx="196" cy="266" r="0"/></g>
+ <g fill="#fff3b0"><circle cx="196" cy="250" r="7"/><circle cx="250" cy="250" r="7"/><circle cx="304" cy="250" r="7"/><circle cx="358" cy="250" r="7"/><circle cx="412" cy="250" r="7"/><circle cx="466" cy="250" r="7"/><circle cx="524" cy="250" r="7"/>
+  <circle cx="196" cy="550" r="7"/><circle cx="250" cy="550" r="7"/><circle cx="304" cy="550" r="7"/><circle cx="358" cy="550" r="7"/><circle cx="412" cy="550" r="7"/><circle cx="466" cy="550" r="7"/><circle cx="524" cy="550" r="7"/></g>
+ <g transform="translate(360 400)"><rect x="-70" y="-48" width="140" height="96" rx="12" fill="#fff" stroke="#c62828" stroke-width="7"/><path d="M-62 -40 L0 12 L62 -40" stroke="#c62828" stroke-width="7" fill="none"/><text y="80" text-anchor="middle" font-size="34" fill="#c62828">सवाल-जवाब</text></g>
+ <!-- spotlights -->
+ <polygon points="210,90 250,90 420,1100 40,1100" fill="url(#q_beam)" opacity=".55"/><polygon points="470,90 510,90 680,1100 300,1100" fill="url(#q_beam)" opacity=".55"/>
+ <g fill="#555"><rect x="205" y="70" width="50" height="34" rx="8"/><rect x="465" y="70" width="50" height="34" rx="8"/></g><g fill="#fffbe0"><circle cx="230" cy="104" r="12"/><circle cx="490" cy="104" r="12"/></g>
+ <!-- stage -->
+ <path d="M-20 880 H740 V1280 H-20z" fill="url(#q_fl)"/>
+ <ellipse cx="360" cy="1000" rx="340" ry="90" fill="#ffe7a8" opacity=".55"/><ellipse cx="360" cy="1000" rx="250" ry="60" fill="none" stroke="#fff4c8" stroke-width="6" opacity=".8"/>
+ <rect x="-20" y="870" width="760" height="16" fill="#c62828"/><g fill="#ffd54a"><circle cx="40" cy="878" r="5"/><circle cx="120" cy="878" r="5"/><circle cx="200" cy="878" r="5"/><circle cx="280" cy="878" r="5"/><circle cx="360" cy="878" r="5"/><circle cx="440" cy="878" r="5"/><circle cx="520" cy="878" r="5"/><circle cx="600" cy="878" r="5"/><circle cx="680" cy="878" r="5"/></g>
+ <circle cx="360" cy="420" r="300" fill="url(#q_glow)" opacity=".35"/>
+</svg>
+
+<!-- 2. Dak Bhawan: vibhag ka aadesh -->
+<svg id="dak_bhawan" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="d_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb3ff"/><stop offset=".7" stop-color="#c9ecff"/><stop offset="1" stop-color="#fff3d6"/></linearGradient>
+ <linearGradient id="d_b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2c2"/><stop offset="1" stop-color="#e5c99c"/></linearGradient>
+ <linearGradient id="d_r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4523e"/><stop offset="1" stop-color="#a8331f"/></linearGradient>
+ <linearGradient id="d_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd16f"/><stop offset="1" stop-color="#5fae4b"/></linearGradient>
+ <linearGradient id="d_p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc4"/><stop offset="1" stop-color="#cbb48c"/></linearGradient>
+ <radialGradient id="d_sun" cx=".85" cy=".1" r=".4"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#fff3b0" stop-opacity=".7"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></radialGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#d_s)"/><rect width="720" height="1280" fill="url(#d_sun)"/>
+ <g fill="#fff" opacity=".9"><ellipse cx="140" cy="170" rx="80" ry="26"/><ellipse cx="190" cy="150" rx="50" ry="30"/><ellipse cx="520" cy="230" rx="70" ry="22"/></g>
+ <!-- imarat -->
+ <rect x="60" y="360" width="600" height="420" fill="url(#d_b)"/>
+ <rect x="40" y="330" width="640" height="40" fill="url(#d_r)"/><polygon points="230,330 360,250 490,330" fill="url(#d_r)"/><polygon points="262,322 360,264 458,322" fill="#f6e2c2"/>
+ <circle cx="360" cy="300" r="20" fill="#c62828"/><path d="M348 300 l12 -9 l12 9" stroke="#ffd54a" stroke-width="4" fill="none"/>
+ <rect x="120" y="390" width="480" height="58" rx="8" fill="#c62828"/><text x="360" y="433" text-anchor="middle" font-size="38" fill="#fff">डाक भवन</text>
+ <g fill="#fffaf0"><rect x="100" y="470" width="34" height="310"/><rect x="190" y="470" width="34" height="310"/><rect x="280" y="470" width="34" height="310"/><rect x="406" y="470" width="34" height="310"/><rect x="496" y="470" width="34" height="310"/><rect x="586" y="470" width="34" height="310"/></g>
+ <g fill="#9fd3f5" stroke="#b5925f" stroke-width="5"><rect x="142" y="500" width="40" height="70" rx="20"/><rect x="232" y="500" width="40" height="70" rx="20"/><rect x="448" y="500" width="40" height="70" rx="20"/><rect x="538" y="500" width="40" height="70" rx="20"/>
+  <rect x="142" y="620" width="40" height="60" rx="6"/><rect x="232" y="620" width="40" height="60" rx="6"/><rect x="448" y="620" width="40" height="60" rx="6"/><rect x="538" y="620" width="40" height="60" rx="6"/></g>
+ <rect x="318" y="560" width="84" height="220" rx="42" fill="#8a5a2b"/><rect x="330" y="574" width="60" height="206" rx="30" fill="#b9864f"/>
+ <rect x="40" y="770" width="640" height="24" fill="#d8c3a0"/><rect x="20" y="792" width="680" height="20" fill="#cdb48c"/>
+ <!-- ped -->
+ <g><rect x="10" y="560" width="18" height="260" fill="#6b4423"/><circle cx="20" cy="520" r="80" fill="#4aa752"/><circle cx="60" cy="580" r="50" fill="#5ab25f"/>
+  <rect x="694" y="560" width="18" height="260" fill="#6b4423"/><circle cx="704" cy="520" r="80" fill="#4aa752"/><circle cx="660" cy="580" r="50" fill="#5ab25f"/></g>
+ <!-- lawn + rasta -->
+ <rect y="812" width="720" height="468" fill="url(#d_g)"/>
+ <path d="M250 812 H470 L760 1280 H-40z" fill="url(#d_p)"/>
+ <g stroke="#b8a07a" stroke-width="2" opacity=".6"><path d="M200 900 H520 M140 1000 H580 M70 1120 H650"/></g>
+ <g fill="#e94e77"><circle cx="90" cy="850" r="9"/><circle cx="120" cy="862" r="9"/><circle cx="630" cy="850" r="9"/><circle cx="600" cy="866" r="9"/></g><g fill="#ffd54a"><circle cx="105" cy="840" r="8"/><circle cx="615" cy="842" r="8"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff8e1" opacity=".3"/>
+</svg>
+
+<!-- 3. pariksha hall -->
+<svg id="exam_hall" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="e_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6e8"/><stop offset="1" stop-color="#f1e1c3"/></linearGradient>
+ <linearGradient id="e_f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8d7b8"/><stop offset="1" stop-color="#c9a878"/></linearGradient>
+ <linearGradient id="e_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#e3f6ff"/></linearGradient>
+ <linearGradient id="e_beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".6"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#e_w)"/>
+ <rect y="0" width="720" height="40" fill="#c62828"/><rect y="40" width="720" height="8" fill="#f2c14e"/>
+ <!-- blackboard -->
+ <rect x="190" y="230" width="340" height="210" rx="10" fill="#8a5a2b"/><rect x="202" y="242" width="316" height="186" rx="6" fill="#2f6b4f"/>
+ <text x="360" y="320" text-anchor="middle" font-size="44" fill="#f4f1e8">परीक्षा</text>
+ <path d="M250 360 h220 M270 392 h180" stroke="#e6e2d6" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+ <rect x="230" y="436" width="260" height="10" rx="4" fill="#a37444"/>
+ <!-- ghadi -->
+ <circle cx="610" cy="170" r="52" fill="#fff" stroke="#c62828" stroke-width="9"/><path d="M610 170 V134 M610 170 L636 184" stroke="#2b1a12" stroke-width="7" stroke-linecap="round"/><circle cx="610" cy="170" r="6" fill="#2b1a12"/>
+ <!-- khidkiyan -->
+ <g><rect x="20" y="230" width="140" height="300" rx="10" fill="#7a4a22"/><rect x="32" y="242" width="116" height="276" rx="6" fill="url(#e_sky)"/><path d="M90 242 V518 M32 380 H148" stroke="#7a4a22" stroke-width="7"/><ellipse cx="70" cy="490" rx="40" ry="18" fill="#7fc46a"/></g>
+ <g><rect x="560" y="260" width="140" height="300" rx="10" fill="#7a4a22"/><rect x="572" y="272" width="116" height="276" rx="6" fill="url(#e_sky)"/><path d="M630 272 V548 M572 410 H688" stroke="#7a4a22" stroke-width="7"/><ellipse cx="650" cy="520" rx="40" ry="18" fill="#7fc46a"/></g>
+ <polygon points="32,380 148,380 380,1280 0,1280" fill="url(#e_beam)"/><polygon points="572,410 688,410 720,1280 420,1280" fill="url(#e_beam)"/>
+ <!-- desk qataarein (peeche choti) -->
+ <rect y="640" width="720" height="640" fill="url(#e_f)"/>
+ <g stroke="#b99464" stroke-width="2" opacity=".5"><path d="M0 720 H720 M0 820 H720 M0 950 H720 M0 1110 H720"/><path d="M360 640 L-300 1280 M360 640 L120 1280 M360 640 L600 1280 M360 640 L1020 1280"/></g>
+ <g fill="#b07a44"><rect x="150" y="640" width="110" height="16" rx="3"/><rect x="305" y="640" width="110" height="16" rx="3"/><rect x="460" y="640" width="110" height="16" rx="3"/></g>
+ <g fill="#8a5a2b"><rect x="160" y="656" width="8" height="40"/><rect x="242" y="656" width="8" height="40"/><rect x="315" y="656" width="8" height="40"/><rect x="397" y="656" width="8" height="40"/><rect x="470" y="656" width="8" height="40"/><rect x="552" y="656" width="8" height="40"/></g>
+ <g fill="#fff"><rect x="180" y="630" width="40" height="12"/><rect x="340" y="630" width="40" height="12"/><rect x="495" y="630" width="40" height="12"/></g>
+ <g fill="#c4894a"><rect x="60" y="720" width="160" height="20" rx="4"/><rect x="280" y="720" width="160" height="20" rx="4"/><rect x="500" y="720" width="160" height="20" rx="4"/></g>
+ <g fill="#8a5a2b"><rect x="72" y="740" width="10" height="56"/><rect x="198" y="740" width="10" height="56"/><rect x="292" y="740" width="10" height="56"/><rect x="418" y="740" width="10" height="56"/><rect x="512" y="740" width="10" height="56"/><rect x="638" y="740" width="10" height="56"/></g>
+ <g fill="#fff"><rect x="110" y="708" width="54" height="14"/><rect x="335" y="708" width="54" height="14"/><rect x="555" y="708" width="54" height="14"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff4d6" opacity=".35"/>
+</svg>
+
+<!-- 4. padhai ka kamra -->
+<svg id="study" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="s_w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dff1ff"/><stop offset="1" stop-color="#c9e5fb"/></linearGradient>
+ <linearGradient id="s_f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2b983"/><stop offset="1" stop-color="#b98a52"/></linearGradient>
+ <linearGradient id="s_sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#e8f7ff"/></linearGradient>
+ <linearGradient id="s_beam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c8" stop-opacity=".6"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#s_w)"/>
+ <!-- khidki -->
+ <g><rect x="420" y="200" width="250" height="300" rx="12" fill="#fff"/><rect x="434" y="214" width="222" height="272" rx="6" fill="url(#s_sky)"/><path d="M545 214 V486 M434 350 H656" stroke="#fff" stroke-width="9"/>
+  <circle cx="610" cy="270" r="30" fill="#fff6c8"/><ellipse cx="480" cy="470" rx="60" ry="22" fill="#7fc46a"/><path d="M420 200 q20 160 -10 300 h40 q-10-150 10-300z" fill="#ffb3a7"/><path d="M670 200 q-20 160 10 300 h-40 q10-150 -10-300z" fill="#ffb3a7"/></g>
+ <polygon points="434,350 656,350 720,1280 300,1280" fill="url(#s_beam)"/>
+ <!-- kitaabon ki almari -->
+ <g><rect x="40" y="180" width="300" height="560" rx="10" fill="#9b6a3c"/><rect x="54" y="194" width="272" height="532" fill="#7a4f2a"/>
+  <g fill="#9b6a3c"><rect x="54" y="320" width="272" height="12"/><rect x="54" y="456" width="272" height="12"/><rect x="54" y="592" width="272" height="12"/></g>
+  <g><rect x="64" y="234" width="24" height="86" fill="#e53935"/><rect x="90" y="244" width="20" height="76" fill="#1e88e5"/><rect x="112" y="228" width="28" height="92" fill="#fdd835"/><rect x="142" y="240" width="22" height="80" fill="#43a047"/><rect x="166" y="232" width="26" height="88" fill="#8e24aa"/><rect x="194" y="246" width="20" height="74" fill="#fb8c00"/><rect x="216" y="236" width="26" height="84" fill="#e53935"/><rect x="244" y="250" width="22" height="70" fill="#00897b"/><g transform="rotate(14 290 320)"><rect x="276" y="242" width="24" height="80" fill="#1e88e5"/></g>
+   <rect x="64" y="372" width="28" height="84" fill="#43a047"/><rect x="94" y="380" width="22" height="76" fill="#e53935"/><rect x="118" y="368" width="26" height="88" fill="#fb8c00"/><rect x="146" y="384" width="20" height="72" fill="#1e88e5"/><rect x="168" y="374" width="28" height="82" fill="#fdd835"/><rect x="198" y="380" width="22" height="76" fill="#8e24aa"/><rect x="222" y="370" width="26" height="86" fill="#00897b"/><rect x="250" y="382" width="24" height="74" fill="#e53935"/><rect x="276" y="376" width="22" height="80" fill="#43a047"/>
+   <rect x="64" y="508" width="24" height="84" fill="#1e88e5"/><rect x="90" y="516" width="28" height="76" fill="#fdd835"/><rect x="120" y="504" width="22" height="88" fill="#e53935"/><rect x="144" y="514" width="26" height="78" fill="#43a047"/><rect x="172" y="506" width="22" height="86" fill="#fb8c00"/><rect x="196" y="518" width="26" height="74" fill="#8e24aa"/><rect x="224" y="508" width="24" height="84" fill="#1e88e5"/><rect x="250" y="520" width="28" height="72" fill="#00897b"/></g>
+  <g><rect x="70" y="650" width="120" height="22" rx="3" fill="#e53935"/><rect x="76" y="628" width="110" height="22" rx="3" fill="#1e88e5"/><rect x="82" y="606" width="96" height="22" rx="3" fill="#fdd835"/></g></g>
+ <!-- calendar -->
+ <g><rect x="380" y="560" width="120" height="130" rx="10" fill="#fff" stroke="#e0cfae" stroke-width="3"/><rect x="380" y="560" width="120" height="34" rx="10" fill="#c62828"/>
+  <g fill="#d6c7a8"><rect x="394" y="606" width="16" height="12"/><rect x="418" y="606" width="16" height="12"/><rect x="442" y="606" width="16" height="12"/><rect x="466" y="606" width="16" height="12"/><rect x="394" y="628" width="16" height="12"/><rect x="418" y="628" width="16" height="12"/><rect x="442" y="628" width="16" height="12"/><rect x="466" y="628" width="16" height="12"/><rect x="394" y="650" width="16" height="12"/><rect x="418" y="650" width="16" height="12"/></g></g>
+ <!-- mez + lamp -->
+ <rect x="360" y="740" width="340" height="26" rx="6" fill="#a8743f"/><rect x="380" y="766" width="16" height="130" fill="#7a4a22"/><rect x="664" y="766" width="16" height="130" fill="#7a4a22"/>
+ <g><rect x="600" y="726" width="60" height="14" rx="4" fill="#455a64"/><path d="M630 726 L600 640" stroke="#455a64" stroke-width="8"/><path d="M570 650 l50 -30 l26 40z" fill="#ffca28"/><ellipse cx="600" cy="700" rx="60" ry="30" fill="#fff6c8" opacity=".5"/></g>
+ <g><rect x="420" y="716" width="140" height="24" rx="3" fill="#fff"/><path d="M490 716 v24" stroke="#ccc" stroke-width="2"/><rect x="430" y="700" width="110" height="16" rx="3" fill="#43a047"/></g>
+ <rect y="880" width="720" height="400" fill="url(#s_f)"/>
+ <g stroke="#a67a45" stroke-width="2" opacity=".5"><path d="M0 960 H720 M0 1070 H720 M0 1200 H720"/></g>
+ <ellipse cx="360" cy="1050" rx="320" ry="55" fill="#fff4d6" opacity=".35"/>
+</svg>
+
+<!-- 5. subah ka running track -->
+<svg id="track" viewBox="0 0 720 1280"><defs>
+ <linearGradient id="t_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset=".55" stop-color="#cdeeff"/><stop offset="1" stop-color="#ffe7c2"/></linearGradient>
+ <radialGradient id="t_sun" cx=".5" cy=".46" r=".35"><stop offset="0" stop-color="#fffbe0"/><stop offset=".3" stop-color="#ffe9a0" stop-opacity=".8"/><stop offset="1" stop-color="#ffe9a0" stop-opacity="0"/></radialGradient>
+ <linearGradient id="t_tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2674a"/><stop offset="1" stop-color="#c84a2f"/></linearGradient>
+ <linearGradient id="t_g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd16f"/><stop offset="1" stop-color="#4f9e3e"/></linearGradient>
+</defs>
+ <rect width="720" height="1280" fill="url(#t_s)"/><rect width="720" height="1280" fill="url(#t_sun)"/><circle cx="360" cy="600" r="60" fill="#fff6d0"/>
+ <g fill="#fff" opacity=".9"><ellipse cx="150" cy="200" rx="80" ry="24"/><ellipse cx="200" cy="182" rx="46" ry="26"/><ellipse cx="560" cy="260" rx="70" ry="20"/></g>
+ <path d="M0 640 Q180 600 360 630 T720 610 V700 H0z" fill="#7cb86a"/>
+ <g fill="#5b9e4b"><circle cx="70" cy="600" r="60"/><circle cx="140" cy="620" r="40"/><circle cx="640" cy="590" r="64"/><circle cx="580" cy="620" r="40"/></g>
+ <g><rect x="470" y="580" width="90" height="70" fill="#c1442f"/><polygon points="462,584 515,552 568,584" fill="#8e2a1a"/><rect x="505" y="615" width="20" height="35" fill="#5a2a14"/></g>
+ <rect y="680" width="720" height="600" fill="url(#t_g)"/>
+ <!-- track perspective -->
+ <path d="M270 680 L450 680 L900 1280 L-180 1280z" fill="url(#t_tr)"/>
+ <g stroke="#fff" stroke-width="5" opacity=".9"><path d="M330 680 L150 1280"/><path d="M390 680 L570 1280"/><path d="M270 680 L-180 1280"/><path d="M450 680 L900 1280"/></g>
+ <g stroke="#fff" stroke-width="3" opacity=".55" stroke-dasharray="18 22"><path d="M360 680 L360 1280"/></g>
+ <!-- finish banner -->
+ <g><rect x="262" y="560" width="8" height="122" fill="#fff"/><rect x="450" y="560" width="8" height="122" fill="#fff"/>
+  <rect x="262" y="560" width="196" height="40" rx="6" fill="#c62828"/><text x="360" y="590" text-anchor="middle" font-size="26" fill="#fff">लक्ष्य 🏁</text>
+  <path d="M270 682 H450" stroke="#fff" stroke-width="6"/><g fill="#222"><rect x="270" y="676" width="18" height="6"/><rect x="306" y="676" width="18" height="6"/><rect x="342" y="676" width="18" height="6"/><rect x="378" y="676" width="18" height="6"/><rect x="414" y="676" width="18" height="6"/></g></g>
+ <ellipse cx="360" cy="1060" rx="320" ry="55" fill="#fff8e1" opacity=".3"/>
+</svg>
+</body></html>
