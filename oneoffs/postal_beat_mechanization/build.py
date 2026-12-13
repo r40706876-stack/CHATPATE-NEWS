@@ -24,6 +24,8 @@ def plan(lines, total):
         sev=w("save", "सेव", 0, .15), bhejo=w("save", "भेजो", 0, .4), aadesh=w("save", "आदेश", 1, .9),
         q1=w("qs", "पेट्रोल", 0, .25), q2=w("qs", "टारगेट", 0, .55), q3=w("qs", "BPM", 0, .8),
         nxt=s("next"), follow=w("next", "फ़ॉलो", 0, .7), course=s("course"),
+        guide=w("course", "गाइड", 0, .1), pari=w("course", "परिभाषाएँ", 0, .18), niyam=w("course", "नियम…", 0, .25),
+        chitro=w("course", "चित्रों", 0, .35), site=w("course", "postaledge.in", 0, .65), demo=w("course", "डेमो", 0, .9),
     )
     # background kram: (samay, naam, transition)
     bgs = [[0, "bo_counter", "cut"], [ev["ruk"] + .45, "office", "slide"], [s("money") - .05, "village", "slide"],
@@ -56,7 +58,7 @@ def plan(lines, total):
     sfx += [["whoosh", s("docs") - .05], ["tick", ev["dl"]], ["tick", ev["rc"]], ["tick", ev["bima"]], ["page", ev["reg"]],
             ["clank", ev["bhule"]], ["whoosh", s("save") - .05], ["pop", ev["sev"]], ["swoosh", ev["bhejo"]], ["send", ev["aadesh"]],
             ["whoosh", s("qs") - .05], ["pop", ev["q1"]], ["pop", ev["q2"]], ["pop", ev["q3"]], ["whoosh", ev["nxt"]], ["ding", ev["follow"]],
-            ["whoosh", ev["course"] - .1], ["pop", ev["course"] + .6]]
+            ["whoosh", ev["course"] - .1], ["pop", ev["guide"]], ["pop", ev["pari"]], ["pop", ev["chitro"]], ["coin", ev["site"]], ["pop", ev["demo"]]]
     return dict(ev=ev, bgs=bgs, cam=cam, shakes=shakes, gk=gk, bk=bk, sfx=sfx)
 
 def interp(keys, t):
@@ -141,7 +143,7 @@ def main():
     clip_frames = 0
     if a.clip:
         cd = out / "clip"; shutil.rmtree(cd, True); cd.mkdir()
-        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "6.5", "-i", a.clip, "-vf", "fps=15,scale=-2:820",
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "13", "-i", a.clip, "-vf", "fps=15,scale=-2:820",
                         "-q:v", "3", str(cd / "%04d.jpg")], check=True)
         fs = sorted(cd.glob("*.jpg"))
         for i, f in enumerate(fs): f.rename(cd / f"{i:04d}.jpg")
@@ -156,7 +158,7 @@ def main():
         print("PEEK done", round(total, 2)); return
     clip_audio = None
     if a.clip:
-        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "6.5", "-i", a.clip, "-vn", "-ac", "1",
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", "13", "-i", a.clip, "-vn", "-ac", "1",
                               "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True).stdout
         if raw: clip_audio = (P["ev"]["course"] - .05, np.frombuffer(raw, dtype="<f4") * .14)
     pcm = (mix(total, audio + ([clip_audio] if clip_audio else []), P["sfx"]) * 32767).astype("<i2")
