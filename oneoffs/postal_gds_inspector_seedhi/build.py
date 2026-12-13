@@ -204,6 +204,8 @@ def puppets(core, lines, P, mouths, total, out):
             im.save(out / who / f"{f:04d}.png", compress_level=1)
     return n
 
+GAIN = {"whoosh": .10, "swoosh": .08}   # pehle bahut tez tha (awaaz se ~11 dB upar) - ab awaaz se ~12 dB neeche
+
 def synth(kind, rng):
     sr = RATE
     def env(n, a=.002, r=.1):
@@ -213,33 +215,33 @@ def synth(kind, rng):
         n = int(.7 * sr); t = np.arange(n) / sr
         body = np.sin(2 * np.pi * (70 - 30 * t) * t) * np.exp(-t / .22)
         crack = noise(n) * np.exp(-t / .03) * .7
-        return .95 * (body + crack)
+        return .24 * (body + crack)
     if kind in ("whoosh", "swoosh"):
         n = int((.38 if kind == "whoosh" else .3) * sr); t = np.arange(n) / sr
         w = noise(n); from scipy.signal import lfilter
         out = np.zeros(n); y = 0.0
-        a = np.linspace(.02, .35, n) if kind == "whoosh" else np.linspace(.35, .05, n)
+        a = np.linspace(.015, .11, n) if kind == "whoosh" else np.linspace(.11, .02, n)
         for i in range(n):
             y = y + a[i] * (w[i] - y); out[i] = y
-        return out * np.sin(np.pi * t / t[-1]) ** 2 * 2.2
+        return out * np.sin(np.pi * t / t[-1]) ** 2 * 2.2 * GAIN[kind]
     if kind == "pop":
         n = int(.09 * sr); t = np.arange(n) / sr
-        return np.sin(2 * np.pi * (900 - 4000 * t) * t) * np.exp(-t / .025) * .55
+        return np.sin(2 * np.pi * (900 - 4000 * t) * t) * np.exp(-t / .025) * .28
     if kind == "hop":
         n = int(.18 * sr); t = np.arange(n) / sr
         return np.sin(2 * np.pi * (300 + 900 * t / .18) * t) * np.exp(-t / .07) * .35
     if kind == "land":
         n = int(.16 * sr); t = np.arange(n) / sr
-        return (np.sin(2 * np.pi * 110 * t) * np.exp(-t / .05) + noise(n) * np.exp(-t / .015) * .3) * .55
+        return (np.sin(2 * np.pi * 110 * t) * np.exp(-t / .05) + noise(n) * np.exp(-t / .015) * .3) * .25
     if kind == "tick":
         n = int(.12 * sr); t = np.arange(n) / sr
         return (np.sin(2 * np.pi * 1700 * t) + .5 * np.sin(2 * np.pi * 2550 * t)) * np.exp(-t / .03) * .3
     if kind == "stamp":
         n = int(.35 * sr); t = np.arange(n) / sr
-        return (np.sin(2 * np.pi * 95 * t) * np.exp(-t / .08) + noise(n) * np.exp(-t / .02) * .8) * .9
+        return (np.sin(2 * np.pi * 95 * t) * np.exp(-t / .08) + noise(n) * np.exp(-t / .02) * .8) * .27
     if kind == "scratch":
         n = int(.22 * sr); t = np.arange(n) / sr
-        return noise(n) * (0.5 + .5 * np.sin(2 * np.pi * 38 * t)) * np.exp(-t / .1) * .35
+        return noise(n) * (0.5 + .5 * np.sin(2 * np.pi * 38 * t)) * np.exp(-t / .1) * .09
     if kind in ("ding", "shimmer"):
         n = int((.9 if kind == "ding" else 1.1) * sr); t = np.arange(n) / sr
         fs = [1320, 1980, 2640] if kind == "ding" else [2093, 2637, 3136, 4186]
@@ -256,7 +258,7 @@ def synth(kind, rng):
         return out * .28
     if kind == "clank":
         n = int(.5 * sr); t = np.arange(n) / sr
-        return (np.sin(2 * np.pi * 420 * t) + .6 * np.sin(2 * np.pi * 1130 * t)) * np.exp(-t / .12) * .4 + noise(n) * np.exp(-t / .01) * .3
+        return (np.sin(2 * np.pi * 420 * t) + .6 * np.sin(2 * np.pi * 1130 * t)) * np.exp(-t / .12) * .16 + noise(n) * np.exp(-t / .01) * .08
     if kind == "unlock":
         n = int(.25 * sr); t = np.arange(n) / sr
         a = np.sin(2 * np.pi * 2900 * t) * np.exp(-t / .01)
