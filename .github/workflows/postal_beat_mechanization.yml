@@ -1,0 +1,86 @@
+name: Postal Edge Beat Mechanization reel - Golu + Dakia Bhaiya locked voices
+on:
+  push:
+    branches: ['preview/postal-beat-mechanization-20261213']
+    paths: ['.github/workflows/postal_beat_mechanization.yml', 'oneoffs/postal_beat_mechanization/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: postal-beat-mechanization
+  cancel-in-progress: true
+jobs:
+  reel:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: production}
+      - uses: actions/checkout@v4
+        with: {ref: preview/postal-recruitment-draft-20261120, path: reference, persist-credentials: false, sparse-checkout: oneoffs/postal_recruitment_action_cut}
+      - uses: actions/checkout@v4
+        with: {ref: preview/postal-recruitment-draft-20261120, path: reference2, persist-credentials: false, sparse-checkout: oneoffs/postal_recruitment_two_voices}
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Tools + Hindi font
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-noto-core fonts-noto-color-emoji
+          python -m pip install -q pillow numpy scipy requests playwright==1.47.0 edge-tts pymupdf pypdf
+          python -m playwright install --with-deps chromium
+      - name: Pichli awaaz + backgrounds (cache) - dobara Gemini/image nahi
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          mkdir -p /tmp/voice-cache /tmp/bg
+          for n in Postal_Beat_Voices:/tmp/voice-cache Postal_Beat_BGs:/tmp/bg; do
+            name=${n%%:*}; dir=${n#*:}
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name&per_page=1" --jq '.artifacts[0].id // empty')
+            if [ -n "$id" ]; then gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > /tmp/a.zip && unzip -o -q /tmp/a.zip -d "$dir"; else echo "$name cache nahi"; fi
+          done
+      - name: Scene backgrounds (muft FLUX, na bane to post-office photo)
+        run: python -u production/oneoffs/postal_beat_mechanization/bg_fetch.py /tmp/bg reference/oneoffs/postal_recruitment_action_cut
+      - uses: actions/upload-artifact@v4
+        with: {name: Postal_Beat_BGs, path: /tmp/bg/, if-no-files-found: warn}
+      - name: Golu + Dakia Bhaiya ki approved Gemini awaaz (koi fallback nahi)
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python - <<'PY'
+          import json; c=json.load(open('brand_config.json'))['character_voices']
+          assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
+          PY
+          ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/postal_beat_mechanization/record.py "$ref" bhaiya /tmp/bm-voice /tmp/voice-cache
+          python -u ../production/oneoffs/postal_beat_mechanization/record.py "$ref" golu /tmp/bm-voice /tmp/voice-cache
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: Postal_Beat_Voices, path: /tmp/bm-voice/, if-no-files-found: warn}
+      - name: Clause 16 class ki jhalak
+        working-directory: core
+        run: |
+          C16=34afba45feaad2df249c15c587f957fc78b7b595
+          git fetch -q --depth=1 origin $C16
+          git show $C16:clause16_premium.mp4 > /tmp/class.mp4
+      - name: Animation + camera + SFX + awaaz -> final reel
+        run: |
+          cd production/oneoffs/postal_beat_mechanization
+          python -u build.py --core "$GITHUB_WORKSPACE/core" --out /tmp/bm-out --bgdir /tmp/bg --voices /tmp/bm-voice --clip /tmp/class.mp4 --clip-start 36.5
+          ffmpeg -v error -y -i /tmp/bm-out/Beat_Mechanization_ka_sach.mp4 -vf "fps=1,scale=216:384,tile=8x6" -frames:v 1 /tmp/bm-out/contact.jpg
+      - name: Video branch par (preview/postal-beat-mechanization-out)
+        run: |
+          mkdir -p /tmp/pub && cp /tmp/bm-out/Beat_Mechanization_ka_sach.mp4 /tmp/bm-out/contact.jpg /tmp/bm-out/timeline.json /tmp/pub/ && cp /tmp/bg/*.jpg /tmp/pub/
+          cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "Beat mechanization reel (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/postal-beat-mechanization-out

@@ -1,0 +1,297 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Deva;src:local("Noto Sans Devanagari Bold"),local("NotoSansDevanagari-Bold"),local("FreeSansBold");font-weight:700 900}
+@font-face{font-family:Deva;src:local("Noto Sans Devanagari"),local("NotoSansDevanagari-Regular"),local("FreeSans");font-weight:400 600}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:540px;height:960px;overflow:hidden;background:#120b07}
+body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;color:#2b1a12}
+.abs{position:absolute}
+#cam{position:absolute;inset:0;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:540px;height:960px;transform-origin:0 0}
+.bg{position:absolute;left:-40px;top:-60px;width:620px;height:1080px;object-fit:cover;opacity:0;filter:saturate(1.05)}
+#shade{position:absolute;left:-40px;top:-60px;width:620px;height:1080px;background:linear-gradient(180deg,#0000 40%,#120b0766 72%,#120b07cc 100%)}
+#floorGlow{position:absolute;left:0;right:0;top:700px;height:90px;background:radial-gradient(ellipse 60% 50% at 50% 50%,#0006,#0000 70%)}
+.pup{position:absolute;transform-origin:50% 92%}
+.shadow{position:absolute;height:18px;border-radius:50%;background:radial-gradient(#0009,#0000 70%)}
+/* hook props */
+.plate{position:absolute;width:72px;height:36px;border-radius:7px;background:linear-gradient(#f7ead1,#e3cfa6);border:3px solid #7a4a22;box-shadow:0 6px 10px #0008;
+ font:900 16px/30px "Noto Sans",FreeSans,sans-serif;color:#5a2a05;text-align:center}
+.hold{position:absolute;left:-10px;top:-12px;width:92px;height:54px;border:4px solid #d32b22;border-radius:9px;color:#d32b22;background:#fff2ef66;
+ font:900 22px/46px "Noto Sans",FreeSans,sans-serif;letter-spacing:2px;text-align:center;transform:rotate(-12deg) scale(0);opacity:0}
+#counter{position:absolute;left:-40px;right:-40px;top:668px;height:150px;background:linear-gradient(#8a5a2f,#5e3a1c);box-shadow:0 -6px 0 #b07a44,0 -10px 18px #0007}
+#phone{position:absolute;width:64px;height:118px;border-radius:12px;background:#111;border:3px solid #333;box-shadow:0 0 26px #ff3b30aa;transform-origin:50% 80%}
+#phone .scr{position:absolute;inset:6px;border-radius:7px;background:linear-gradient(#ff5a4f,#b3140b)}
+#phone .n{position:absolute;left:8px;right:8px;top:12px;height:10px;border-radius:3px;background:#fff9}
+#phone .n2{top:28px}#phone .n3{top:44px}
+#notif{position:absolute;left:24px;right:84px;top:196px;border-radius:16px;background:#fff;box-shadow:0 14px 30px #000c;padding:10px 12px 9px;display:flex;gap:10px;align-items:center;transform-origin:50% 0}
+#notif .ic{flex:none;width:38px;height:38px;border-radius:10px;background:#25d366;display:grid;place-items:center;font:900 20px/1 sans-serif;color:#fff}
+#notif .t{font:800 13px/1.2 Deva,sans-serif;color:#666}#notif .m{font:900 18px/1.25 Deva,sans-serif;color:#111}
+#notif .m b{color:#d32b22}
+#badge{position:absolute;right:-8px;top:-10px;min-width:40px;height:30px;border-radius:15px;background:#d32b22;color:#fff;font:900 17px/30px "Noto Sans",sans-serif;text-align:center;padding:0 6px;border:2px solid #fff}
+/* UI */
+#ui{position:absolute;inset:0;pointer-events:none}
+#topbar{position:absolute;top:62px;left:20px;right:20px;height:30px;border-radius:10px;background:#fff6e8e8;display:flex;justify-content:space-between;align-items:center;padding:0 12px;
+ font:800 12px "Noto Sans",FreeSans,sans-serif;color:#7a1b18;letter-spacing:.6px;box-shadow:0 3px 10px #0005}
+#topbar b{color:#3b2a20;font-weight:700;letter-spacing:0}
+#head{position:absolute;top:104px;left:20px;right:20px;text-align:center;border-radius:16px;background:linear-gradient(#2a1410f2,#1a0b08f2);border:2px solid #e34b3c;padding:10px 8px 8px;
+ font:900 34px/1.12 Deva,sans-serif;color:#fff;box-shadow:0 10px 28px #000a;transform-origin:50% 0}
+#head em{font-style:normal;color:#ff5a4a}
+#ask{position:absolute;left:30px;right:30px;top:112px;text-align:center;border-radius:14px;background:#ffe38a;padding:10px 8px 8px;font:900 24px/1.2 Deva,sans-serif;color:#3b0d0a;box-shadow:0 10px 24px #000b;opacity:0}
+.card{position:absolute;border-radius:18px;background:#fff8ec;box-shadow:0 14px 30px #000b;border:2px solid #e9c98c;padding:12px 14px 11px;opacity:0;transform-origin:50% 50%}
+.card .k{font:800 14px/1.2 Deva,sans-serif;color:#8a5a2b}
+.card .h{font:900 26px/1.12 Deva,"Noto Sans",sans-serif;color:#7a1b18;margin-top:3px}
+.stampR{display:inline-block;border:3px solid #d32b22;border-radius:8px;color:#d32b22;font:900 17px/1 Deva,"Noto Sans",sans-serif;padding:5px 8px 3px;transform:rotate(-8deg)}
+#paper{left:26px;top:112px;width:250px;background:#fffdf6;border-color:#d8c8a4}
+#paper .lines div{height:7px;border-radius:4px;background:#e6dccb;margin-top:7px}
+#paper .seal{position:absolute;right:12px;bottom:12px;width:62px;height:62px;border-radius:50%;border:3px solid #b3261e;color:#b3261e;font:900 11px/1.1 Deva,sans-serif;display:grid;place-items:center;text-align:center;transform:rotate(-14deg)}
+#mag{position:absolute;width:92px;height:92px;border-radius:50%;border:8px solid #4a3426;background:#ffffff33;box-shadow:0 8px 18px #0008;opacity:0}
+#mag::after{content:"";position:absolute;right:-30px;bottom:-26px;width:44px;height:12px;border-radius:6px;background:#4a3426;transform:rotate(45deg)}
+#flow{position:absolute;left:20px;right:84px;top:356px;display:flex;align-items:center;gap:6px;justify-content:center}
+.chip{font:900 17px/1 Deva,sans-serif;color:#fff;background:#2f6fb0;border-radius:11px;padding:9px 10px 7px;box-shadow:0 8px 16px #0009;opacity:0;transform:scale(.4)}
+.chip.lock{background:#7a1b18}
+.arr{font:900 22px/1 sans-serif;color:#ffe38a;text-shadow:0 2px 0 #000;opacity:0}
+#trcaC{left:40px;right:100px;top:150px;text-align:center}
+#trcaC .h{font-size:34px}
+#trcaC .x{display:inline-block;margin-top:8px;border:4px solid #d32b22;border-radius:12px;color:#d32b22;font:900 22px/1.2 Deva,sans-serif;padding:8px 12px 5px;transform:rotate(-6deg) scale(0)}
+/* money */
+#bike{position:absolute;width:150px;height:96px}
+#kmC{right:84px;top:112px;width:170px;text-align:center;background:#1b1b1f;border-color:#3a3a40}
+#kmC .k{color:#9aa}#kmC .v{font:900 40px/1 "Noto Sans",monospace;color:#7CFC9A;letter-spacing:2px;margin-top:4px}
+#wallet{position:absolute;left:26px;top:112px;width:170px;height:118px;border-radius:18px;background:linear-gradient(#8b5a2b,#6a3f1a);border:3px solid #c99a5a;box-shadow:0 12px 24px #000b;opacity:0}
+#wallet .lbl{position:absolute;left:0;right:0;bottom:8px;text-align:center;font:900 15px/1.1 Deva,sans-serif;color:#ffe38a}
+#wallet .fill{position:absolute;left:14px;right:14px;bottom:34px;height:0;border-radius:8px;background:repeating-linear-gradient(90deg,#f2c14e 0 14px,#d99a1a 14px 17px)}
+.coin{position:absolute;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c2,#f2c14e 45%,#b9810f);border:2px solid #8a5d06;
+ font:900 13px/24px "Noto Sans",sans-serif;color:#6a4204;text-align:center;opacity:0}
+#cal{position:absolute;left:204px;top:116px;width:96px;height:106px;border-radius:12px;background:#fff;box-shadow:0 10px 20px #000a;overflow:hidden;opacity:0}
+#cal .top{height:28px;background:#d32b22;color:#fff;font:900 13px/28px Deva,sans-serif;text-align:center}
+#cal .d{font:900 40px/66px "Noto Sans",sans-serif;color:#2b1a12;text-align:center}
+#c98{left:24px;top:250px;width:300px}
+#cPet{left:24px;top:250px;width:300px}
+.big{font:900 40px/1 "Noto Sans",Deva,sans-serif;color:#1f8a4c;margin-top:6px}
+.small{font:800 13px/1.25 Deva,sans-serif;color:#7d6a58;margin-top:5px}
+#total{left:24px;right:84px;top:396px;text-align:center;background:linear-gradient(#fff3c2,#f2c94c);border-color:#fff}
+#total .big{color:#5a2a05}
+/* docs */
+#docs{position:absolute;left:24px;right:84px;top:112px;display:flex;gap:10px}
+.doc{flex:1;height:110px;border-radius:14px;background:#fff8ec;box-shadow:0 12px 24px #000b;border:2px solid #e9c98c;text-align:center;padding-top:12px;opacity:0;position:relative}
+.doc .i{font:900 30px/1 sans-serif}.doc .n{font:900 22px/1.3 "Noto Sans",Deva,sans-serif;color:#7a1b18;margin-top:6px}
+.doc .tk{position:absolute;right:-8px;top:-10px;width:34px;height:34px;border-radius:50%;background:#2f9e57;color:#fff;font:900 20px/34px sans-serif;transform:scale(0)}
+#reg{position:absolute;left:24px;right:84px;top:240px;border-radius:14px;background:#fffdf6;box-shadow:0 12px 24px #000b;border:2px solid #d8c8a4;padding:10px 12px;opacity:0}
+#reg .t{font:900 16px/1.2 Deva,sans-serif;color:#7a1b18;margin-bottom:6px}
+#reg .row{display:flex;gap:6px}
+.day{flex:1;height:44px;border-radius:8px;background:#e9f6ec;border:2px solid #9fd1ad;font:900 12px/1.1 "Noto Sans",Deva,sans-serif;color:#2f6b3f;text-align:center;padding-top:6px}
+.day b{display:block;font-size:15px}
+.day.miss{background:#fff;border-color:#ddd;color:#aaa}
+.day.bad{background:#ffe2dc;border-color:#d32b22;color:#d32b22}
+/* save */
+#sum{left:20px;width:296px;top:108px;padding:10px 12px}
+#sum .h{font-size:19px;display:flex;align-items:center;gap:8px}
+#sum .h i{display:inline-block;width:20px;height:26px;background:#7a1b18;clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%)}
+.tr{display:flex;justify-content:space-between;font:800 14px/1.2 Deva,"Noto Sans",sans-serif;color:#2b1a12;padding:6px 2px 4px;border-bottom:1px dashed #e2cfae;opacity:0}
+.tr b{color:#7a1b18;font-weight:900}
+#share{position:absolute;left:20px;width:296px;top:362px;border-radius:12px;background:#0b6b5f;color:#fff;padding:10px;text-align:center;font:900 17px/1 Deva,sans-serif;box-shadow:0 8px 18px #0009;opacity:0}
+#cmt{position:absolute;left:20px;width:296px;top:418px;border-radius:16px;background:#fff;padding:9px 12px 8px;box-shadow:0 8px 18px #0009;opacity:0;display:flex;gap:8px;align-items:center}
+#cmt .av{width:28px;height:28px;border-radius:50%;background:#bfe4fe;border:2px solid #6ba1cb}
+#cmt .tx{font:900 18px/1 Deva,sans-serif;color:#111}
+/* qs */
+.q{position:absolute;right:84px;width:250px;border-radius:18px 18px 4px 18px;background:#fff;box-shadow:0 12px 24px #000b;padding:10px 12px 8px;font:900 18px/1.25 Deva,sans-serif;color:#2b1a12;opacity:0;transform-origin:100% 100%}
+.q span{color:#d32b22}
+#nextC{left:30px;right:90px;top:112px;text-align:center;background:linear-gradient(#2a1410,#1a0b08);border-color:#ffe38a}
+#nextC .k{color:#ffe38a;font-size:16px}#nextC .h{color:#fff;font-size:24px}
+#follow{display:inline-block;margin-top:10px;background:#0095f6;color:#fff;border-radius:10px;padding:9px 22px 7px;font:900 20px/1 "Noto Sans",Deva,sans-serif}
+/* subtitles: Instagram ke naam ke theek upar */
+#sub{position:absolute;left:20px;right:84px;top:752px;text-align:center;opacity:0}
+#sub .who{display:table;margin:0 auto -4px;font:800 12px/1 Deva,sans-serif;color:#fff;background:#a3302a;border-radius:7px;padding:5px 9px 3px;position:relative;z-index:2}
+#sub .t{display:inline-block;max-width:100%;background:#fff8ecf2;border-radius:14px;padding:8px 12px 6px;font:900 25px/1.25 Deva,sans-serif;color:#2b1a12;box-shadow:0 8px 20px #0008;white-space:nowrap}
+#sub .t span{display:inline-block;padding:0 3px;margin:0 1px;border-radius:7px}
+#sub .t span.k{color:#b3261e}
+#sub .t span.on{background:linear-gradient(#ffe38a,#f2c14e);color:#3b0d0a;box-shadow:0 2px 0 #c98d1f}
+/* course */
+#course{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#1d2c55,#0c1430 70%)}
+#course .chipc{position:absolute;top:100px;left:0;right:0;margin:auto;width:max-content;font:900 15px/1 Deva,sans-serif;color:#5a2a05;background:#ffe38a;border-radius:10px;padding:8px 12px 6px}
+#clip{position:absolute;left:12px;right:12px;top:134px;height:410px;border-radius:18px;overflow:hidden;background:#0d1727;border:3px solid #ffe38a;box-shadow:0 18px 40px #000d}
+#clip img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%)}
+#bh2{position:absolute;width:270px;left:-24px;top:540px}
+#course .howto{position:absolute;left:236px;right:86px;top:566px;border-radius:14px;background:#fff8ec;padding:10px 12px 8px;font:800 15px/1.25 Deva,sans-serif;box-shadow:0 10px 22px #000b}
+#course .howto b{display:block;font:900 21px/1.15 Deva,sans-serif;color:#7a1b18}
+#course .demo{position:absolute;left:236px;right:86px;top:654px;border-radius:14px;background:#ffe38a;padding:9px 10px;text-align:center;font:900 23px/1 "Noto Sans",FreeSans,sans-serif;color:#5a2a05;box-shadow:0 10px 22px #000b}
+#course .demo small{display:block;font:800 13px/1.2 Deva,sans-serif;color:#7a1b18;margin-bottom:5px}
+#flash{position:absolute;inset:0;background:#fff;opacity:0}
+.brow{position:absolute;height:6px;border-radius:3px;background:#253049;opacity:0;transform-origin:50% 50%}
+.tear{position:absolute;width:12px;height:16px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#e9fbff,#5fc4ff 55%,#2b8fd6);opacity:0}
+.hot{box-shadow:0 0 0 3px #ffd54a,0 0 26px 6px #ffd54acc!important}
+#grade{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;opacity:0;background:#7f9ab8}
+</style></head><body>
+<div id="cam"><div id="stage">
+ <img class="bg" id="bg_bo_counter" src="bg_bo_counter.jpg"><img class="bg" id="bg_office" src="bg_office.jpg"><img class="bg" id="bg_village" src="bg_village.jpg">
+ <img class="bg" id="bg_repair" src="bg_repair.jpg"><img class="bg" id="bg_petrol" src="bg_petrol.jpg"><img class="bg" id="bg_desk" src="bg_desk.jpg">
+ <img class="bg" id="bg_verandah" src="bg_verandah.jpg"><img class="bg" id="bg_sunset" src="bg_sunset.jpg">
+ <div id="shade"></div><div id="floorGlow"></div>
+ <svg id="bike" viewBox="0 0 150 96"><g stroke="#222" stroke-width="5" fill="#fff"><circle cx="30" cy="72" r="19"/><circle cx="120" cy="72" r="19"/></g>
+  <circle cx="30" cy="72" r="6" fill="#555"/><circle cx="120" cy="72" r="6" fill="#555"/>
+  <path d="M30 72 L62 44 H104 L120 72" stroke="#b3261e" stroke-width="9" fill="none" stroke-linejoin="round"/>
+  <path d="M58 40 h40 q8 0 8 10 v8 h-56z" fill="#d32b22"/><rect x="84" y="20" width="34" height="24" rx="5" fill="#d32b22" stroke="#7a1b18" stroke-width="3"/>
+  <path d="M90 32 q8-6 16 0" stroke="#ffd54a" stroke-width="3" fill="none"/><path d="M118 40 l14 -18" stroke="#222" stroke-width="6" stroke-linecap="round"/></svg>
+ <div id="shG" class="shadow"></div><img class="pup" id="golu"><div id="shB" class="shadow"></div><img class="pup" id="bhaiya">
+ <div class="brow" id="b0"></div><div class="brow" id="b1"></div><div class="tear" id="t0"></div><div class="tear" id="t1"></div><div class="tear" id="t2"></div><div class="tear" id="t3"></div>
+ <div id="counter"></div>
+ <div class="plate" id="p0">ABPM<div class="hold">HOLD</div></div><div class="plate" id="p1">ABPM<div class="hold">HOLD</div></div>
+ <div class="plate" id="p2">ABPM<div class="hold">HOLD</div></div><div class="plate" id="p3">ABPM<div class="hold">HOLD</div></div>
+ <div id="phone"><div class="scr"><div class="n"></div><div class="n n2"></div><div class="n n3"></div></div><div id="badge">1</div></div>
+</div><div id="grade"></div></div>
+<div id="ui">
+ <div id="head">मेरी <em>ABPM पोस्ट</em>… <em>HOLD</em> पर? 😰</div>
+ <div id="notif"><div class="ic">✆</div><div><div class="t">GDS साथी ग्रुप · अभी</div><div class="m">🚨 बीट मैकेनाइजेशन: <b>ABPM पोस्ट HOLD!!</b></div></div></div>
+ <div id="ask">आदेश में असल में क्या लिखा है? 👇</div>
+ <div class="card" id="paper"><div class="k">डाक विभाग का आदेश</div><div class="h" style="font-size:20px">40-29/2026-Plg</div><div class="k" style="color:#2b1a12">3 सितंबर 2026 · बीट मैकेनाइजेशन</div>
+  <div class="lines"><div style="width:90%"></div><div style="width:76%"></div><div style="width:84%"></div><div style="width:60%"></div></div><div class="seal">डाक<br>विभाग</div></div>
+ <div id="mag"></div>
+ <div id="flow"><div class="chip" id="f0">सब-डिवीज़न</div><div class="arr" id="a0">➜</div><div class="chip" id="f1">डिवीज़न</div><div class="arr" id="a1">➜</div><div class="chip lock" id="f2">🔒 होल्ड</div></div>
+ <div class="card" id="trcaC"><div class="k">ABPM की TRCA की सुरक्षा?</div><div class="h">TRCA 🛡️</div><div class="x" id="trX">आदेश में ज़िक्र नहीं!</div></div>
+ <div id="wallet"><div class="fill" id="wfill"></div><div class="lbl">आपका पैसा 💰</div></div>
+ <div id="cal"><div class="top">हर महीने</div><div class="d" id="cald">1</div></div>
+ <div id="coins"></div>
+ <div class="card" id="kmC"><div class="k">आज चली गाड़ी</div><div class="v" id="kmv">00 km</div></div>
+ <div class="card" id="c98"><div class="k">🔧 गाड़ी की देखभाल</div><div class="big">₹0.98 <span style="font-size:20px;color:#2b1a12">/ km</span></div><div class="small">हर किलोमीटर पर, अलग से</div></div>
+ <div class="card" id="cPet"><div class="k">⛽ पेट्रोल का खर्चा</div><div class="big" style="font-size:30px">पेट्रोल का दाम ÷ 40</div><div class="small">बाइक का एवरेज 40 km/लीटर माना जाता है</div></div>
+ <div class="card" id="total"><div class="k" style="color:#5a2a05">हर km पर लगभग</div><div class="big">₹3.48</div><div class="small" style="color:#5a2a05">उदाहरण: पेट्रोल ₹100/लीटर · भुगतान हर महीने</div></div>
+ <div id="docs"><div class="doc" id="d0"><div class="i">🪪</div><div class="n">DL</div><div class="tk">✓</div></div><div class="doc" id="d1"><div class="i">📄</div><div class="n">RC</div><div class="tk">✓</div></div><div class="doc" id="d2"><div class="i">🛡️</div><div class="n">बीमा</div><div class="tk">✓</div></div></div>
+ <div id="reg"><div class="t">📒 रोज़ की मीटर रीडिंग</div><div class="row">
+  <div class="day"><b>सोम</b>✓</div><div class="day"><b>मंगल</b>✓</div><div class="day"><b>बुध</b>✓</div><div class="day miss" id="dayx"><b>गुरु</b>—</div><div class="day"><b>शुक्र</b>✓</div></div></div>
+ <div class="card" id="sum"><div class="h"><i></i>बीट मैकेनाइजेशन: पूरा हिसाब</div>
+  <div class="tr"><span>🔧 देखभाल</span><b>₹0.98/km</b></div><div class="tr"><span>⛽ पेट्रोल</span><b>दाम ÷ 40 /km</b></div>
+  <div class="tr"><span>📅 भुगतान</span><b>हर महीने</b></div><div class="tr"><span>📄 ज़रूरी</span><b>DL · RC · बीमा</b></div>
+  <div class="tr"><span>📒 रोज़</span><b>मीटर रीडिंग रजिस्टर में</b></div><div class="tr"><span>🛣️ सीमा</span><b>70 km/4 घं · 90 km/5 घं</b></div></div>
+ <div id="share">📤 हर ABPM साथी को भेजो</div>
+ <div id="cmt"><div class="av"></div><div class="tx">आदेश</div></div>
+ <div class="q" id="q0" style="top:112px">⛽ रोज़ की बीट पर <span>पेट्रोल के कितने रुपये?</span></div>
+ <div class="q" id="q1" style="top:196px">🎯 डाक के अलावा <span>टारगेट भी?</span></div>
+ <div class="q" id="q2" style="top:280px">🏤 <span>BPM पर</span> क्या बोझ?</div>
+ <div class="card" id="nextC"><div class="k">अगली वीडियो में</div><div class="h">तीनों सवालों का सच</div><div id="follow">+ फ़ॉलो</div></div>
+ <div id="course"><div class="chipc">Postal Edge वीडियो कोर्स · क्लॉज़ 16</div>
+  <div id="clip"><img id="clipimg"></div><img class="pup" id="bh2">
+  <div class="howto"><b>ऐसे पढ़ाते हैं</b>हर नियम चित्रों से</div><div class="demo"><small>पूरा डेमो देखो</small>postaledge.in</div></div>
+ <div id="topbar"><span>POSTAL EDGE</span><b>postaledge.in</b></div>
+ <div id="sub"><div class="who" id="who">गोलू</div><div class="t" id="subt"></div></div>
+ <div id="flash"></div>
+</div>
+<script>
+const D=__DATA__; window.TOTAL=D.total; const V=D.ev;
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), sm=x=>{x=cl(x);return x*x*(3-2*x)}, eo=x=>{x=cl(x);return 1-Math.pow(1-x,3)};
+const back=x=>{x=cl(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const ramp=(t,a,b)=>sm((t-a)/(b-a)), pop=(t,t0,d=.35)=>t<t0?0:back((t-t0)/d);
+const C={}; D.lines.forEach(l=>C[l.id]=l); const S=k=>C[k].t, E=k=>C[k].t+C[k].d;
+function interp(K,t){if(t<=K[0][0])return K[0].slice(1);for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){const u=sm((t-a[0])/Math.max(1e-6,b[0]-a[0]));return a.slice(1).map((v,j)=>v+(b[j+1]-v)*u)}}return K[K.length-1].slice(1)}
+function camAt(t){const K=D.cam;if(t<=K[0][0])return K[0].slice(1,5);for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<=b[0]){const r=(t-a[0])/(b[0]-a[0]);const u=b[5]==='whip'?eo(r):sm(r);return [1,2,3,4].map(j=>a[j]+(b[j]-a[j])*u)}}return K[K.length-1].slice(1,5)}
+function shake(t){let s=0;for(const [t0,a,d] of D.shakes){const u=(t-t0)/d;if(u>=0&&u<1)s+=a*(1-u)*(1-u)}return s}
+function vis(id,o,sc=1,tx=0,ty=0,r=0){const e=$(id);e.style.opacity=o;e.style.transform=`translate(${tx}px,${ty}px) scale(${sc}) rotate(${r}deg)`}
+function card(id,t0,t1,dx=0,dy=20){const i=pop(t,t0,.38),o=1-ramp(T,t1-.15,t1+.05);if(T<t0||o<=0){$(id).style.opacity=0;return 0}vis(id,Math.min(1,i)*o,.72+.28*Math.min(1,i),(1-Math.min(1,i))*dx,(1-Math.min(1,i))*dy);return i}
+let T=0, t=0;
+function setImg(img,src){if(img.getAttribute('src')!==src)img.src=src}
+window.seek=function(tt){T=t=tt;
+ // ---- background kram + slide
+ let cur=0;D.bgs.forEach((b,i)=>{if(t>=b[0])cur=i});
+ D.bgs.forEach((b,i)=>{const e=$('bg_'+b[1]);let o=0,x=0;
+   if(i===cur){const u=ramp(t,b[0],b[0]+.35);o=b[2]==='cut'?1:u;x=b[2]==='slide'?(1-eo((t-b[0])/.4))*120:0}
+   else if(i===cur-1){const nb=D.bgs[cur];o=nb[2]==='slide'?1-ramp(t,nb[0]+.1,nb[0]+.4):0;x=-eo((t-nb[0])/.4)*120}
+   e.style.opacity=o;e.style.transform=`translateX(${x}px) scale(${1.04+.04*Math.sin(t*.3+i)})`});
+ const trcaDark=ramp(t,V.trca,V.trca+.3)*(1-ramp(t,E('trca'),E('trca')+.2));
+ $('bg_office').style.filter=`brightness(${1-.35*trcaDark}) saturate(${1-.4*trcaDark})`;
+ // hook: thanda/feeka -> 'faayda' par garam
+ const cold=1-ramp(t,V.faayda-.1,V.faayda+.4);
+ $('grade').style.opacity=.38*cold*(1-ramp(t,V.ruk+.3,V.ruk+.9)*.5);
+ $('cam').style.filter=`saturate(${1-.45*cold*(t<V.ruk?1:.5)})`;
+ // ---- camera
+ let [cx,cy,sc,rot]=camAt(t); const sh=shake(t); if(t<V.ruk){rot+=.8*Math.sin(t*2.3)}
+ const jx=sh*Math.sin(t*91), jy=sh*Math.cos(t*77);
+ // 'ruk' par freeze-punch
+ const fr=t>=V.ruk-.04&&t<V.ruk+.1?1:0; if(fr){sc*=1.04}
+ $('stage').style.transform=`translate(${270+jx}px,${480+jy}px) rotate(${rot}deg) scale(${sc}) translate(${-cx}px,${-cy}px)`;
+ // ---- characters (foot = D.foot)
+ const fi=Math.min(D.nframes-1,Math.floor(t*D.pfps));
+ const [gx,go]=interp(D.gk,t),[bx,bo]=interp(D.bk,t);
+ const place=(id,shid,x,o,w,dir)=>{const e=$(id);setImg(e,dir+'/'+String(fi).padStart(4,'0')+'.png');e.style.width=w+'px';
+   const h=w*520/340,foot=h*480/520;const bob=1+.012*Math.sin(t*5.2+(id==='golu'?0:1.7));
+   e.style.left=(x-w/2)+'px';e.style.top=(D.foot-foot)+'px';e.style.opacity=o;e.style.transform=`scale(${bob})`;
+   const s=$(shid);s.style.left=(x-w*.28)+'px';s.style.width=(w*.56)+'px';s.style.top=(D.foot-10)+'px';s.style.opacity=o*.85};
+ place('golu','shG',gx,go,D.gw,'golu'); place('bhaiya','shB',bx,bo,D.bw,'bhaiya');
+  {const w=D.gw,h=w*520/340,foot=h*480/520,tp=D.foot-foot,left=gx-w/2;const on=1-ramp(t,V.ruk,V.ruk+.3);
+   for(let i=0;i<2;i++){const b=$('b'+i);b.style.opacity=on;b.style.width=(30/340*w)+'px';b.style.left=(left+(i?199:136)/340*w-15/340*w)+'px';b.style.top=(tp+112/520*h)+'px';b.style.transform=`rotate(${i?18:-18}deg)`}
+   for(let i=0;i<4;i++){const e=$('t'+i),per=.85,u=((t+i*.42)%per)/per;e.style.opacity=on*(u<.85?1:0);
+    e.style.left=(left+(i%2?199:136)/340*w-6+(i%2?7:-7))+'px';e.style.top=(tp+150/520*h+6+u*70)+'px'}}
+ // ---- HOOK props
+ const hookOn=t<V.ruk+.35, hk=1-ramp(t,V.ruk+.2,V.ruk+.5);
+ $('counter').style.opacity=hk;
+ const plates=[[gx-4,676],[252,684],[322,688],[392,692]];
+ plates.forEach(([x,y],i)=>{const p=$('p'+i);p.style.left=(x-36)+'px';p.style.top=y+'px';p.style.opacity=hk*(i===0?1:ramp(t,1.0,1.25));
+   const st=i===0?V.slam:V.stamps[i-1]; const h=p.querySelector('.hold'); const u=(t-st)/.16;
+   h.style.opacity=t<st?0:1; h.style.transform=`rotate(-12deg) scale(${t<st?0:(u<1?2.6-1.6*u:1)})`});
+ const ph=$('phone'); ph.style.left=(gx+52)+'px'; ph.style.top=(D.foot-250)+'px';
+ const buzz=t<2.6?Math.sin(t*90)*3*(Math.floor(t*2.2)%2?1:.2):0; ph.style.opacity=hk; ph.style.transform=`rotate(${-12+buzz}deg)`;
+ const cnt=t<V.flood?Math.min(9,1+Math.floor(t*3)):Math.min(99,Math.floor(9+(t-V.flood)*150)); $('badge').textContent=cnt>=99?'99+':cnt;
+ $('badge').style.transform=`scale(${1+.25*Math.max(0,Math.sin(t*14))*(t>V.flood&&t<V.flood+.7)})`;
+ const hd=$('head'); const hp=1+.14*Math.exp(-t*6)*Math.cos(t*20); const hout=ramp(t,V.ruk+.1,V.ruk+.35);
+ hd.style.opacity=1-hout; hd.style.transform=`scale(${hp*(1-.15*hout)}) translateY(${-30*hout}px)`;
+ const nt=pop(t,.15,.4), nout=ramp(t,V.ruk-.05,V.ruk+.15); vis('notif',t<.15?0:Math.min(1,nt)*(1-nout),.8+.2*Math.min(1,nt),0,(1-Math.min(1,nt))*-30+ (t>V.flood?Math.sin(t*40)*2:0));
+ // ---- 'ruk' -> aadesh
+ const ak=pop(t,V.ruk+.15,.35), ako=1-ramp(t,V.ruk+1.4,V.ruk+1.6); vis('ask',t<V.ruk+.15?0:Math.min(1,ak)*ako,.7+.3*Math.min(1,ak));
+ card('paper',V.ruk+.6,E('order')+.05,-60,0);
+ const mg=$('mag'); const mOn=t>V.ruk+.9&&t<V.sub+.2; mg.style.opacity=mOn?1:0; mg.style.left=(150+40*Math.sin(t*2))+'px'; mg.style.top=(180+10*Math.cos(t*2))+'px';
+ [['f0',V.sub],['a0',V.sub+.25],['f1',V.div],['a1',V.div+.25],['f2',V.hold]].forEach(([id,tt])=>{const e=$(id),u=pop(t,tt,.35),o=1-ramp(t,E('order')-.1,E('order')+.1);
+   e.style.opacity=t<tt?0:Math.min(1,u)*o; e.style.transform=`scale(${t<tt?.4:.4+.6*Math.min(1.1,u)})`});
+ $('f2').style.boxShadow=t>V.hold&&t<V.hold+1?'0 0 0 3px #ffb4a8,0 0 24px #ff5a4a':'0 8px 16px #0009';
+ // ---- TRCA
+ card('trcaC',V.trca,E('trca')+.05,0,-20); const tx=pop(t,V.nahi-.1,.3); $('trX').style.transform=`rotate(-6deg) scale(${t<V.nahi-.1?0:(tx<1?2.4-1.4*tx:1)})`;
+ // ---- PAISA scene
+ const bk=$('bike'); const bOn=t>V.gaadi-.2&&t<E('money')+.1; const bu=(t-V.gaadi+.2)/2.4;
+ bk.style.opacity=bOn?1:0; bk.style.left=(-160+ (bu<1? eo(bu)*330 : 330 + (t-V.gaadi-2.2)*14))+'px'; bk.style.top=(D.foot-120)+'px';
+ bk.style.transform=`translateY(${Math.sin(t*22)*1.5}px)`;
+ const kmc=card('kmC',V.km-.1,E('money')+.05,40,0); const kmN=t<V.km?0:Math.min(38,Math.floor((t-V.km)*9)); $('kmv').textContent=String(kmN).padStart(2,'0')+' km';
+ const wl=pop(t,V.km+.1,.35), wo=1-ramp(t,V.r98-.2,V.r98); vis('wallet',t<V.km+.1?0:Math.min(1,wl)*wo,.75+.25*Math.min(1,wl));
+ $('wfill').style.height=(cl((t-V.km-.2)/2.6)*58)+'px';
+ const cs=$('coins'); if(!cs.childElementCount){for(let i=0;i<7;i++){const c=document.createElement('div');c.className='coin';c.textContent='₹';cs.appendChild(c)}}
+ [...cs.children].forEach((c,i)=>{const t0=V.km+.25+i*.32,u=(t-t0)/.55; if(u<0||u>1||t>V.r98){c.style.opacity=0;return}
+   const sx=parseFloat(bk.style.left)+80, sy=D.foot-150; const ex=110, ey=170; c.style.opacity=1-ramp(u,.85,1);
+   c.style.left=(sx+(ex-sx)*eo(u))+'px'; c.style.top=(sy+(ey-sy)*u-120*Math.sin(Math.PI*u))+'px'; c.style.transform=`rotate(${u*540}deg)`});
+ const cal=pop(t,V.mahine-.1,.35), calo=1-ramp(t,V.r98-.2,V.r98); vis('cal',t<V.mahine-.1?0:Math.min(1,cal)*calo,.6+.4*Math.min(1,cal));
+ $('cald').textContent=t<V.mahine?'1':String(Math.min(30,1+Math.floor((t-V.mahine)*30)));
+ card('c98',V.r98+.05,V.petrol-.05,-60,0); card('cPet',V.petrol+.05,E('money')+.6,-60,0);
+ card('total',V.kharcha-.1,E('money')+.6,0,30); $('total').classList.toggle('hot',t>V.kharcha&&t<V.kharcha+1);
+ // ---- docs
+ ['d0','d1','d2'].forEach((id,i)=>{const tt=[V.dl,V.rc,V.bima][i]-.12;const u=pop(t,tt,.35),o=1-ramp(t,E('docs')-.1,E('docs')+.1);
+   $(id).style.opacity=t<tt?0:Math.min(1,u)*o; $(id).style.transform=`translateY(${(1-Math.min(1,u))*30}px) scale(${.8+.2*Math.min(1,u)})`;
+   const k=$(id).querySelector('.tk'); k.style.transform=`scale(${t<tt+.25?0:Math.min(1.15,back((t-tt-.25)/.3))})`});
+ const rg=pop(t,V.reg-.15,.35),rgo=1-ramp(t,E('docs')-.1,E('docs')+.1); vis('reg',t<V.reg-.15?0:Math.min(1,rg)*rgo,.8+.2*Math.min(1,rg),0,(1-Math.min(1,rg))*30);
+ const dx=$('dayx'); dx.className='day '+(t>V.bhule?'bad':'miss'); dx.innerHTML=t>V.bhule?'<b>गुरु</b>✕':'<b>गुरु</b>—';
+ dx.style.transform=`scale(${t>V.bhule&&t<V.bhule+.5?1.25:1})`;
+ // ---- save
+ const sv=card('sum',V.sev-.2,S('qs'),-50,0); [...$('sum').querySelectorAll('.tr')].forEach((r,i)=>{const tt=V.sev-.05+i*.13;const u=eo((t-tt)/.22);r.style.opacity=t<tt?0:u});
+ const sh2=pop(t,V.bhejo-.1,.35),sho=1-ramp(t,S('qs')-.15,S('qs')); vis('share',t<V.bhejo-.1?0:Math.min(1,sh2)*sho,.7+.3*Math.min(1,sh2));
+ const cm=pop(t,V.aadesh-.15,.35); vis('cmt',t<V.aadesh-.15?0:Math.min(1,cm)*sho,.7+.3*Math.min(1,cm));
+ // ---- qs + next
+ ['q0','q1','q2'].forEach((id,i)=>{const tt=[V.q1,V.q2,V.q3][i]-.15;const u=pop(t,tt,.35),o=1-ramp(t,V.course-.2,V.course);const dim=t>V.nxt?.55:1;
+   vis(id,t<tt?0:Math.min(1,u)*o*dim,.6+.4*Math.min(1,u),0,0,t<tt+.4?(1-Math.min(1,u))*8:0)});
+ const nx=card('nextC',V.nxt+.05,V.course,0,-20); $('follow').style.transform=`scale(${1+.1*Math.max(0,Math.sin((t-V.follow)*9))*(t>V.follow)})`;
+ if(t>V.nxt){['q0','q1','q2'].forEach((id,i)=>{$(id).style.top=(250+i*70)+'px'})}
+ // ---- course
+ const cso=ramp(t,V.course-.12,V.course+.06); $('course').style.opacity=cso;
+ if(D.clipFrames){const i=Math.min(D.clipFrames-1,Math.max(0,Math.floor((t-V.course+.05)*15)));setImg($('clipimg'),'clip/'+String(i).padStart(4,'0')+'.jpg')}
+ setImg($('bh2'),'bhaiya/'+String(fi).padStart(4,'0')+'.png'); const b2=eo((t-V.course-.1)/.4); $('bh2').style.transform=`translateY(${(1-b2)*260}px) scaleX(-1)`;
+ const hw=pop(t,V.course+.6,.4); document.querySelector('#course .howto').style.transform=`scale(${t<V.course+.6?0:Math.min(1.05,hw)})`;
+ const dm=pop(t,V.course+C.course.d*.55,.4); document.querySelector('#course .demo').style.transform=`scale(${t<V.course+C.course.d*.55?0:Math.min(1.05,dm)})`;
+ // ---- flash
+ const fl=[[V.slam,.5],[V.ruk,.6]]; let f=0; for(const [a,m] of fl){if(t>=a&&t<a+.12)f=Math.max(f,m*(1-(t-a)/.12))} $('flash').style.opacity=f;
+ // ---- karaoke subtitle (chhoti line, shabd bolte hi)
+ let L=null; for(const l of D.lines){if(t>=l.t-.05&&t<l.t+l.d+.15)L=l}
+ const sub=$('sub'); if(L&&L.id==='course')L=null;
+ if(L){sub.style.opacity=1; $('who').textContent=L.who==='golu'?'गोलू':'डाकिया भैया'; $('who').style.background=L.who==='golu'?'#2f6fb0':'#a3302a';
+  if(!L.chunks){L.chunks=[];let c=[],n=0;L.words.forEach((w,i)=>{c.push(i);n+=w.x.length+1;if(/[…,!।?:]$/.test(w.x)||c.length>=4||n>=20){L.chunks.push(c);c=[];n=0}});if(c.length)L.chunks.push(c)}
+  const rt=t-L.t; let ci=0; L.words.forEach((w,i)=>{if(rt>=w.t-.03)ci=i}); const ck=L.chunks.findIndex(c=>c.includes(ci)); const key=L.id+':'+ck;
+  if(sub.dataset.k!==key){sub.dataset.k=key;$('subt').innerHTML=L.chunks[ck].map(i=>`<span data-i="${i}" class="${L.words[i].k?'k':''}">${L.words[i].x}</span>`).join(' ')}
+  [...$('subt').children].forEach(e=>{const i=+e.dataset.i,age=rt-L.words[i].t;e.classList.toggle('on',i===ci);e.style.display=i<=ci?'inline-block':'none';
+   e.style.transform=i===ci?`scale(${1.12-.04*cl(age/.15)}) translateY(${-3*Math.max(0,1-age/.12)}px)`:'scale(1)'});
+ } else sub.style.opacity=0;
+};
+seek(0);
+</script></body></html>
