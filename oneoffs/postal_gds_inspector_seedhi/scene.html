@@ -50,13 +50,13 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .tear{position:absolute;width:11px;height:15px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 35%,#e9fbff,#5fc4ff 55%,#2b8fd6);opacity:0}
 /* screen-space UI */
 #ui{position:absolute;inset:0;pointer-events:none}
-#topbar{position:absolute;top:22px;left:22px;right:22px;height:30px;border-radius:10px;background:#fff6e8e8;display:flex;justify-content:space-between;align-items:center;padding:0 12px;
+#topbar{position:absolute;top:62px;left:22px;right:22px;height:30px;border-radius:10px;background:#fff6e8e8;display:flex;justify-content:space-between;align-items:center;padding:0 12px;
  font:800 12px "Noto Sans",FreeSans,sans-serif;color:#7a1b18;letter-spacing:.6px;box-shadow:0 3px 10px #0005}
 #topbar b{color:#3b2a20;font-weight:700;letter-spacing:0}
-#headline{position:absolute;top:70px;left:22px;right:22px;text-align:center;padding:12px 10px 10px;border-radius:16px;background:linear-gradient(#2a1410f2,#1a0b08f2);border:2px solid #e34b3c;
+#headline{position:absolute;top:104px;left:22px;right:22px;text-align:center;padding:12px 10px 10px;border-radius:16px;background:linear-gradient(#2a1410f2,#1a0b08f2);border:2px solid #e34b3c;
  font:900 41px/1.12 Deva,sans-serif;color:#ff5a4a;text-shadow:0 3px 0 #5a0d08;box-shadow:0 10px 28px #000a;transform-origin:50% 50%}
-#subhead{position:absolute;top:150px;left:60px;right:60px;text-align:center;font:800 19px/1.25 Deva,sans-serif;color:#2b1a12;background:#fff8ec;border-radius:12px;padding:8px 10px 6px;box-shadow:0 6px 16px #0007;transform-origin:50% 0}
-.card{position:absolute;left:298px;width:218px;border-radius:18px;background:#fff8ec;box-shadow:0 14px 30px #000b;border:2px solid #e9c98c;padding:12px 12px 11px;transform-origin:50% 50%;opacity:0}
+#subhead{position:absolute;top:184px;left:60px;right:60px;text-align:center;font:800 19px/1.25 Deva,sans-serif;color:#2b1a12;background:#fff8ec;border-radius:12px;padding:8px 10px 6px;box-shadow:0 6px 16px #0007;transform-origin:50% 0}
+.card{position:absolute;left:292px;width:212px;border-radius:18px;background:#fff8ec;box-shadow:0 14px 30px #000b;border:2px solid #e9c98c;padding:12px 12px 11px;transform-origin:50% 50%;opacity:0}
 .card .k{font:800 14px/1.2 Deva,sans-serif;color:#8a5a2b}
 .card .h{font:900 28px/1.05 Deva,"Noto Sans",sans-serif;color:#7a1b18;margin:4px 0 8px}
 .chip{display:flex;align-items:center;gap:8px;font:800 19px/1.15 Deva,sans-serif;color:#2b1a12;background:#f3e6cf;border-radius:11px;padding:7px 9px 5px;margin-top:7px;position:relative;overflow:hidden}
@@ -71,18 +71,23 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 .arrow{font:900 34px/1 "Noto Sans",sans-serif;color:#c28a2c}
 .tiny{font:700 12px/1.25 Deva,sans-serif;color:#7d6a58;text-align:center}
 #stamp{display:inline-block;margin-left:8px;vertical-align:4px;padding:4px 7px 2px;border:3px solid #d32b22;border-radius:8px;color:#d32b22;font:900 15px/1 "Noto Sans",FreeSans,sans-serif;letter-spacing:2px;background:#fff1ee55;transform-origin:50% 50%;opacity:0}
-#step{position:absolute;left:247px;width:46px;text-align:center;top:58px;padding-left:0!important;padding-right:0!important;padding:7px 12px 5px;border-radius:12px;background:#2a1410e6;border:2px solid #f6d28c;color:#ffe38a;font:900 22px/1 "Noto Sans",FreeSans,sans-serif;opacity:0}
-#sub{position:absolute;left:26px;right:74px;top:726px;text-align:center;opacity:0}
+#step{position:absolute;left:247px;width:46px;text-align:center;top:100px;padding-left:0!important;padding-right:0!important;padding:7px 12px 5px;border-radius:12px;background:#2a1410e6;border:2px solid #f6d28c;color:#ffe38a;font:900 22px/1 "Noto Sans",FreeSans,sans-serif;opacity:0}
+#sub{position:absolute;left:22px;right:82px;top:648px;text-align:center;opacity:0}
 #sub .who{display:inline-block;font:800 12px/1 Deva,sans-serif;color:#fff;background:#a3302a;border-radius:7px;padding:5px 9px 3px;margin-bottom:-4px;position:relative;z-index:2}
 #sub .t{background:#fff8ecf2;border-radius:14px;padding:10px 12px 8px;font:800 20px/1.28 Deva,sans-serif;color:#2b1a12;box-shadow:0 8px 20px #0008}
 #sub .t em{font-style:normal;color:#b3261e}
+#sub .t span{display:inline-block;padding:0 2px;margin:0 1px;border-radius:6px}
+#sub .t span.f{opacity:.55}
+#sub .t span.k{color:#b3261e}
+#sub .t span.on{background:linear-gradient(#ffe38a,#f2c14e);color:#3b0d0a;opacity:1;box-shadow:0 2px 0 #c98d1f;transform:scale(1.08)}
+.hot{box-shadow:0 0 0 3px #ffd54a,0 0 22px 4px #ffd54acc!important}
 .svc{font:800 15px/1.2 Deva,sans-serif;color:#2b1a12;background:#ffe38a;border-radius:10px;padding:7px 10px 5px;margin:2px 0 4px;display:inline-block}
 .svc b{color:#7a1b18;font-size:18px}
 .row{display:flex;justify-content:space-between;align-items:center;font:800 16px/1.2 Deva,sans-serif;color:#2b1a12;background:#f3e6cf;border-radius:9px;padding:6px 9px 4px;margin-top:6px;opacity:0}
 .row b{font:900 18px/1 Deva,"Noto Sans",sans-serif;color:#7a1b18}
-#lockBan{position:absolute;left:18px;top:96px;padding:11px 14px 9px;border-radius:14px;background:#7a1b18;border:2px solid #ffb4a8;color:#fff;font:900 22px/1.1 Deva,sans-serif;box-shadow:0 12px 26px #000b;opacity:0;transform-origin:0 50%}
+#lockBan{position:absolute;left:18px;top:132px;padding:11px 14px 9px;border-radius:14px;background:#7a1b18;border:2px solid #ffb4a8;color:#fff;font:900 22px/1.1 Deva,sans-serif;box-shadow:0 12px 26px #000b;opacity:0;transform-origin:0 50%}
 /* save + share */
-#save{position:absolute;left:14px;top:90px;width:262px;opacity:0}
+#save{position:absolute;left:14px;top:128px;width:262px;opacity:0}
 #save .tbl{margin-top:8px;background:#fff8ec;border-radius:14px;padding:6px 8px 7px;box-shadow:0 12px 26px #000b}
 #save .tr{display:flex;justify-content:space-between;align-items:center;font:800 15px/1.15 Deva,"Noto Sans",sans-serif;color:#2b1a12;padding:6px 4px 4px;border-bottom:1px dashed #e2cfae;opacity:0}
 #save .tr b{font:900 16px/1 Deva,"Noto Sans",sans-serif;color:#7a1b18}
@@ -98,7 +103,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 #wa .msg small{display:block;color:#5d7466;font-weight:700;font-size:11px;margin-top:3px}
 #wa .fw{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 12px 10px;font:800 13px/1 Deva,sans-serif;color:#0b6b5f}
 /* phone comment */
-#phone{position:absolute;left:18px;top:96px;width:232px;border-radius:24px;background:#16110f;padding:10px;box-shadow:0 16px 34px #000c;opacity:0}
+#phone{position:absolute;left:18px;top:132px;width:232px;border-radius:24px;background:#16110f;padding:10px;box-shadow:0 16px 34px #000c;opacity:0}
 #phone .scr{border-radius:16px;background:#fff;padding:10px 10px 12px}
 #phone .ct{font:800 13px/1 Deva,sans-serif;color:#666;margin-bottom:8px}
 #phone .cm{display:flex;gap:8px;align-items:flex-start;margin-top:8px}
@@ -107,7 +112,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 #phone .tx b{color:#111}
 #phone .in{margin-top:10px;border:2px solid #ddd;border-radius:18px;padding:7px 10px 5px;font:800 17px/1.1 "Noto Sans",Deva,sans-serif;color:#111;min-height:34px}
 #cursor{display:inline-block;width:2px;height:18px;background:#0b6bff;vertical-align:-3px}
-#pick{position:absolute;left:0;right:0;top:0;bottom:0;padding:120px 72px 0 24px;background:linear-gradient(#000c,#0009 60%,#0000);opacity:0}
+#pick{position:absolute;left:0;right:0;top:0;bottom:0;padding:150px 82px 0 22px;background:linear-gradient(#000c,#0009 60%,#0000);opacity:0}
 #pick .q{text-align:center;font:900 26px/1.15 Deva,sans-serif;color:#fff;text-shadow:0 3px 0 #000a;margin-bottom:12px}
 #pick .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #pick .o{display:flex;align-items:center;justify-content:center;gap:8px;height:62px;border-radius:16px;background:#fff8ec;border:3px solid #e9c98c;font:900 25px/1 "Noto Sans",Deva,sans-serif;color:#7a1b18;box-shadow:0 10px 22px #000a;transform-origin:50% 50%}
@@ -115,14 +120,14 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 #pick .o.gold{background:#ffe38a;border-color:#fff4c9}
 /* course */
 #course{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#1d2c55,#0c1430 70%)}
-#course .chipc{position:absolute;top:62px;left:0;right:0;margin:auto;width:max-content;font:900 15px/1 Deva,sans-serif;color:#5a2a05;background:#ffe38a;border-radius:10px;padding:8px 12px 6px;box-shadow:0 6px 14px #0009}
-#clip{position:absolute;left:12px;right:12px;top:96px;height:452px;border-radius:18px;overflow:hidden;background:#0d1727;box-shadow:0 18px 40px #000d;border:3px solid #ffe38a;transform-origin:50% 30%}
+#course .chipc{position:absolute;top:100px;left:0;right:0;margin:auto;width:max-content;font:900 15px/1 Deva,sans-serif;color:#5a2a05;background:#ffe38a;border-radius:10px;padding:8px 12px 6px;box-shadow:0 6px 14px #0009}
+#clip{position:absolute;left:12px;right:12px;top:134px;height:420px;border-radius:18px;overflow:hidden;background:#0d1727;box-shadow:0 18px 40px #000d;border:3px solid #ffe38a;transform-origin:50% 30%}
 #clip img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%)}
 #clip .live{position:absolute;left:10px;top:10px;font:900 12px/1 Deva,sans-serif;background:#d32b22;color:#fff;border-radius:7px;padding:6px 8px 4px}
-#bhaiya2{position:absolute;width:300px;left:-30px;top:560px}
-#course .howto{position:absolute;left:250px;right:66px;top:582px;border-radius:14px;background:#fff8ec;padding:10px 12px 8px;font:800 16px/1.25 Deva,sans-serif;color:#2b1a12;box-shadow:0 10px 22px #000b;transform-origin:0 50%}
+#bhaiya2{position:absolute;width:290px;left:-34px;top:552px}
+#course .howto{position:absolute;left:250px;right:82px;top:572px;border-radius:14px;background:#fff8ec;padding:10px 12px 8px;font:800 16px/1.25 Deva,sans-serif;color:#2b1a12;box-shadow:0 10px 22px #000b;transform-origin:0 50%}
 #course .howto b{display:block;font:900 22px/1.15 Deva,sans-serif;color:#7a1b18}
-#course .demo{position:absolute;left:250px;right:66px;top:676px;border-radius:14px;background:#ffe38a;padding:9px 12px 9px;text-align:center;font:900 25px/1 "Noto Sans",FreeSans,sans-serif;color:#5a2a05;box-shadow:0 10px 22px #000b;transform-origin:50% 50%}
+#course .demo{position:absolute;left:250px;right:82px;top:660px;border-radius:14px;background:#ffe38a;padding:9px 12px 9px;text-align:center;font:900 25px/1 "Noto Sans",FreeSans,sans-serif;color:#5a2a05;box-shadow:0 10px 22px #000b;transform-origin:50% 50%}
 #course .demo small{display:block;font:800 14px/1.2 Deva,sans-serif;color:#7a1b18;margin-bottom:5px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 </style></head><body>
@@ -151,18 +156,18 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
  <div id="headline">पूरी उम्र GDS ही रहा!</div>
  <div id="subhead">किसी ने ये सीढ़ी बताई ही नहीं…</div>
  <div id="step">1/4</div>
- <div class="card" id="cMts" style="top:96px">
+ <div class="card" id="cMts" style="top:132px">
   <div class="k">GDS से सीधे</div><div class="h">MTS</div>
   <div class="svc" id="svMts">पेपर के लिए सेवा: <b>3 साल</b></div>
   <div style="display:flex;gap:6px"><div class="chip" style="flex:1"><span class="x">✕</span>पढ़ाई<div class="strike"></div></div>
   <div class="chip" style="flex:1"><span class="x">✕</span>उम्र<div class="strike"></div></div></div>
  </div>
- <div class="card" id="cPm" style="top:96px">
+ <div class="card" id="cPm" style="top:132px">
   <div class="k">GDS से सीधे · पेपर के लिए सेवा</div><div class="h">POSTMAN<span id="stamp">DRAFT</span></div>
   <div class="big5"><div class="num old">5<div class="cut"></div></div><div class="arrow">→</div><div class="num new">3</div><div class="unit">साल</div></div>
   <div class="tiny"><b style="color:#7a1b18">अभी 5 साल</b> → <b style="color:#1f8a4c">ड्राफ्ट में 3 साल</b><br>प्रस्तावित भर्ती नियम · 20 नवंबर 2026</div>
  </div>
- <div class="card" id="cPa" style="top:96px;left:18px">
+ <div class="card" id="cPa" style="top:132px;left:18px">
   <div class="k">PA पेपर के लिए सेवा</div><div class="h">PA</div>
   <div class="row" id="pr0"><span>GDS से</span><b>5 साल*</b></div>
   <div class="row" id="pr1"><span>MTS से</span><b>5 साल</b></div>
@@ -170,7 +175,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
   <div class="tiny" style="text-align:left;margin-top:5px">*17.06.2022 के बाद join: 8 साल</div>
  </div>
  <div id="lockBan">🔒 पर एक बड़ी शर्त…</div>
- <div class="card" id="cIp" style="top:96px;left:18px">
+ <div class="card" id="cIp" style="top:132px;left:18px">
   <div class="k">PA से आगे</div><div class="h">INSPECTOR</div>
   <div class="svc" id="svIp">पेपर के लिए PA में: <b>8 साल</b></div>
   <div class="tiny" style="text-align:left;margin-top:5px">विभागीय परीक्षा (LDCE)</div>
@@ -331,23 +336,23 @@ window.seek = function(t){
   const card=(id,t0,t1)=>{const i=pop(t,t0,.38), o=1-ramp(t,t1-.12,t1+.06);
     if(t<t0||o<=0){$(id).style.opacity=0;return 0} show(id,Math.min(1,i)*o,.7+.3*i,(1-Math.min(1,i))*60,0); return i};
   card('cMts',S('mts')+.25,S('postman'));
-  [...$('cMts').querySelectorAll('.strike')].forEach((s,k)=>{const a=S('mts')+C.mts.d*(k?.78:.52); s.style.transform=`scaleX(${eo((t-a)/.22)})`;});
+  [...$('cMts').querySelectorAll('.strike')].forEach((s,k)=>{const a=k?D.ev.umr:D.ev.pad; s.style.transform=`scaleX(${eo((t-a)/.22)})`;});
   card('cPm',S('postman')+.25,S('pa'));
-  const cutAt=S('postman')+C.postman.d*.7; $('cPm').querySelector('.cut').style.transform=`rotate(-12deg) scaleX(${eo((t-cutAt)/.2)})`;
+  const cutAt=D.ev.pm3-.25; $('cPm').querySelector('.cut').style.transform=`rotate(-12deg) scaleX(${eo((t-cutAt)/.2)})`;
   const nw=$('cPm').querySelector('.num.new'); const nb=pop(t,cutAt+.18,.35); nw.style.transform=`scale(${t<cutAt+.18?0:Math.max(0,nb)})`; nw.style.display='block';
   const stIn=S('postman')+C.postman.d*.55;
   if(t<stIn){$('stamp').style.opacity=0}else{const u=(t-stIn)/.16; const s=u<1?2.8-1.8*u:1; $('stamp').style.opacity=Math.min(1,u*1.5); $('stamp').style.transform=`scale(${s}) rotate(-10deg)`}
   card('cPa',S('pa')+1.12,D.lockIn-.02);
-  for(let i=0;i<3;i++){const tt=S('pa')+Math.max(1.2,C.pa.d*[.08,.36,.55][i]); const r=$('pr'+i); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-24}px) scale(${1+.08*Math.max(0,Math.sin(Math.min(1,(t-tt)/.4)*Math.PI))})`}
+  for(let i=0;i<3;i++){const tt=Math.max(S('pa')+1.2,[D.ev.pa0,D.ev.pa1,D.ev.pa2][i]-.1); const r=$('pr'+i); r.classList.toggle('hot',t>=tt&&t<tt+.9); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-24}px) scale(${1+.08*Math.max(0,Math.sin(Math.min(1,(t-tt)/.4)*Math.PI))})`}
   const lb=pop(t,D.lockIn,.35), lbo=1-ramp(t,D.lockOpen+.3,D.lockOpen+.5); $('lockBan').style.opacity=t<D.lockIn?0:Math.min(1,lb)*lbo; $('lockBan').style.transform=`scale(${t<D.lockIn?.5:.5+.5*Math.min(1.08,lb)})`;
   card('cIp',act[4]+.1,S('save'));
-  const si=pop(t,S('ip2')+.2,.35); $('svIp').style.transform=`scale(${t<S('ip2')+.2?0:Math.min(1.08,si)})`;
-  const sm2=pop(t,S('mts')+.6,.35); $('svMts').style.transform=`scale(${t<S('mts')+.6?0:Math.min(1.08,sm2)})`;
+  const si=pop(t,D.ev.ip8-.1,.35); $('svIp').style.transform=`scale(${t<D.ev.ip8-.1?0:Math.min(1.08,si)})`; $('svIp').classList.toggle('hot',t>=D.ev.ip8-.1&&t<D.ev.ip8+.9);
+  const sm2=pop(t,D.ev.mts3-.1,.35); $('svMts').style.transform=`scale(${t<D.ev.mts3-.1?0:Math.min(1.08,sm2)})`; $('svMts').classList.toggle('hot',t>=D.ev.mts3-.1&&t<D.ev.mts3+.9);
   // save + whatsapp
   const sv=pop(t,S('save')+.1,.35); const svo=1-ramp(t,S('me')-.15,S('me'));
   show('save',t<S('save')+.1?0:Math.min(1,sv)*svo,.75+.25*Math.min(1,sv),0,0);
-  for(let i=0;i<6;i++){const tt=S('save')+.35+i*.16; const r=$('tr'+i); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-30}px)`}
-  const shT=S('save')+C.save.d*.62; const shp=pop(t,shT,.35); $('share').style.opacity=t<shT?0:Math.min(1,shp); $('share').style.transform=`scale(${t<shT?.5:.7+.3*Math.min(1,shp)})`;
+  for(let i=0;i<6;i++){const tt=Math.min(S('save')+.35,D.ev.lst-.6)+i*.16; const r=$('tr'+i); const u=eo((t-tt)/.25); r.style.opacity=t<tt?0:u; r.style.transform=`translateX(${(1-u)*-30}px)`}
+  const shT=D.ev.bhejo-.5; const shp=pop(t,shT,.35); $('share').style.opacity=t<shT?0:Math.min(1,shp); $('share').style.transform=`scale(${t<shT?.5:.7+.3*Math.min(1,shp)})`;
   // phone typing (golu)
   const ph=pop(t,S('me')-.05,.35), pho=1-ramp(t,S('comment')+.2,S('comment')+.45);
   show('phone',t<S('me')-.05?0:Math.min(1,ph)*pho,.7+.3*ph,0,(1-Math.min(1,ph))*40);
@@ -375,7 +380,9 @@ window.seek = function(t){
   const sub=$('sub'); const inCourse=t>=cs-.1;
   if(L&&(L.id==='hook'||L.id==='course'))L=null;
   if(L){sub.style.opacity=1; $('who').textContent=L.who==='golu'?'गोलू':'डाकिया भैया'; $('who').style.background=L.who==='golu'?'#2f6fb0':'#a3302a';
-    $('subt').innerHTML=L.sub; sub.style.top=inCourse?'560px':'726px';}
+    if(sub.dataset.id!==L.id){sub.dataset.id=L.id; $('subt').innerHTML=L.words.map(w=>`<span class="${w.k?'k':''}">${w.x}</span>`).join(' ');}
+    const sp=[...$('subt').children]; const rt=t-L.t; let ci=-1; L.words.forEach((w,i)=>{if(rt>=w.t-.04)ci=i});
+    sp.forEach((e,i)=>{e.classList.toggle('on',i===ci); e.classList.toggle('f',i>ci)});}
   else sub.style.opacity=0;
 };
 window.SFX=()=>D.sfx;

@@ -28,11 +28,35 @@ def timeline(rows, voices):
             d = len(a) / RATE
         else:
             a, d = None, est
-        lines.append({"who": who, "id": lid, "t": round(t, 3), "d": round(d, 3), "sub": sub})
+        lines.append({"who": who, "id": lid, "t": round(t, 3), "d": round(d, 3), "sub": sub, "words": word_times(sub, a, d)})
         audio.append((t, a))
         t += d + GAP
     total = t - GAP + 0.30
     return lines, total, audio
+
+import re
+KEY = ("GDS", "MTS", "Postman", "PA", "Inspector", "3", "5", "8", "साल", "पेपर", "सेवा", "बड़ी", "शर्त", "सेव", "कमेंट", "चित्रों", "postaledge.in", "ड्राफ्ट")
+
+def word_times(sub, a, d):
+    """Har shabd ka shuru-samay: sirf bolne wale (awaaz wale) samay par akshar-lambai se baanto.
+    Chup wale hisse apne aap chhoot jaate hain, isliye vaakya ke beech ka thehraav sahi jagah aata hai."""
+    words = sub.replace("‘", "").replace("’", "").split()
+    wt = [max(1, len(re.sub(r"[^\w\u0900-\u097F]", "", w))) + (2 if re.search(r"[…,!।?]$", w) else 0) for w in words]
+    tot = float(sum(wt))
+    if a is None:
+        voiced = np.arange(0, d, .01)
+    else:
+        hop = int(RATE * .01); n = len(a) // hop
+        env = np.sqrt(np.convolve((a[: n * hop].reshape(n, hop) ** 2).mean(1), np.ones(5) / 5, "same"))
+        on = env > max(np.percentile(env, 95) * .10, 1e-4)
+        voiced = np.nonzero(on)[0] * .01
+        if len(voiced) < 10: voiced = np.arange(0, d, .01)
+    out, acc = [], 0.0
+    for w, k in zip(words, wt):
+        i = min(len(voiced) - 1, int(len(voiced) * acc / tot))
+        out.append({"t": round(float(voiced[i]), 3), "x": w, "k": any(x in w for x in KEY)})
+        acc += k
+    return out
 
 def fake_mouth(lines, total):
     rng = np.random.default_rng(7)
@@ -57,16 +81,20 @@ def E(lines, lid):
 def Dd(lines, lid): return next(l for l in lines if l["id"] == lid)["d"]
 
 GROUND = 680
-CW = 104
-COLS = [60, 164, 268, 372, 476]
-TOPS = [600, 515, 430, 345, 260]
+CW = 98
+COLS = [52, 150, 248, 346, 444]
+TOPS = [600, 545, 490, 435, 360]
 LADX = COLS[0]
 PW = 160
+
+def wt(lines, lid, needle, nth=0, default_frac=.5):
+    l = next(l for l in lines if l["id"] == lid); hits = [w["t"] for w in l["words"] if needle in w["x"]]
+    return l["t"] + (hits[nth] if len(hits) > nth else l["d"] * default_frac)
 
 def plan(lines, total):
     s = lambda k: S(lines, k); e = lambda k: E(lines, k); d = lambda k: Dd(lines, k)
     slam = min(s("hook") + d("hook") * .46, 1.55)
-    lock_in = s("pa") + d("pa") * .74
+    lock_in = wt(lines, "pa", "बड़ी", 0, .74) - .15
     lock_open = e("pa") + .25
     G0 = [COLS[0], TOPS[0]]
     jumps = [
@@ -79,32 +107,32 @@ def plan(lines, total):
     ]
     for j in jumps:
         j["from"] = j.pop("frm")
-    st_in = s("postman") + d("postman") * .55
+    st_in = wt(lines, "postman", "ड्राफ्ट", 0, .55)
     fy = TOPS[0] - 160      # Golu ke chehre ka beech (world)
-    cy = lambda sc: 680 - 232 / sc          # zameen hamesha subtitle ke upar
+    cy = lambda sc: 680 - 150 / sc          # zameen screen par 630 se upar (subtitle 648 se)
     cam = [
         [0, COLS[0] + 8, fy, 2.85, 0],
         [slam - .02, COLS[0] + 8, fy + 4, 3.1, 0],
-        [slam + .26, 270, cy(.97), 0.97, 0, "whip"],
-        [slam + .62, 150, 520, 1.3, -1, "whip"],
-        [e("hook") - .2, 400, 330, 1.38, 1.2],
-        [s("mts") + .2, 270, cy(.98), 0.98, 0, "whip"],
-        [s("mts") + .95, 250, cy(1.1), 1.1, 0],
-        [s("postman") + .45, 252, cy(1.08), 1.08, 0],
-        [st_in + .05, 280, cy(1.14), 1.14, -1.2, "whip"],
-        [e("postman"), 272, cy(1.1), 1.1, 0],
-        [s("pa") + .6, 300, cy(1.1), 1.1, 0],
-        [lock_in + .12, 345, 330, 1.35, 1.5, "whip"],
-        [lock_open + .1, 350, 335, 1.36, 0],
-        [lock_open + .7, 330, cy(1.0), 1.0, 0, "whip"],
-        [e("ip"), 330, cy(1.02), 1.02, 0],
-        [e("ip2"), 325, cy(1.04), 1.04, 0],
-        [s("save") + .35, 270, cy(.95), 0.95, 0, "whip"],
-        [e("save"), 270, cy(.98), 0.98, 0],
-        [s("me") + .35, 420, 300, 1.45, 0, "whip"],
-        [e("me"), 420, 296, 1.5, 0],
-        [s("comment") + .4, 270, cy(.96), 0.96, 0, "whip"],
-        [total, 270, cy(1.0), 1.0, 0],
+        [slam + .26, 262, cy(.95), 0.95, 0, "whip"],
+        [slam + .62, 150, 540, 1.3, -1, "whip"],
+        [e("hook") - .2, 390, 420, 1.38, 1.2],
+        [s("mts") + .2, 262, cy(.95), 0.95, 0, "whip"],
+        [s("mts") + .95, 240, cy(1.08), 1.08, 0],
+        [s("postman") + .45, 252, cy(1.06), 1.06, 0],
+        [st_in + .05, 275, cy(1.12), 1.12, -1.2, "whip"],
+        [e("postman"), 268, cy(1.08), 1.08, 0],
+        [s("pa") + .6, 290, cy(1.06), 1.06, 0],
+        [lock_in + .12, 335, 405, 1.35, 1.5, "whip"],
+        [lock_open + .1, 340, 405, 1.36, 0],
+        [lock_open + .7, 300, cy(.94), 0.94, 0, "whip"],
+        [e("ip"), 300, cy(.95), 0.95, 0],
+        [e("ip2"), 296, cy(.96), 0.96, 0],
+        [s("save") + .35, 262, cy(.93), 0.93, 0, "whip"],
+        [e("save"), 262, cy(.95), 0.95, 0],
+        [s("me") + .35, 400, 235, 1.45, 0, "whip"],
+        [e("me"), 400, 232, 1.5, 0],
+        [s("comment") + .4, 262, cy(.93), 0.93, 0, "whip"],
+        [total, 262, cy(.96), 0.96, 0],
     ]
     shakes = [[slam, 10, .5], [st_in, 5, .25], [lock_in + .28, 6, .3], [lock_open + .62, 4, .3], [s("save") + .1, 2, .2]]
     sfx = [["whoosh", slam - .34], ["slam", slam], ["whoosh", slam + .45]]
@@ -125,7 +153,10 @@ def plan(lines, total):
     for i in range(4):
         sfx.append(["pop", s("comment") + .35 + i * .14])
     sfx += [["whoosh", s("course") - .1], ["pop", s("course") + .6], ["ding", s("course") + d("course") * .55]]
-    return dict(hk=hk, slam=slam, jumps=jumps, cam=cam, shakes=shakes, sfx=sfx, lock_in=lock_in, lock_open=lock_open)
+    ev = dict(mts3=wt(lines, "mts", "3"), pad=wt(lines, "mts", "पढ़ाई", 0, .55), umr=wt(lines, "mts", "उम्र", 0, .8),
+              pm3=wt(lines, "postman", "3", 0, .8), pa0=wt(lines, "pa", "5", 0, .2), pa1=wt(lines, "pa", "MTS", 0, .45), pa2=wt(lines, "pa", "Postman", 0, .6),
+              ip8=wt(lines, "ip2", "8", 0, .3), lst=wt(lines, "save", "लिस्ट", 0, .25), bhejo=wt(lines, "save", "भेजो", 0, .9))
+    return dict(ev=ev, hk=hk, slam=slam, jumps=jumps, cam=cam, shakes=shakes, sfx=sfx, lock_in=lock_in, lock_open=lock_open)
 
 def golu_air(jumps, t):
     for j in jumps:
@@ -335,9 +366,6 @@ def main():
         mouths = measure_mouth(full[::3], PFPS, total)
     else:
         mouths = fake_mouth(lines, total)
-    for l in lines:                      # subtitle me khaas shabd laal
-        for w in ("GDS", "MTS", "Postman", "PA", "Inspector", "3 साल", "बड़ी शर्त", "सेव", "कमेंट", "चित्रों"):
-            l["sub"] = l["sub"].replace(w, f"<em>{w}</em>")
     if not (out / "golu" / "0000.png").exists() or a.voices:
         puppets(core, lines, P, mouths, total, out)
     bg = Path(a.bgdir)
@@ -353,7 +381,7 @@ def main():
         clip_frames = len(fs)
         shutil.copyfile(cd / "0000.jpg", out / "class_still.jpg")
     data = dict(total=total, lines=lines, slam=P["slam"], jumps=P["jumps"], cam=P["cam"], shakes=P["shakes"],
-                sfx=P["sfx"], pfps=PFPS, ground=GROUND, cols=COLS, tops=TOPS, cw=CW, pw=PW, bx=452, bscale=1.15, lockOpen=P["lock_open"], lockIn=P["lock_in"], hookPulse=P["hk"], nframes=math.ceil(total * PFPS), gdir="golu", bdir="bhaiya", clipFrames=clip_frames)
+                sfx=P["sfx"], pfps=PFPS, ground=GROUND, cols=COLS, tops=TOPS, cw=CW, pw=PW, bx=472, bscale=1.08, lockOpen=P["lock_open"], lockIn=P["lock_in"], ev=P["ev"], hookPulse=P["hk"], nframes=math.ceil(total * PFPS), gdir="golu", bdir="bhaiya", clipFrames=clip_frames)
     html = out / "scene.html"
     html.write_text((HERE / "scene.html").read_text(encoding="utf-8").replace("__DATA__", json.dumps(data, ensure_ascii=False)), encoding="utf-8")
     peek = [float(x) for x in a.peek.split(",")] if a.peek else None
