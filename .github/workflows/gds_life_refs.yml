@@ -1,0 +1,29 @@
+name: GDS life refs (realistic Golu + Amma)
+# 2026-12-14: GDS की ज़िंदगी भाग 1 — रेफ़रेंस शीट. नतीजे postal-wala-core की branch gds-life-refs में (public रिपो में नहीं).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/gds_life_refs.yml', 'oneoffs/gds_life_refs/**']
+permissions:
+  contents: read
+jobs:
+  refs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: pip install requests
+      - name: Generate
+        env:
+          KEYS: ${{ secrets.GEMINI_API_KEY }},${{ secrets.GEMINI_API_KEY2 }},${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }},${{ secrets.GEMINI_API_KEY5 }},${{ secrets.GEMINI_API_KEY6 }}
+        run: cd oneoffs/gds_life_refs && python run.py
+      - name: Save to private core branch
+        if: always()
+        run: |
+          cd oneoffs/gds_life_refs/out && git init -q && git checkout -q -b t
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "gds life refs run ${{ github.run_id }}" && git push -f "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" t:gds-life-refs
