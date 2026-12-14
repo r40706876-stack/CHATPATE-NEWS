@@ -24,11 +24,15 @@ NEW = {
 SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a teenage boy's voice, never a man's. "
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
-LINES = [  # (id, who, mood, text) — v3: दुखी लाइनें गोलू की असली ऊँचाई में (v2 में आवाज़ भारी हो गई थी)
-    ("g1t", "golu", "sad", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
-    ("g2bt", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
-    ("g3t", "golu", "sad", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
-    ("g4t", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
+LINES = [  # v5: एक ही गोलू — v = लॉक direction हूबहू, w = लॉक + "थोड़ा धीरे/नरम" (बनावट न बदले)
+    ("g1v", "golu", "", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
+    ("g1w", "golu", "soft", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
+    ("g2bv", "golu", "", "पर मेरी अपनी कोई पेंशन नहीं।"),
+    ("g2bw", "golu", "soft", "पर मेरी अपनी कोई पेंशन नहीं।"),
+    ("g3v", "golu", "", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
+    ("g3w", "golu", "soft", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
+    ("g4v", "golu", "", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
+    ("g4w", "golu", "soft", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
 ]
 
 
@@ -99,7 +103,7 @@ report = {"locked_used": LOCK, "new_voices_pending_approval": NEW, "lines": {}}
 jobs = []
 for lid, who, mood, text in LINES:
     cfg = LOCK[who] if who in LOCK else NEW[who]
-    style = cfg["direction"] + (SAD if mood == "sad" else "")
+    style = cfg["direction"] + (SAD if mood == "sad" else "") + (" Speak a little slower and softer than usual — the very same voice and pitch." if mood == "soft" else "")
     jobs.append((lid, who, text, cfg, style))
 fail = 0
 for name, who, text, cfg, style in jobs:
