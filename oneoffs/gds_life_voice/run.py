@@ -20,15 +20,14 @@ NEW = {
                "direction": "Hindi village uncle, about 65, deep heavy voice. Jovial and teasing at a family dinner, "
                             "chuckling while he speaks. Natural, not a cartoon."},
 }
-SAD = " This time he is tired and hurt, speaking softly to himself, slow and quiet, with a heavy heart. No cheerfulness."
+SAD = (" Keep exactly the same young boy's voice and the same light, higher register as always — do not deepen or age the voice. "
+       "Only the feeling changes: tired and hurt, speaking softly to himself, a little slower, with a heavy heart. No cheerfulness.")
 
-LINES = [  # (id, who, mood, text) — v2: मनोविज्ञान वाली स्क्रिप्ट; पहले से बनी (g1_B, a1, g3_B, c1) दोबारा नहीं
-    ("g2a", "golu", "normal_happy", "अम्मा की पेंशन मैं घर तक पहुँचाता हूँ…"),
-    ("g2b", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
-    ("g4", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
-    ("b1", "bhaiya", "", "गोलू, पूरा गाँव तुझसे चलता है।"),
-    ("g6", "golu", "normal_happy", "हाँ भैया… कल फिर निकलूँगा।"),
-    ("b2", "bhaiya", "", "ये वीडियो हर उस GDS को भेजो, जिसने ये सब झेला है।"),
+LINES = [  # (id, who, mood, text) — v3: दुखी लाइनें गोलू की असली ऊँचाई में (v2 में आवाज़ भारी हो गई थी)
+    ("g1s", "golu", "sad", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
+    ("g2bs", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
+    ("g3s", "golu", "sad", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
+    ("g4s", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
 ]
 
 
