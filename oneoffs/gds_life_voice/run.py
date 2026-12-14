@@ -22,16 +22,13 @@ NEW = {
 }
 SAD = " This time he is tired and hurt, speaking softly to himself, slow and quiet, with a heavy heart. No cheerfulness."
 
-LINES = [  # (id, who, text)
-    ("g1", "golu", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
-    ("a1", "amma", "जीते रहो बेटा!"),
-    ("g2", "golu", "अम्मा की पेंशन मैं घर तक पहुँचाता हूँ… मेरी अपनी कोई पेंशन नहीं।"),
-    ("g3", "golu", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
-    ("c1", "chacha", "अरे, सरकारी नौकरी है, मज़े हैं!"),
-    ("g4", "golu", "लोग कहते हैं, सरकारी नौकरी है… और सरकार कहती है, तुम हमारे कर्मचारी ही नहीं।"),
-    ("g5", "golu", "साल भर छुट्टी बचाई… उसके पैसे भी नहीं।"),
-    ("b1", "bhaiya", "गोलू, पूरा गाँव तुझसे चलता है। ये वीडियो सेव कर, और हर उस GDS को भेज जिसने ये सब झेला है।"),
-    ("b2", "bhaiya", "कमेंट में लिखो, तुम्हारा सबसे बड़ा दुख क्या है।"),
+LINES = [  # (id, who, mood, text) — v2: मनोविज्ञान वाली स्क्रिप्ट; पहले से बनी (g1_B, a1, g3_B, c1) दोबारा नहीं
+    ("g2a", "golu", "normal_happy", "अम्मा की पेंशन मैं घर तक पहुँचाता हूँ…"),
+    ("g2b", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
+    ("g4", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
+    ("b1", "bhaiya", "", "गोलू, पूरा गाँव तुझसे चलता है।"),
+    ("g6", "golu", "normal_happy", "हाँ भैया… कल फिर निकलूँगा।"),
+    ("b2", "bhaiya", "", "ये वीडियो हर उस GDS को भेजो, जिसने ये सब झेला है।"),
 ]
 
 
@@ -100,14 +97,10 @@ def save(path, a):
 
 report = {"locked_used": LOCK, "new_voices_pending_approval": NEW, "lines": {}}
 jobs = []
-for lid, who, text in LINES:
-    if who in ("golu", "bhaiya"):
-        cfg = LOCK[who]
-        jobs.append((f"{lid}_A", who, text, cfg, cfg["direction"]))
-        if who == "golu":
-            jobs.append((f"{lid}_B", who, text, cfg, cfg["direction"] + SAD))
-    else:
-        jobs.append((lid, who, text, NEW[who], NEW[who]["direction"]))
+for lid, who, mood, text in LINES:
+    cfg = LOCK[who] if who in LOCK else NEW[who]
+    style = cfg["direction"] + (SAD if mood == "sad" else "")
+    jobs.append((lid, who, text, cfg, style))
 fail = 0
 for name, who, text, cfg, style in jobs:
     try:
