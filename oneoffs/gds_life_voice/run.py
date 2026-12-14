@@ -35,6 +35,56 @@ BATCHES = [  # v6: गोलू की सिर्फ़ दो आवाज़
 ]
 
 
+def _find_audio(o):
+    if isinstance(o, dict):
+        d = o.get("inlineData") or o.get("inline_data")
+        if isinstance(d, dict) and d.get("data"):
+            return d["data"]
+        if isinstance(o.get("data"), str) and len(o["data"]) > 1000:
+            return o["data"]
+        for v in o.values():
+            g = _find_audio(v)
+            if g:
+                return g
+    elif isinstance(o, list):
+        for v in o:
+            g = _find_audio(v)
+            if g:
+                return g
+    return None
+
+
+def tts(text, cfg, style):
+    """postal-wala-core main.py _tts_bodies (3.8 मॉडल) वाला ही तरीका: शब्द अलग, अंदाज़ speech_metadata में."""
+    base = "https://generativelanguage.googleapis.com/v1beta"
+    model, voice = cfg["model"], cfg["voice"]
+    bodies = [
+        (f"{base}/models/{model}:generateContent",
+         {"contents": [{"role": "user", "parts": [{"text": text, "speech_metadata": {"style": style}}]}],
+          "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": voice}}}}),
+        (f"{base}/interactions",
+         {"model": model, "input": [{"type": "user_input", "content": [{"type": "text", "text": text,
+           "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+          "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voice}]}}),
+    ]
+    errs = []
+    for i, key in enumerate(KEYS):
+        quota = False
+        for url, body in bodies:
+            try:
+                r = requests.post(url, params={"key": key}, json=body, timeout=180)
+                if r.status_code == 200:
+                    d = _find_audio(r.json())
+                    if d:
+                        return np.frombuffer(base64.b64decode(d), "<i2").astype(np.float32) / 32768, f"key{i+1}:{url.rsplit('/', 1)[-1][:16]}"
+                errs.append(f"key{i+1}:{r.status_code}:{r.text[:90]}")
+                quota = quota or r.status_code == 429
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"key{i+1}:{repr(e)[:60]}")
+            time.sleep(2)
+    raise RuntimeError("; ".join(errs[:6]))
+
+
 def trim(a):
     idx = np.where(np.abs(a) > .012)[0]
     if not len(idx):
