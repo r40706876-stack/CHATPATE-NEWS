@@ -11,6 +11,7 @@ import requests
 OUT = "out"; os.makedirs(OUT, exist_ok=True)
 SR = 24000
 KEYS = [k.strip() for k in os.getenv("KEYS", "").split(",") if k.strip()]
+KEYS = KEYS[2:] + KEYS[:2]   # आज ज़्यादा चली keys बाद में
 LOCK = json.load(open("locked_voices.json", encoding="utf-8"))
 NEW = {
     "amma": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Gacrux",
@@ -20,14 +21,14 @@ NEW = {
                "direction": "Hindi village uncle, about 65, deep heavy voice. Jovial and teasing at a family dinner, "
                             "chuckling while he speaks. Natural, not a cartoon."},
 }
-SAD = (" Keep exactly the same young boy's voice and the same light, higher register as always — do not deepen or age the voice. "
-       "Only the feeling changes: tired and hurt, speaking softly to himself, a little slower, with a heavy heart. No cheerfulness.")
+SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a teenage boy's voice, never a man's. "
+       "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = [  # (id, who, mood, text) — v3: दुखी लाइनें गोलू की असली ऊँचाई में (v2 में आवाज़ भारी हो गई थी)
-    ("g1s", "golu", "sad", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
-    ("g2bs", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
-    ("g3s", "golu", "sad", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
-    ("g4s", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
+    ("g1t", "golu", "sad", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"),
+    ("g2bt", "golu", "sad", "पर मेरी अपनी कोई पेंशन नहीं।"),
+    ("g3t", "golu", "sad", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
+    ("g4t", "golu", "sad", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।"),
 ]
 
 
