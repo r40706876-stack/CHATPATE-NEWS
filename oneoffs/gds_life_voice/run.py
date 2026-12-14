@@ -35,29 +35,53 @@ LINES = [  # (id, who, text)
 ]
 
 
+def _find_audio(o):
+    if isinstance(o, dict):
+        d = o.get("inlineData") or o.get("inline_data")
+        if isinstance(d, dict) and d.get("data"):
+            return d["data"]
+        if isinstance(o.get("data"), str) and len(o["data"]) > 1000:
+            return o["data"]
+        for v in o.values():
+            g = _find_audio(v)
+            if g:
+                return g
+    elif isinstance(o, list):
+        for v in o:
+            g = _find_audio(v)
+            if g:
+                return g
+    return None
+
+
 def tts(text, cfg, style):
-    prompt = (f"इस अंदाज़ में बोलो — {style}. नीचे लिखे शब्द हूबहू, उसी क्रम में बोलो — कोई शब्द जोड़ना, छोड़ना या "
-              f"बदलना नहीं:\n{text}")
-    body = {"contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"],
-                                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": cfg["voice"]}}}}}
+    """postal-wala-core main.py _tts_bodies (3.8 मॉडल) वाला ही तरीका: शब्द अलग, अंदाज़ speech_metadata में."""
+    base = "https://generativelanguage.googleapis.com/v1beta"
+    model, voice = cfg["model"], cfg["voice"]
+    bodies = [
+        (f"{base}/models/{model}:generateContent",
+         {"contents": [{"role": "user", "parts": [{"text": text, "speech_metadata": {"style": style}}]}],
+          "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": voice}}}}),
+        (f"{base}/interactions",
+         {"model": model, "input": [{"type": "user_input", "content": [{"type": "text", "text": text,
+           "annotations": [{"type": "speech_metadata", "style": style}]}]}],
+          "response_format": {"type": "audio"}, "generation_config": {"speech_config": [{"voice": voice}]}}),
+    ]
     errs = []
     for i, key in enumerate(KEYS):
-        for attempt in range(2):
+        quota = False
+        for url, body in bodies:
             try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{cfg['model']}:generateContent",
-                                  params={"key": key}, json=body, timeout=180)
+                r = requests.post(url, params={"key": key}, json=body, timeout=180)
                 if r.status_code == 200:
-                    for p in r.json()["candidates"][0]["content"]["parts"]:
-                        d = p.get("inlineData") or p.get("inline_data")
-                        if d:
-                            return np.frombuffer(base64.b64decode(d["data"]), "<i2").astype(np.float32) / 32768, f"key{i+1}"
-                errs.append(f"key{i+1}:{r.status_code}:{r.text[:80]}")
-                if r.status_code == 429:
-                    break
+                    d = _find_audio(r.json())
+                    if d:
+                        return np.frombuffer(base64.b64decode(d), "<i2").astype(np.float32) / 32768, f"key{i+1}:{url.rsplit('/', 1)[-1][:16]}"
+                errs.append(f"key{i+1}:{r.status_code}:{r.text[:90]}")
+                quota = quota or r.status_code == 429
             except Exception as e:  # noqa: BLE001
                 errs.append(f"key{i+1}:{repr(e)[:60]}")
-            time.sleep(3)
+            time.sleep(2)
     raise RuntimeError("; ".join(errs[:6]))
 
 
@@ -89,6 +113,9 @@ for name, who, text, cfg, style in jobs:
     try:
         a, k = tts(text, cfg, style)
         a = trim(a)
+        words = len(text.split())
+        if len(a) / SR > max(4.0, words * 0.75):
+            raise RuntimeError(f"take बहुत लंबी ({len(a) / SR:.1f}s, {words} शब्द) — शायद हिदायत भी पढ़ी")
         save(f"{OUT}/{name}_{who}.wav", a)
         report["lines"][name] = {"who": who, "text": text, "voice": cfg["voice"], "model": cfg["model"], "key": k,
                                  "sec": round(len(a) / SR, 2), "style": style}
