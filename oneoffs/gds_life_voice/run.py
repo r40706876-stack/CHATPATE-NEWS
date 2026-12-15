@@ -25,11 +25,9 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v7: दुखी लाइनें एक ही take में, गोलू की वही ऊँची जवान आवाज़
-    ("sad2", "golu", " IMPORTANT: same young boy, same HIGH and light pitch as always — a teenage boy's voice, never a man's. Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.",
-     [("g1", "बारिश में खुद भीग गया… पर किसी की चिट्ठी भीगने नहीं दी।"), ("g2b", "पर मेरी अपनी कोई पेंशन नहीं।"),
-      ("g3", "कागज़ पर चार-पाँच घंटे की ड्यूटी… और हिसाब रात नौ बजे तक।"),
-      ("g4", "घरवाले कहते हैं, सरकारी नौकरी है… सरकार कहती है, तुम हमारे कर्मचारी नहीं।")]),
+BATCHES = [  # v8: अंत के कार्ड पर भैया की कमेंट-अपील (लॉक आवाज़, direction हूबहू)
+    ("cta", "bhaiya", "",
+     [("b3", "अगर तुम भी GDS हो… तो कमेंट में लिखो GDS। अगले भाग के लिए फॉलो करो।")]),
 ]
 
 
