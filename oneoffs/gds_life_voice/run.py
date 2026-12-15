@@ -27,7 +27,7 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
 LINES = []
 BATCHES = [  # v8: अंत के कार्ड पर भैया की कमेंट-अपील (लॉक आवाज़, direction हूबहू)
     ("cta", "bhaiya", "",
-     [("b3", "अगर तुम भी GDS हो… तो कमेंट में लिखो GDS। अगले भाग के लिए फॉलो करो।")]),
+     [("b3", "अगर तुम भी GDS हो, कमेंट करो GDS।")]),
 ]
 
 
