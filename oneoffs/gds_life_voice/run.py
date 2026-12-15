@@ -25,11 +25,11 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v9: trial reel का नया हुक — डाकिया भैया (लॉक आवाज़, direction हूबहू), सीधे GDS को पुकार
-    ("hook_a", "bhaiya", "",
-     [("h1", "रुको, GDS भाई! गाँव भर की पेंशन तुम पहुँचाते हो… तुम्हारी अपनी पेंशन कहाँ है?")]),
-    ("hook_b", "bhaiya", "",
-     [("h2", "रुको! अगर तुम GDS हो… तो ये वीडियो तुम्हारी कहानी है।")]),
+BATCHES = [  # v10: trial reel हुक — मालिक की लाइन, डाकिया भैया (लॉक आवाज़, direction हूबहू); दो take, बेहतर चुनेंगे
+    ("hook_c1", "bhaiya", "",
+     [("h3", "GDS, रुको! अपनी कहानी नहीं देखोगे?")]),
+    ("hook_c2", "bhaiya", "",
+     [("h4", "GDS, रुको! अपनी कहानी नहीं देखोगे?")]),
 ]
 
 
