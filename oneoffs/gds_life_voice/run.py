@@ -25,9 +25,11 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v8: अंत के कार्ड पर भैया की कमेंट-अपील (लॉक आवाज़, direction हूबहू)
-    ("cta", "bhaiya", "",
-     [("b3", "अगर तुम भी GDS हो, कमेंट करो GDS।")]),
+BATCHES = [  # v9: trial reel का नया हुक — डाकिया भैया (लॉक आवाज़, direction हूबहू), सीधे GDS को पुकार
+    ("hook_a", "bhaiya", "",
+     [("h1", "रुको, GDS भाई! गाँव भर की पेंशन तुम पहुँचाते हो… तुम्हारी अपनी पेंशन कहाँ है?")]),
+    ("hook_b", "bhaiya", "",
+     [("h2", "रुको! अगर तुम GDS हो… तो ये वीडियो तुम्हारी कहानी है।")]),
 ]
 
 
