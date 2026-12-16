@@ -1,0 +1,52 @@
+name: Awaaz jaanch (whisper bada, Gemini nahi)
+on:
+  push:
+    branches: [voice-check-c24]
+permissions:
+  contents: read
+jobs:
+  suno:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v4
+        with: {repository: r40706876-stack/postal-wala-core, token: "${{ secrets.CORE_TOKEN }}", ref: premium-24-yt-v2, path: v}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.10'}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg && pip -q install requests faster-whisper numpy
+      - name: Suno
+        run: |
+          mkdir -p /tmp/o
+          cat > /tmp/s.py <<'P'
+          import subprocess,wave,json,numpy as np
+          from faster_whisper import WhisperModel
+          def rd(p):
+              subprocess.run(['ffmpeg','-loglevel','error','-y','-i',p,'-ac','1','-ar','16000','/tmp/a.wav'],check=True); w=wave.open('/tmp/a.wav'); return np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(np.float32)/32768
+          def parts(a,lo=6,hi=14):
+              h=160; e=np.array([np.sqrt((a[i:i+h]**2).mean()) for i in range(0,len(a)-h,h)]); cut=[0]; t=0
+              while t+hi*100<len(e):
+                  w=e[t+lo*100:t+hi*100]; best=(0,hi*50); r=0
+                  for k,x in enumerate(w):
+                      if x<.008: r+=1
+                      else: r=0
+                      if r>best[0]: best=(r,k-r//2)
+                  t=t+lo*100+best[1]; cut.append(t)
+              cut.append(len(e)); return [(x/100,y/100) for x,y in zip(cut,cut[1:])]
+          out={}
+          for name in ('large-v3-turbo','large-v3'):
+              m=WhisperModel(name,device='cpu',compute_type='int8')
+              for f in ('take_premium_c24.wav','take_premium_c24_g.wav','clause24_premium.mp4'):
+                  if name=='large-v3' and f.endswith('mp4'): continue
+                  a=rd('v/'+f); L=[]
+                  for x,y in parts(a):
+                      sg,_=m.transcribe(a[int(x*16000):int(y*16000)],language='hi',beam_size=5,temperature=0,condition_on_previous_text=False,word_timestamps=True,no_speech_threshold=None,log_prob_threshold=None)
+                      W=[[round(x+w.start,2),round(x+w.end,2),w.word,round(w.probability,2)] for s in sg for w in (s.words or [])]
+                      L.append([x,y,W])
+                  out[name+'|'+f]=L; json.dump(out,open('/tmp/o/suna.json','w'),ensure_ascii=False); print(name,f,len(L))
+              del m
+          P
+          python /tmp/s.py
+      - name: Save
+        if: always()
+        run: |
+          cd /tmp/o && git init -q && git checkout -q -b x && git config user.name bot && git config user.email bot@users.noreply.github.com && git add -A && git commit -qm "awaaz jaanch c24" && git push -f "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" x:awaaz-jaanch-c24
