@@ -1,0 +1,60 @@
+name: Postal - bani video me sirf naya hissa jodo
+# 2026-12-18 (malik): poora video dobara nahi; core deep/premium/jodo.py. Purani video+awaaz branch premium-<N>-yt-v2 se; nateeja branch jodo-<N> (awaaz bhi bachi rehti, dobara chalao to Gemini call nahi).
+on:
+  workflow_dispatch:
+    inputs:
+      clauses:
+        description: '["29","29_en"]'
+        default: '["29"]'
+permissions:
+  contents: read
+jobs:
+  jodo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        n: ${{ fromJSON(inputs.clauses) }}
+    env:
+      N: ${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+      - run: |
+          mkdir -p /tmp/o /tmp/k /tmp/out; git fetch -q --depth=1 origin "premium-$N-yt-v2"; git archive FETCH_HEAD | tar -x -C /tmp/o
+          SH=$(sha256sum deep/premium/c$N.json | cut -c1-16)
+          if git fetch -q --depth=1 origin "jodo-$N" 2>/dev/null && [ "$(git show FETCH_HEAD:naya.sha 2>/dev/null)" = "$SH" ]; then
+            mkdir -p /tmp/p; git archive FETCH_HEAD | tar -x -C /tmp/p; cp /tmp/p/naya_take* /tmp/k/
+            if [ -f /tmp/k/naya_take.wav ] && [ -f /tmp/k/naya_take_g.wav ]; then echo "DEEP_TAKE=/tmp/k/naya_take.wav" >> $GITHUB_ENV; echo "DEEP_TAKE_G=/tmp/k/naya_take_g.wav" >> $GITHUB_ENV; echo "nayi awaaz pehle se hai"; fi
+          fi
+          echo $SH > /tmp/k/naya.sha
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core libraqm0 poppler-utils
+          pip install requests pypdf pillow numpy scipy edge-tts opencv-python-headless playwright==1.47.0 faster-whisper
+          python -m playwright install --with-deps chromium
+      - name: Jodo
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_TTS_KEYS: ${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }},${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          GEMINI_TTS_VOICE: hi-in-training-1
+          GEMINI_TTS_STYLE: "patient elder-brother teacher explaining to a complete beginner: a little slower than normal speed, very clear words, warm and expressive - curious on questions, firm on warnings, happy on answers, calm on examples; a short natural pause after every important line"
+          WHISPER_MODEL: medium
+          DEEP_TAKE_SAVE: /tmp/k/naya_take.wav
+          DEEP_TAKE_SAVE_G: /tmp/k/naya_take_g.wav
+        run: |
+          case "$N" in *_en) export VOICE_LANG=en;; esac
+          python deep/premium/jodo.py $N /tmp/o /tmp/out
+      - name: Save
+        if: always()
+        run: |
+          cp /tmp/out/* /tmp/k/ 2>/dev/null || true; cd /tmp/k; ls -la; git init -q; git checkout -q -b o
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -qm "jodo $N (run ${{ github.run_id }})"; git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" o:jodo-$N
