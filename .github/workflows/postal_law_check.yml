@@ -41,7 +41,11 @@ jobs:
       - name: Pichhla kaam lo
         run: |
           mkdir -p pyq_papers/law_check
-          git fetch -q --depth 1 origin law-check-s${{ matrix.shard }} 2>/dev/null && git show FETCH_HEAD:s${{ matrix.shard }}.json > pyq_papers/law_check/s${{ matrix.shard }}.json 2>/dev/null || true
+          for k in 0 1 2 3; do
+            git fetch -q --depth 1 origin law-check-s$k 2>/dev/null || continue
+            git show FETCH_HEAD:s$k.json > pyq_papers/law_check/s$k.json 2>/dev/null || true
+            git show FETCH_HEAD:v$k.json > pyq_papers/law_check/v$k.json 2>/dev/null || true
+          done
       - name: Badlaav dhoondo (Gemini)
         timeout-minutes: 110
         run: |
@@ -51,13 +55,15 @@ jobs:
             2) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY3 }}" ;;
             *) export GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY4 }}" ;;
           esac
-          SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '100' }} python -u deep/law_check.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 120
+          SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '100' }} python -u deep/law_check.py run 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 60
+          SHARD=${{ matrix.shard }} NSHARD=4 MAXC=${{ inputs.calls || '100' }} python -u deep/law_check.py verify 2>&1 | grep -vE "^\s*$|edge-tts" | tail -n 30
       - name: Apna hissa core repo me save
         if: always()
         run: |
           f=pyq_papers/law_check/s${{ matrix.shard }}.json
           [ -f "$f" ] || exit 0
-          mkdir o && cp "$f" o/ && cd o
+          mkdir o && cp "$f" o/ && cp pyq_papers/law_check/v${{ matrix.shard }}.json o/ 2>/dev/null || true
+          cd o
           git init -q && git checkout -q -b law-check-s${{ matrix.shard }}
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "law check hissa ${{ matrix.shard }} (run ${{ github.run_id }})"
@@ -83,13 +89,16 @@ jobs:
         run: |
           mkdir -p pyq_papers/law_check
           for k in 0 1 2 3; do
-            git fetch -q --depth 1 origin law-check-s$k 2>/dev/null && git show FETCH_HEAD:s$k.json > pyq_papers/law_check/s$k.json 2>/dev/null || true
+            git fetch -q --depth 1 origin law-check-s$k 2>/dev/null || continue
+            git show FETCH_HEAD:s$k.json > pyq_papers/law_check/s$k.json 2>/dev/null || true
+            git show FETCH_HEAD:v$k.json > pyq_papers/law_check/v$k.json 2>/dev/null || true
           done
           python -u deep/law_check.py merge
+          python -u deep/law_check.py vmerge
           cat pyq_papers/law_check/report.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: Branch law-check par save
         run: |
-          mkdir o && cp pyq_papers/law_check/law_check.json pyq_papers/law_check/report.md o/ && cd o
+          mkdir o && cp pyq_papers/law_check/law_check.json pyq_papers/law_check/report.md o/ && cp pyq_papers/law_check/law_verify.json o/ 2>/dev/null; true && cd o
           git init -q && git checkout -q -b law-check
           git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
           git add . && git commit -qm "naye niyam ki jaanch (run ${{ github.run_id }})"
