@@ -78,7 +78,7 @@ jobs:
       - name: Save (core branch demo-reel-out)
         if: always()
         run: |
-          cp /tmp/out/*.mp4 /tmp/out/*.jpg /tmp/out/cues.json /tmp/keep/ 2>/dev/null || true
+          cp /tmp/out/*.mp4 /tmp/out/*.jpg /tmp/out/cues.json /tmp/out/transcript.txt /tmp/keep/ 2>/dev/null || true
           cp ads/demo_reel/assets/site_*.png /tmp/keep/ 2>/dev/null || true
           ls -la /tmp/keep
           cd /tmp/keep && git init -q && git checkout -q -b out
