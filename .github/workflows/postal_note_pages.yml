@@ -1,0 +1,52 @@
+name: Postal NOTES pages (tasveer banao)
+
+# 2026-12-20: postal-wala-core ke JSON notes (deep hi/en, short, sketch) se page-tasveerein. Gemini nahi lagta.
+# Nateeja -> core branch notes-pages-<pehla clause> (Claude dekhkar main par daalega).
+on:
+  workflow_dispatch:
+    inputs:
+      clauses:
+        description: "Clause numbers (space separated)"
+        default: "22 23 24 25"
+
+permissions:
+  contents: read
+
+jobs:
+  pages:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - name: Tools + fonts + emoji
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core fonts-noto-color-emoji poppler-utils
+          pip install -q numpy pillow requests edge-tts pypdf playwright
+          python -m playwright install --with-deps chromium
+          mkdir -p ~/.fonts && cd ~/.fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for f in kalam/Kalam-Regular kalam/Kalam-Bold hind/Hind-Medium hind/Hind-SemiBold hind/Hind-Bold 'baloo2/Baloo2%5Bwght%5D'; do curl -fsSLO "$G/$f.ttf"; done
+          fc-cache -f && fc-list | grep -ci "kalam\|baloo\|hind"
+          git clone -q --depth 1 --filter=blob:none --no-checkout https://github.com/microsoft/fluentui-emoji /tmp/fe
+          cd /tmp/fe && git sparse-checkout set --no-cone '/assets/*/3D/*_3d.png' '/assets/*/Default/3D/*_3d.png' && git checkout -q && ls assets | wc -l
+      - name: Pages
+        run: |
+          for n in ${{ inputs.clauses }}; do
+            mkdir -p site/course_notes/clause-$n
+            [ -f deep/short/sketch_c$n.json ] && python deep/sketch_notes.py $n deep/short/sketch_c$n.json
+            python deep/note_pages.py $n
+          done
+      - name: Save (core branch)
+        run: |
+          set -- ${{ inputs.clauses }}; B=notes-pages-$1; mkdir -p /tmp/keep
+          for n in "$@"; do cp -r site/course_notes/clause-$n /tmp/keep/; done
+          cd /tmp/keep && git init -q && git checkout -q -b $B
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "note pages (run ${{ github.run_id }})"
+          git push -qf "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" $B:$B
