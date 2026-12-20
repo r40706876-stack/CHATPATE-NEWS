@@ -14,6 +14,12 @@ KEYS = [k.strip() for k in os.getenv("KEYS", "").split(",") if k.strip()]
 KEYS = KEYS[2:] + KEYS[:2]   # आज ज़्यादा चली keys बाद में
 LOCK = json.load(open("locked_voices.json", encoding="utf-8"))
 NEW = {
+    "kaka_e": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Enceladus",
+               "direction": "Elderly Hindi village postman, about 65, retiring today after 40 years. Old, tired, a little breathy voice, "
+                            "throat heavy with emotion but holding back tears. Speaks slowly with small pauses. Dignified, never theatrical."},
+    "kaka_c": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Charon",
+               "direction": "Elderly Hindi village postman, about 65, retiring today after 40 years. Old, tired voice, "
+                            "throat heavy with emotion but holding back tears. Speaks slowly with small pauses. Dignified, never theatrical."},
     "amma": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Gacrux",
              "direction": "Elderly Hindi village grandmother, about 75. Warm and loving, a little soft with age but clear. "
                           "Blessing a young postman as if he were her own grandson. Natural, never theatrical."},
@@ -25,11 +31,13 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v10: trial reel हुक — मालिक की लाइन, डाकिया भैया (लॉक आवाज़, direction हूबहू); दो take, बेहतर चुनेंगे
-    ("hook_c1", "bhaiya", "",
-     [("h3", "GDS, रुको! अपनी कहानी नहीं देखोगे?")]),
-    ("hook_c2", "bhaiya", "",
-     [("h4", "GDS, रुको! अपनी कहानी नहीं देखोगे?")]),
+BATCHES = [  # v11: भाग 2 (रिटायरमेंट) — गोलू की उदास लाइनें एक ही take में; रामदीन काका की दो आवाज़ें (एक चुनकर लॉक होगी)
+    ("p2_golu_sad", "golu", SAD,
+     [("p2g1", "आज काका ने BO का चार्ज मुझे सौंप दिया… चालीस साल, बस एक दस्तख़त में ख़त्म।"),
+      ("p2g2", "पूरी ज़िंदगी का हिसाब… बस इतना?"),
+      ("p2g3", "चालीस साल बाद… क्या मेरी विदाई भी ऐसी ही होगी?")]),
+    ("p2_kaka_e", "kaka_e", "", [("p2k1e", "चालीस साल GDS रहा… आज विदाई है… और सरकारी पेंशन? कोई नहीं।"), ("p2k2e", "बेटा, शिकायत नहीं है… बस इतना चाहता हूँ, कोई याद रखे।")]),
+    ("p2_kaka_c", "kaka_c", "", [("p2k1c", "चालीस साल GDS रहा… आज विदाई है… और सरकारी पेंशन? कोई नहीं।"), ("p2k2c", "बेटा, शिकायत नहीं है… बस इतना चाहता हूँ, कोई याद रखे।")]),
 ]
 
 
@@ -120,7 +128,7 @@ def split_n(a, n):
 
 report = {"locked_used": LOCK, "new_voices_pending_approval": NEW, "lines": {}}
 for name, who, extra, items in BATCHES:
-    cfg = LOCK[who]
+    cfg = LOCK[who] if who in LOCK else NEW[who]
     script = " <long pause> ".join(t for _, t in items)
     try:
         a, k = tts(script, cfg, cfg["direction"] + extra)
