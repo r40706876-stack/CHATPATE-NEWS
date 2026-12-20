@@ -16,7 +16,7 @@ LOCK = json.load(open("locked_voices.json", encoding="utf-8"))
 NEW = {
     "kaka_e": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Enceladus",
                "direction": "Elderly Hindi village postman, about 65, retiring today after 40 years. Old, tired, a little breathy voice, "
-                            "throat heavy with emotion but holding back tears. Speaks slowly with small pauses. Dignified, never theatrical."},
+                            "throat heavy with emotion but holding back tears. Speaks at a NORMAL natural pace (not slow), short pauses only. Dignified, never theatrical."},
     "kaka_c": {"provider": "gemini", "model": "gemini-3.8-flash-tts", "voice": "Charon",
                "direction": "Elderly Hindi village postman, about 65, retiring today after 40 years. Old, tired voice, "
                             "throat heavy with emotion but holding back tears. Speaks slowly with small pauses. Dignified, never theatrical."},
@@ -31,13 +31,13 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v11: भाग 2 (रिटायरमेंट) — गोलू की उदास लाइनें एक ही take में; रामदीन काका की दो आवाज़ें (एक चुनकर लॉक होगी)
-    ("p2_golu_sad", "golu", SAD,
-     [("p2g1", "आज काका ने BO का चार्ज मुझे सौंप दिया… चालीस साल, बस एक दस्तख़त में ख़त्म।"),
-      ("p2g2", "पूरी ज़िंदगी का हिसाब… बस इतना?"),
-      ("p2g3", "चालीस साल बाद… क्या मेरी विदाई भी ऐसी ही होगी?")]),
-    ("p2_kaka_e", "kaka_e", "", [("p2k1e", "चालीस साल GDS रहा… आज विदाई है… और सरकारी पेंशन? कोई नहीं।"), ("p2k2e", "बेटा, शिकायत नहीं है… बस इतना चाहता हूँ, कोई याद रखे।")]),
-    ("p2_kaka_c", "kaka_c", "", [("p2k1c", "चालीस साल GDS रहा… आज विदाई है… और सरकारी पेंशन? कोई नहीं।"), ("p2k2c", "बेटा, शिकायत नहीं है… बस इतना चाहता हूँ, कोई याद रखे।")]),
+BATCHES = [  # v12: भाग 2 तेज़ — छोटी लाइनें; गोलू की उदास लाइनें एक ही take; काका (Enceladus) सामान्य रफ़्तार
+    ("p2b_golu_sad", "golu", SAD,
+     [("q2g1", "चालीस साल… बस एक दस्तख़त में ख़त्म।"),
+      ("q2g2", "पूरी ज़िंदगी का हिसाब… बस इतना?"),
+      ("q2g3", "क्या मेरी विदाई भी ऐसी ही होगी?")]),
+    ("p2b_kaka", "kaka_e", "", [("q2k1", "चालीस साल की नौकरी… और पेंशन? कुछ नहीं।"), ("q2k2", "बेटा, शिकायत नहीं… बस कोई याद रखे।")]),
+    ("p2b_kaka2", "kaka_e", "", [("q2k1b", "चालीस साल की नौकरी… और पेंशन? कुछ नहीं।"), ("q2k2b", "बेटा, शिकायत नहीं… बस कोई याद रखे।")]),
 ]
 
 
