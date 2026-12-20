@@ -31,9 +31,9 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v14: भाग 2 हुक (40 साल, 2 सेकंड में) — भैया (लॉक आवाज़, direction हूबहू); दो take
-    ("p2d_h1", "bhaiya", "", [("q2d1", "इस GDS ने चालीस साल… एक दिन भी डाक रुकने नहीं दी… और आज विदाई में इसे मिला…")]),
-    ("p2d_h2", "bhaiya", "", [("q2d2", "इस GDS ने चालीस साल… एक दिन भी डाक रुकने नहीं दी… और आज विदाई में इसे मिला…")]),
+BATCHES = [  # v15: भाग 2 — ₹??? का जवाब (भैया, लॉक आवाज़, direction हूबहू); दो take
+    ("p2e_r1", "bhaiya", "", [("q2e1", "ज़्यादा से ज़्यादा डेढ़ लाख… बीस साल करो, या चालीस।")]),
+    ("p2e_r2", "bhaiya", "", [("q2e2", "ज़्यादा से ज़्यादा डेढ़ लाख… बीस साल करो, या चालीस।")]),
 ]
 
 
