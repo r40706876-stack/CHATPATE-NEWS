@@ -31,9 +31,9 @@ SAD = (" IMPORTANT: same young boy, same HIGH and light pitch as always — a te
        "Do not lower or deepen the voice at all. Say it gently and quietly, a little slowly, with a soft sad feeling, as if to himself.")
 
 LINES = []
-BATCHES = [  # v16: भाग 2 — चार्ट पर भैया: "इसे सेव कर लो" (लॉक आवाज़); दो take
-    ("p2h_s1", "bhaiya", "", [("q2h_s1", "ये चार्ट अभी सेव कर लो… रिटायरमेंट पर काम आएगा।")]),
-    ("p2h_s2", "bhaiya", "", [("q2h_s2", "ये चार्ट अभी सेव कर लो… रिटायरमेंट पर काम आएगा।")]),
+BATCHES = [  # v17: भाग 2 — चार्ट पर भैया, कहानी के अंदर की लाइन (लॉक आवाज़); दो take
+    ("p2j_s1", "bhaiya", "", [("q2j_s1", "रामदीन काका को भी… ये सब किसी ने नहीं बताया था।")]),
+    ("p2j_s2", "bhaiya", "", [("q2j_s2", "रामदीन काका को भी… ये सब किसी ने नहीं बताया था।")]),
 ]
 
 
