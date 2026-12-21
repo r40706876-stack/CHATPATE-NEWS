@@ -1,12 +1,12 @@
-name: Petrol trial reel - 2 nayi lines (locked Golu + Bhaiya awaaz)
+name: Site free reel - poori awaaz (locked Golu + Bhaiya)
 on:
   push:
-    branches: ['preview/petrol-trial-lines']
-    paths: ['.github/workflows/petrol_trial_lines.yml', 'oneoffs/petrol_trial_lines/**']
+    branches: ['preview/site-free-reel']
+    paths: ['.github/workflows/site_free_reel.yml', 'oneoffs/site_free_reel/**']
 permissions:
   contents: write
 concurrency:
-  group: petrol-trial-lines
+  group: site-free-reel
   cancel-in-progress: true
 jobs:
   voice:
@@ -29,7 +29,7 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends ffmpeg
           python -m pip install -q pillow numpy scipy requests
-      - name: Golu + Bhaiya approved awaaz - sirf 2 lines
+      - name: Golu + Bhaiya approved awaaz - poori script
         working-directory: core
         env:
           POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
@@ -44,11 +44,11 @@ jobs:
           assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
           PY
           ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
-          python -u ../production/oneoffs/petrol_trial_lines/record.py "$ref" golu /tmp/v
-          python -u ../production/oneoffs/petrol_trial_lines/record.py "$ref" bhaiya /tmp/v
-      - name: Awaaz branch par (preview/petrol-trial-lines-out)
+          python -u ../production/oneoffs/site_free_reel/record.py "$ref" golu /tmp/v
+          python -u ../production/oneoffs/site_free_reel/record.py "$ref" bhaiya /tmp/v
+      - name: Awaaz branch par (preview/site-free-reel-out)
         run: |
           mkdir -p /tmp/pub && cp /tmp/v/*.wav /tmp/v/lines.json /tmp/pub/
           cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
-          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "petrol trial lines (run ${{ github.run_id }})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/petrol-trial-lines-out
+          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "site free reel (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/site-free-reel-out
