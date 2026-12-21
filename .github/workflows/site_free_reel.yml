@@ -11,7 +11,7 @@ concurrency:
 jobs:
   voice:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with: {path: production}
@@ -44,8 +44,14 @@ jobs:
           assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
           PY
           ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
-          python -u ../production/oneoffs/site_free_reel/record.py "$ref" golu /tmp/v
-          python -u ../production/oneoffs/site_free_reel/record.py "$ref" bhaiya /tmp/v
+          for role in golu bhaiya; do
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              if python -u ../production/oneoffs/site_free_reel/record.py "$ref" $role /tmp/v; then ok=1; break; fi
+              echo "Gemini busy (503) - $role, try $i, 90s ruk kar dobara"; sleep 90
+            done
+            [ $ok = 1 ] || exit 1
+          done
       - name: Awaaz branch par (preview/site-free-reel-out)
         run: |
           mkdir -p /tmp/pub && cp /tmp/v/*.wav /tmp/v/lines.json /tmp/pub/
