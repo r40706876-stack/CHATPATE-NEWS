@@ -1,0 +1,54 @@
+name: Petrol trial reel - 2 nayi lines (locked Golu + Bhaiya awaaz)
+on:
+  push:
+    branches: ['preview/petrol-trial-lines']
+    paths: ['.github/workflows/petrol_trial_lines.yml', 'oneoffs/petrol_trial_lines/**']
+permissions:
+  contents: write
+concurrency:
+  group: petrol-trial-lines
+  cancel-in-progress: true
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: production}
+      - uses: actions/checkout@v4
+        with: {ref: preview/postal-recruitment-draft-20261120, path: reference2, persist-credentials: false, sparse-checkout: oneoffs/postal_recruitment_two_voices}
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python -m pip install -q pillow numpy scipy requests
+      - name: Golu + Bhaiya approved awaaz - sirf 2 lines
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python - <<'PY'
+          import json; c=json.load(open('brand_config.json'))['character_voices']
+          assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
+          PY
+          ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
+          python -u ../production/oneoffs/petrol_trial_lines/record.py "$ref" golu /tmp/v
+          python -u ../production/oneoffs/petrol_trial_lines/record.py "$ref" bhaiya /tmp/v
+      - name: Awaaz branch par (preview/petrol-trial-lines-out)
+        run: |
+          mkdir -p /tmp/pub && cp /tmp/v/*.wav /tmp/v/lines.json /tmp/pub/
+          cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "petrol trial lines (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/petrol-trial-lines-out
