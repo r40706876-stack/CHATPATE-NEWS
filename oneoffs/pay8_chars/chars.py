@@ -37,8 +37,6 @@ def ramesh_head(c, e, ink=INK):
     nx = 169 + sh
     smooth(c, [(nx, 152), (nx + 6, 168), (nx - 1, 172)]); stroke(c, "#8E5236", 3.2)
     mouth(c, nx, 198, e, ink)
-    smooth(c, [(nx - 24, 184), (nx - 12, 176), (nx, 179), (nx + 12, 176), (nx + 24, 184), (nx + 10, 182), (nx, 183), (nx - 10, 182)], close=True)
-    fill(c, "#1E1614"); c.fill()
     if e["blush"] > 0:
         for x in (118, 220): ell(c, x, 176, 11, 6); fill(c, "#D9785E", .4 * e["blush"]); c.fill()
 
@@ -55,7 +53,6 @@ def ramesh_body(c, ink=INK, arms=None, box=None):
         x = 170 + sg * 38
         rr(c, x - 20, 276, 40, 34, 5); stroke(c, "#8C703C", 2.5); c.move_to(x - 20, 288); c.line_to(x + 20, 288); stroke(c, "#8C703C", 2.5)
     rr(c, 196, 254, 34, 16, 4); fill(c, "#B3262B"); c.fill()   # लाल नेम-पट्टी
-    c.move_to(118, 250); c.line_to(232, 396); stroke(c, "#6B4423", 9)   # बैग का पट्टा
     L, R = arms or ([(105, 259), (92, 312), (125, 352)], [(235, 259), (250, 312), (212, 352)])
     for pts in (L, R): arm(c, pts, skin=RM_SK, sleeve=KH1)
     rr(c, 150, 211, 38, 43, 10); outline_fill(c, RM_SK, ink, 3)
