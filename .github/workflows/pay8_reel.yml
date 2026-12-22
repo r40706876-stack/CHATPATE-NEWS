@@ -1,12 +1,12 @@
-name: 8th Pay reel - poori awaaz (locked Golu + Bhaiya)
+name: 8th Pay reel - 4 nayi lines (locked Golu + Bhaiya)
 on:
   push:
-    branches: ['preview/pay8-reel']
+    branches: ['preview/pay8-lines3']
     paths: ['.github/workflows/pay8_reel.yml', 'oneoffs/pay8_reel/**']
 permissions:
   contents: write
 concurrency:
-  group: pay8-reel
+  group: pay8-lines3
   cancel-in-progress: true
 jobs:
   voice:
@@ -52,9 +52,9 @@ jobs:
             done
             [ $ok = 1 ] || exit 1
           done
-      - name: Awaaz branch par (preview/pay8-reel-out)
+      - name: Awaaz branch par (preview/pay8-lines3-out)
         run: |
           mkdir -p /tmp/pub && cp /tmp/v/*.wav /tmp/v/lines.json /tmp/pub/
           cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
           git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "pay8 reel (run ${{ github.run_id }})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/pay8-reel-out
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/pay8-lines3-out
