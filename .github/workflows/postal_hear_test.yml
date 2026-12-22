@@ -1,0 +1,47 @@
+name: Postal awaaz sunwai jaanch (Gemini nahi)
+
+# 2026-12-22: saved Gemini take ko whisper large-v3-turbo se suno - Gujarati/Marathi me kaunsi setting behtar, kahan awaaz bhatki.
+# Koi Gemini call nahi, kuch save nahi hota. Sirf log.
+on:
+  workflow_dispatch:
+    inputs:
+      clause:
+        description: "Clause (jaise 2_1_gu)"
+        default: "2_1_gu"
+      branch:
+        description: "Take wali core branch"
+        default: "premium-2_1_gu-yt-v2"
+      langs:
+        description: "whisper bhasha (comma)"
+        default: "gu,hi"
+
+permissions:
+  contents: read
+
+jobs:
+  hear:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install requests numpy scipy faster-whisper
+      - name: Suno
+        run: |
+          N="${{ inputs.clause }}"
+          git fetch -q --depth=1 origin "${{ inputs.branch }}"
+          git show FETCH_HEAD:take_premium_c$N.wav > /tmp/b.wav
+          git show FETCH_HEAD:take_premium_c${N}_g.wav > /tmp/g.wav || true
+          L=$(echo "$N" | sed -E 's/.*_(gu|mr|en)$/\1/'); [ "$L" = "$N" ] && L=hi
+          export VOICE_LANG=$L
+          python deep/premium/tools/hear_test.py /tmp/b.wav deep/premium/c$N.json bhaiya "${{ inputs.langs }}"
+          [ -s /tmp/g.wav ] && python deep/premium/tools/hear_test.py /tmp/g.wav deep/premium/c$N.json golu "${{ inputs.langs }}" || true
