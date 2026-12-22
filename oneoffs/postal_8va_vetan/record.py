@@ -17,7 +17,7 @@ voice.OUT = out
 out.mkdir(parents=True, exist_ok=True)
 old = json.loads((cache / "lines.json").read_text(encoding="utf-8")) if cache and (cache / "lines.json").exists() else []
 plan = []
-for i, (who, _, line, _, _) in enumerate(rows):
+for i, (who, _, line, _, _, *_x) in enumerate(rows):
     hit = None
     if who == role:
         for j, r in enumerate(old):
