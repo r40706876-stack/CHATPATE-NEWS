@@ -1,0 +1,85 @@
+name: Postal Edge YouTube AD v3 (Bakra ki keys)
+
+# 2026-12-22: YouTube ad v2 ("PO Guide teen baar padha -> Clause 2 asli class -> sab ek jagah -> free demo + mock", ~34 sec, 1920x1080). Script + animation: core repo ads/yt_v2
+# v3 (22 Dec 2026): Gemini samiksha ke sudhar — GDS call-out, YouTube safe-zone, 3 card, navy, free mock MCQ, "neeche button" CTA. Nayi branch yt-ad-v3 (nayi awaaz).
+# (branch yt-ad-v3-src; main nahi chhuta). Golu + Bhaiya ki pakki awaaz (brand_config.json) — har kirdaar ki EK Gemini call, save.
+# Dobara run me saved awaaz (Gemini call nahi). mode=full (default) / hook. Video -> core branch "yt-ad-v2" (+ Actions artifact).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "hook ya full"
+        default: "full"
+  push:
+    branches: [main]
+    paths: ['.github/workflows/postal_yt_ad_v3.yml']
+
+env:
+  MODE: "full"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: postal-yt-ad-v3
+  cancel-in-progress: false
+
+jobs:
+  ad:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: yt-ad-v3-src
+      - name: Mode + purani awaaz
+        run: |
+          M="${{ inputs.mode }}"; M="${M:-$MODE}"; echo "MODE=$M" >> $GITHUB_ENV
+          mkdir -p /tmp/out /tmp/keep
+          if git fetch -q --depth=1 origin yt-ad-v3 2>/dev/null; then
+            rm -rf /tmp/try && mkdir -p /tmp/try && git archive FETCH_HEAD | tar -x -C /tmp/try
+            for f in take_yt_v3.wav take_yt_v3_g.wav; do
+              [ -f /tmp/try/$f ] && cp /tmp/try/$f* /tmp/keep/ && echo "purani awaaz: $f"
+            done
+            cp /tmp/try/*.mp4 /tmp/keep/ 2>/dev/null || true
+          fi
+          [ -f /tmp/keep/take_yt_v3.wav ] && echo "DEEP_TAKE=/tmp/keep/take_yt_v3.wav" >> $GITHUB_ENV
+          [ -f /tmp/keep/take_yt_v3_g.wav ] && echo "DEEP_TAKE_G=/tmp/keep/take_yt_v3_g.wav" >> $GITHUB_ENV
+          ls -la /tmp/keep
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core libraqm0
+          pip install requests pypdf pillow numpy scipy edge-tts playwright==1.47.0 faster-whisper
+          python -m playwright install --with-deps chromium
+      - name: Banao (awaaz + animation + sound)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_TTS_KEYS: ${{ secrets.GEMINI_API_KEY3 }},${{ secrets.GEMINI_API_KEY4 }},${{ secrets.GEMINI_API_KEY }}
+          WHISPER_MODEL: medium
+          DEEP_TAKE_SAVE: /tmp/keep/take_yt_v3.wav
+          DEEP_TAKE_SAVE_G: /tmp/keep/take_yt_v3_g.wav
+        run: |
+          [ "$MODE" = "hook" ] && export HOOK=1
+          python ads/yt_v3/make_ad.py /tmp/out
+          ls -la /tmp/out
+      - name: Save (core branch yt-ad-v3)
+        if: always()
+        run: |
+          cp /tmp/out/*.mp4 /tmp/out/cues.json /tmp/keep/ 2>/dev/null || true
+          ls -la /tmp/keep
+          cd /tmp/keep && git init -q && git checkout -q -b fb-ad
+          git config user.name "github-actions[bot]"; git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "yt ad v3 $MODE (run ${{ github.run_id }})" || exit 0
+          git push -f "https://x-access-token:${{ secrets.CORE_TOKEN }}@github.com/r40706876-stack/postal-wala-core.git" fb-ad:yt-ad-v3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: postal-edge-yt-ad-v3-${{ env.MODE }}
+          path: /tmp/out/*.mp4
+          retention-days: 14
