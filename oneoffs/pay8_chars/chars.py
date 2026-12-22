@@ -6,10 +6,23 @@ from gfx import *
 from gfx import eye, mouth
 from people2d import amma_head2, amma_body, _face, AM_SK
 import cairocffi as cairo
+import gfx, people2d
+# ── गोलू/भैया वाली शैली: पतली लाइन, सपाट रंग, छोटा सिर ──
+_ST, _LIN, _RAD = gfx.stroke, gfx.lin, gfx.rad
+def _st(c, col, w, a=1): _ST(c, col, w * .62, a)
+def _flat(stops):
+    cs = [gfx.rgb(s[1]) for s in stops]; av = "#%02x%02x%02x" % tuple(int(255 * sum(x[i] for x in cs) / len(cs)) for i in range(3))
+    return [(o, gfx.mix(col, av, .72), a) for o, col, a in stops]
+def _lin(x0, y0, x1, y1, stops): return _LIN(x0, y0, x1, y1, _flat(stops))
+def _rad(cx, cy, r0, r1, stops, cx1=None, cy1=None): return _RAD(cx, cy, r0, r1, _flat(stops), cx1, cy1)
+for m in (gfx, people2d): m.stroke, m.lin, m.rad = _st, _lin, _rad
+stroke, lin, rad = _st, _lin, _rad
+def small_head(c, fn, e, k=.85):
+    c.save(); c.translate(171, 238); c.scale(k, k); c.translate(-171, -238); fn(c, e); c.restore()
 OUT = sys.argv[1] if len(sys.argv) > 1 else 'out'
 os.makedirs(OUT, exist_ok=True)
-RM_SK, RM_HI, RM_SH = "#E0A472", "#F0C29A", "#BE7C50"
-KH1, KH2 = "#C8A86A", "#A8884C"
+RM_SK, RM_HI, RM_SH = "#EBB07E", "#F5C79C", "#CF9060"
+KH1, KH2 = "#CDB27A", "#B39860"
 
 def laddoo(c, x, y, r=11):
     ell(c, x, y, r, r); c.set_source(rad(x - 3, y - 3, 1, r, [(0, "#FFD36A", 1), (1, "#E59A22", 1)])); c.fill_preserve(); stroke(c, INK, 2)
@@ -67,14 +80,14 @@ SM = E(smile=.85, lower=.5, blush=.6, lid=.2); LA = E(closed=1, smile=1, open=.7
 NT = E(smile=.25); GIVE_R = [(235, 259), (262, 290), (300, 296)]; GIVE_L = [(105, 259), (78, 290), (40, 296)]
 FEED_L = [(105, 259), (70, 236), (44, 196)]
 # अम्मा
-render('am_smile', lambda c: (amma_body(c), amma_head2(c, SM)))
-render('am_proud', lambda c: (amma_body(c), amma_head2(c, LA)))
-render('am_feed', lambda c: (amma_body(c, arms=(FEED_L, [(235, 259), (250, 312), (208, 352)])), amma_head2(c, E(smile=.95, lower=.6, blush=.8, lid=.25, turn=-.3)), laddoo(c, 44, 186, 12)))
+render('am_smile', lambda c: (amma_body(c), small_head(c, amma_head2, SM)))
+render('am_proud', lambda c: (amma_body(c), small_head(c, amma_head2, LA)))
+render('am_feed', lambda c: (amma_body(c, arms=(FEED_L, [(235, 259), (250, 312), (208, 352)])), small_head(c, amma_head2, E(smile=.95, lower=.6, blush=.8, lid=.25, turn=-.3)), laddoo(c, 44, 186, 12)))
 # रमेश
-render('rm_give', lambda c: (ramesh_body(c, arms=(GIVE_L, [(235, 259), (250, 312), (212, 352)]), box=(34, 282)), ramesh_head(c, E(smile=.9, lower=.5, blush=.5, turn=-.25))))
-render('rm_laugh', lambda c: (ramesh_body(c), ramesh_head(c, LA)))
-render('rm_smile', lambda c: (ramesh_body(c), ramesh_head(c, SM)))
-render('rm_work', lambda c: (ramesh_body(c, arms=([(105, 259), (110, 310), (150, 330)], [(235, 259), (230, 310), (190, 330)])), ramesh_head(c, NT)))
+render('rm_give', lambda c: (ramesh_body(c, arms=(GIVE_L, [(235, 259), (250, 312), (212, 352)]), box=(34, 282)), small_head(c, ramesh_head, E(smile=.9, lower=.5, blush=.5, turn=-.25))))
+render('rm_laugh', lambda c: (ramesh_body(c), small_head(c, ramesh_head, LA)))
+render('rm_smile', lambda c: (ramesh_body(c), small_head(c, ramesh_head, SM)))
+render('rm_work', lambda c: (ramesh_body(c, arms=([(105, 259), (110, 310), (150, 330)], [(235, 259), (230, 310), (190, 330)])), small_head(c, ramesh_head, NT)))
 # डेमो शीट
 import glob
 from PIL import Image
