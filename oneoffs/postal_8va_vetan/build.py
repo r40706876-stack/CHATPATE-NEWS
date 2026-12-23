@@ -160,7 +160,7 @@ def main():
     if a.clip:
         raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", str(CLIP_LEN), "-i", a.clip, "-vn", "-ac", "1",
                               "-ar", str(RATE), "-f", "f32le", "-"], capture_output=True).stdout
-        if raw: clip_audio = (P["ev"]["clipT"], np.frombuffer(raw, dtype="<f4") * 1.0)
+        if raw: clip_audio = (P["ev"]["clipT"], np.frombuffer(raw, dtype="<f4") * 1.55)
     pcm = (mix(total, audio + ([clip_audio] if clip_audio else []), P["sfx"]) * 32767).astype("<i2")
     wav = out / "mix.wav"
     with wave.open(str(wav), "wb") as wf:
