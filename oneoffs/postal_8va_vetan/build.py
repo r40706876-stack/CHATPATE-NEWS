@@ -10,7 +10,7 @@ FOOT_Y = 742            # dono ke pair screen par (subtitle 752 se shuru)
 GX, BX = 160, 352       # Golu / Bhaiya ka beech; Bhaiya ka daayan kinara < 470 (Instagram icons 485 se)
 GW, BW = 220, 232
 
-CLIP_LEN, END_LEN = 9.0, 2.0   # Clause 32 ki asli class (ट्रिक) + aakhri card
+CLIP_LEN, END_LEN = 11.7, 2.0   # Clause 32 ki asli class (ट्रिक) + aakhri card
 
 def plan(lines, total):
     s = lambda k: S(lines, k); e = lambda k: E(lines, k); d = lambda k: Dd(lines, k)
@@ -24,7 +24,7 @@ def plan(lines, total):
         isbaar=s("isbaar"), committee=s("committee"), banitak=w("committee", "बनी", 0, .7),
         faisla=s("faisla"), intzaar=w("faisla", "इंतज़ार", 0, .3), mts=w("faisla", "MTS-पोस्टमैन", 0, .55), seedhe=w("faisla", "सीधे", 0, .75),
         cta=s("cta"), ready=w("cta", "READY…", 0, .3), dm=w("cta", "DM", 0, .9),
-        course=s("course"), clipT=clipT, endT=clipT + CLIP_LEN,
+        course=s("course"), clipT=clipT, endT=clipT + CLIP_LEN, cross=clipT + 3.5, sahi=clipT + 4.3, trick=clipT + 6.4,
     )
     bgs = [[0, "ghar", "cut"], [s("aayog") - .05, "dak_bhawan", "slide"], [s("pichli") - .05, "track", "slide"],
            [s("isbaar") - .05, "committee", "slide"], [s("faisla") - .05, "study", "slide"], [s("cta") - .05, "verandah", "slide"]]
@@ -143,7 +143,9 @@ def main():
     clip_frames = 0
     if a.clip:
         cd = out / "clip"; shutil.rmtree(cd, True); cd.mkdir()
-        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(a.clip_start), "-t", str(CLIP_LEN), "-i", a.clip, "-vf", "fps=15,scale=-2:580",
+        lead = P["ev"]["clipT"] - P["ev"]["course"]   # बोलते समय भी क्लास चलती दिखे (बिना आवाज़)
+        subprocess.run(["ffmpeg", "-v", "error", "-ss", str(max(0, a.clip_start - lead)), "-t", str(CLIP_LEN + lead), "-i", a.clip,
+                        "-vf", "fps=15,crop=iw*0.70:ih*0.76:iw*0.03:ih*0.19,scale=-2:660",
                         "-q:v", "3", str(cd / "%04d.jpg")], check=True)
         fs = sorted(cd.glob("*.jpg"))
         for i, f in enumerate(fs): f.rename(cd / f"{i:04d}.jpg")

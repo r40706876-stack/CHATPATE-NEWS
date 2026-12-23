@@ -72,16 +72,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: Postal_8va_Voices, path: /tmp/mc-voice/, if-no-files-found: warn}
-      - name: Clause 32 class ki trick (asli course video)
+      - name: Clause 30 class ka live scene + trick (asli course video)
         working-directory: core
         run: |
-          C32=9df09734dc6950626758197d3ab5dd139a8806c6
-          git fetch -q --depth=1 origin $C32
-          git show $C32:clause32_premium.mp4 > /tmp/class.mp4
+          C30=a1c42dc412ef4d306fb34444c6f220e4fba5d98a
+          git fetch -q --depth=1 origin $C30
+          git show $C30:clause30_premium.mp4 > /tmp/class.mp4
       - name: Animation + camera + SFX + awaaz -> final reel
         run: |
           cd production/oneoffs/postal_8va_vetan
-          python -u build.py --core "$GITHUB_WORKSPACE/core" --out /tmp/mc-out --bgdir /tmp/bg --voices /tmp/mc-voice --clip /tmp/class.mp4 --clip-start 291.35
+          python -u build.py --core "$GITHUB_WORKSPACE/core" --out /tmp/mc-out --bgdir /tmp/bg --voices /tmp/mc-voice --clip /tmp/class.mp4 --clip-start 97.9
           ffmpeg -v error -y -i /tmp/mc-out/GDS_8va_Vetan_Aayog.mp4 -vf "fps=1,scale=216:384,tile=8x6" -frames:v 1 /tmp/mc-out/contact.jpg
       - name: Video branch par (preview/postal-8va-vetan-out)
         run: |
