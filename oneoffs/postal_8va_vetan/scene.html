@@ -83,18 +83,20 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
 /* course */
 #course{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 30%,#1d2c55,#0c1430 70%)}
 #course .chipc{position:absolute;top:100px;left:0;right:0;margin:auto;width:max-content;font:900 15px/1 Deva,sans-serif;color:#5a2a05;background:#ffe38a;border-radius:10px;padding:8px 12px 6px}
-#clip{position:absolute;left:12px;right:12px;top:140px;height:292px;border-radius:16px;overflow:hidden;background:#0d1727;border:3px solid #ffe38a;box-shadow:0 18px 40px #000d}
+#clip{position:absolute;left:4px;right:4px;top:150px;height:300px;border-radius:16px;overflow:hidden;background:#0d1727;border:3px solid #ffe38a;box-shadow:0 18px 40px #000d}
 #clip img{position:absolute;left:50%;top:0;height:100%;transform:translateX(-50%)}
 #clip .play{position:absolute;inset:0;display:grid;place-items:center;background:#0006;font:900 64px/1 sans-serif;color:#fff}
 #bh2{position:absolute;width:250px;left:-14px;top:560px}
-#qq{position:absolute;left:12px;right:12px;top:446px;border-radius:14px;background:#fff8ec;padding:10px 12px 10px;box-shadow:0 10px 22px #000b;opacity:0}
+#tk{position:absolute;left:24px;right:24px;top:620px;border-radius:16px;background:linear-gradient(#1f7a3f,#155c2e);color:#fff;text-align:center;padding:12px 10px 10px;font:900 27px/1.2 Deva,sans-serif;box-shadow:0 0 0 3px #ffe38a,0 10px 24px #000b;opacity:0}
+#tk small{display:block;font:800 15px/1 Deva,sans-serif;color:#ffe38a;margin-bottom:6px}
+#qq{position:absolute;left:12px;right:12px;top:466px;border-radius:14px;background:#fff8ec;padding:10px 12px 10px;box-shadow:0 10px 22px #000b;opacity:0}
 #qq .k{font:900 15px/1.2 Deva,sans-serif;color:#8a5a2b}
 #qq .q{font:900 20px/1.25 Deva,sans-serif;color:#1d2c55;margin:3px 0 8px}
 #qq .op{display:flex;flex-wrap:wrap;gap:6px}
 #qq .op span{border-radius:9px;padding:6px 9px 4px;font:900 16px/1 Deva,sans-serif;background:#eef2f7;color:#2b1a12;border:2px solid #d5dbe3}
 #qq .op span.x{text-decoration:line-through;text-decoration-color:#d32b22;text-decoration-thickness:3px;color:#9aa3ad}
 #qq .op span.y{background:#e1f7e7;border-color:#2f9e57;color:#1f7a3f;box-shadow:0 0 16px #6fe39a}
-#course .demo{position:absolute;left:40px;right:40px;top:610px;border-radius:16px;background:#ffe38a;padding:12px 10px;text-align:center;font:900 30px/1 "Noto Sans",FreeSans,sans-serif;color:#5a2a05;box-shadow:0 10px 22px #000b;transform:scale(0)}
+#course .demo{position:absolute;left:40px;right:40px;top:620px;border-radius:16px;background:#ffe38a;padding:12px 10px;text-align:center;font:900 30px/1 "Noto Sans",FreeSans,sans-serif;color:#5a2a05;box-shadow:0 10px 22px #000b;transform:scale(0)}
 #course .demo small{display:block;font:800 13px/1.2 Deva,sans-serif;color:#7a1b18;margin-bottom:5px}
 #flash{position:absolute;inset:0;background:#fff;opacity:0}
 #leak{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:screen;opacity:.42;
@@ -137,6 +139,7 @@ body{font-family:Deva,"Noto Sans Devanagari","Noto Sans",FreeSans,sans-serif;col
   <div id="clip"><img id="clipimg"><div class="play" id="play">▶</div></div><img class="pup" id="bh2">
   <div id="qq"><div class="k">मध्य प्रदेश 2020 का पेपर</div><div class="q">पोस्टिंग का प्रमाण पत्र किसके लिए मिल सकता है?</div>
    <div class="op"><span id="o0">पोस्टकार्ड</span><span id="o1">स्पीड पोस्ट</span><span id="o2">रजिस्टर्ड पत्र</span><span id="o3">रजिस्टर्ड बुक पोस्ट</span></div></div>
+  <div id="tk"><small>ट्रिक याद रखो 🧠</small>रसीद नहीं ➜ सर्टिफ़िकेट ✅</div>
   <div class="demo"><small>हर नियम ऐसी ट्रिक और चित्रों से 👇</small>postaledge.in</div></div>
  <div id="topbar"><span>POSTAL EDGE</span><b>postaledge.in</b></div>
  <div id="sub"><div class="who" id="who">गोलू</div><div class="t" id="subt"></div></div>
@@ -192,7 +195,7 @@ window.seek=function(tt){T=t=tt;
  $('maa').style.filter=`blur(${t>V.badhegi?1.2:0}px) grayscale(${t>V.badhegi?.6:0})`;
  // ---- AAYOG (डाक भवन)
  card('ay',S('aayog')+.15,S('pichli')-.05,0,-24);
- const a1=pop(t,V.pakke-.15,.35),a2=pop(t,V.alag-.2,.35); vis('ay1',t<V.pakke-.15?0:Math.min(1,a1),1,(1-Math.min(1,a1))*-30); vis('ay2',t<V.alag-.2?0:Math.min(1,a2),1+.05*Math.max(0,Math.sin((t-V.alag)*9))*(t<V.alag+.6),(1-Math.min(1,a2))*-30);
+ const a1=pop(t,V.pakke-.15,.35),a2=pop(t,V.gds-.15,.35); vis('ay1',t<V.pakke-.15?0:Math.min(1,a1),1,(1-Math.min(1,a1))*-30); vis('ay2',t<V.gds-.15?0:Math.min(1,a2),1+.05*Math.max(0,Math.sin((t-V.alag)*9))*(t<V.alag+.6),(1-Math.min(1,a2))*-30);
  // ---- PICHLI: daud 2016 vs 2018
  const rc=pop(t,S('pichli')+.15,.35),rco=1-ramp(t,S('isbaar')-.3,S('isbaar')-.05); vis('race',t<S('pichli')+.15?0:Math.min(1,rc)*rco,.85+.15*Math.min(1,rc));
  const LW=470; const ua=cl((t-S('pichli')-.3)/Math.max(.4,V.y2016-S('pichli')-.2)), ub=cl((t-S('pichli')-.3)/Math.max(.6,V.y2018-S('pichli')+.2));
@@ -217,7 +220,8 @@ window.seek=function(tt){T=t=tt;
  const cso=ramp(t,V.course-.12,V.course+.06); $('course').style.opacity=cso;
  if(D.clipFrames){const i=Math.min(D.clipFrames-1,Math.max(0,Math.floor((t-V.clipT)*15)));setImg($('clipimg'),'clip/'+String(i).padStart(4,'0')+'.jpg')}
  $('play').style.opacity=1-ramp(t,V.clipT-.15,V.clipT+.05);
- setImg($('bh2'),'bhaiya/'+String(fi).padStart(4,'0')+'.png'); const b2=eo((t-V.course-.1)/.4),b2o=ramp(t,V.clipT,V.clipT+.4); $('bh2').style.transform=`translateY(${(1-b2)*260+b2o*300}px) scaleX(-1)`;
+ setImg($('bh2'),'bhaiya/'+String(fi).padStart(4,'0')+'.png'); const b2=eo((t-V.course-.1)/.4),b2o=ramp(t,V.clipT,V.clipT+.4); $('bh2').style.transform=`translateY(${(1-b2)*260+b2o*420}px) scaleX(-1)`; $('bh2').style.opacity=1-b2o;
+ const tk=pop(t,V.clipT+7.3,.4); vis('tk',t<V.clipT+7.3?0:Math.min(1,tk)*(1-ramp(t,V.endT-.1,V.endT+.1)),.7+.3*Math.min(1.05,tk));
  const qo=pop(t,V.clipT+.2,.4); vis('qq',t<V.clipT+.2?0:Math.min(1,qo),.85+.15*Math.min(1,qo));
  ['o1','o2','o3'].forEach((id,k)=>$(id).className=t>V.clipT+4.3+k*.15?'x':'');
  $('o0').className=t>V.clipT+7.5?'y':'';

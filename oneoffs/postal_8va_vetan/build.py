@@ -10,7 +10,7 @@ FOOT_Y = 742            # dono ke pair screen par (subtitle 752 se shuru)
 GX, BX = 160, 352       # Golu / Bhaiya ka beech; Bhaiya ka daayan kinara < 470 (Instagram icons 485 se)
 GW, BW = 220, 232
 
-CLIP_LEN, END_LEN = 9.9, 1.9   # Clause 32 ki asli class (ट्रिक) + aakhri card
+CLIP_LEN, END_LEN = 9.0, 2.0   # Clause 32 ki asli class (ट्रिक) + aakhri card
 
 def plan(lines, total):
     s = lambda k: S(lines, k); e = lambda k: E(lines, k); d = lambda k: Dd(lines, k)
@@ -19,7 +19,7 @@ def plan(lines, total):
     ev = dict(
         news=0.05, freeze=1.18, hook=s("hook"), khabar=w("hook", "ख़बर", 0, .4), nahi=w("hook", "नहीं", 0, .85),
         ghar=s("ghar"), badhegi=w("ghar", "बढ़ेगी।", 0, .9),
-        aayog=s("aayog"), pakke=w("aayog", "पक्के", 0, .35), alag=w("aayog", "अलग", 0, .75),
+        aayog=s("aayog"), pakke=w("aayog", "पक्के", 0, .35), alag=w("aayog", "अलग", 0, .75), gds=w("aayog", "GDS", 0, .55),
         pichli=s("pichli"), y2016=w("pichli", "2016", 0, .35), y2018=w("pichli", "2018", 0, .65), dhai=w("pichli", "ढाई", 0, .85),
         isbaar=s("isbaar"), committee=s("committee"), banitak=w("committee", "बनी", 0, .7),
         faisla=s("faisla"), intzaar=w("faisla", "इंतज़ार", 0, .3), mts=w("faisla", "MTS-पोस्टमैन", 0, .55), seedhe=w("faisla", "सीधे", 0, .75),
