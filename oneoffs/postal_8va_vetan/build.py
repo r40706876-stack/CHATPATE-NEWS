@@ -17,7 +17,7 @@ def plan(lines, total):
     w = lambda lid, nd, n=0, f=.5: wt(lines, lid, nd, n, f)
     clipT = e("course") + .2
     ev = dict(
-        news=0.05, freeze=1.18, hook=s("hook"), khabar=w("hook", "ख़बर", 0, .4), nahi=w("hook", "नहीं", 0, .85),
+        news=0.05, freeze=0.85, hook=s("hook"), khabar=w("hook", "ख़बर", 0, .4), nahi=w("hook", "नहीं", 0, .85),
         ghar=s("ghar"), badhegi=w("ghar", "बढ़ेगी।", 0, .9),
         aayog=s("aayog"), pakke=w("aayog", "पक्के", 0, .35), alag=w("aayog", "अलग", 0, .75), gds=w("aayog", "GDS", 0, .55),
         pichli=s("pichli"), y2016=w("pichli", "2016", 0, .35), y2018=w("pichli", "2018", 0, .65), dhai=w("pichli", "ढाई", 0, .85),
@@ -71,7 +71,7 @@ def direction(lines, P, t):
     air = 0.0
     if t < ev["freeze"]:   # ख़बर देखकर ख़ुशी से उछलता गोलू
         gm, gg, gs = "happy", "raise", 1.0
-        u = (t - .2) / .7; air = math.sin(math.pi * u) if 0 <= u <= 1 else 0
+        u = (t - .3) / .9; air = math.sin(math.pi * u) if 0 <= u <= 1 else 0
     elif cur == "hook":
         gm, gg, gs = "surprise", ("raise" if t < ev["hook"] + .2 else "open"), .8
         bm, bg, bs = "concern", "stop", .9
