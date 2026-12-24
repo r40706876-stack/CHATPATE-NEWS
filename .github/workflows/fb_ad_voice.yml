@@ -1,0 +1,60 @@
+name: Postal Edge FB ad - awaaz (locked Golu + Bhaiya)
+on:
+  push:
+    branches: ['preview/fb-ad-voice']
+    paths: ['.github/workflows/fb_ad_voice.yml', 'oneoffs/fb_ad_voice/**']
+permissions:
+  contents: write
+concurrency:
+  group: fb-ad-voice
+  cancel-in-progress: true
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with: {path: production}
+      - uses: actions/checkout@v4
+        with: {ref: preview/postal-recruitment-draft-20261120, path: reference2, persist-credentials: false, sparse-checkout: oneoffs/postal_recruitment_two_voices}
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          path: core
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - name: Tools
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.list || true; sudo apt-get update -qq || true
+          which ffmpeg || sudo apt-get install -y -qq --no-install-recommends ffmpeg
+          python -m pip install -q pillow numpy scipy requests
+      - name: Golu + Bhaiya approved awaaz - poori script
+        working-directory: core
+        env:
+          POSTAL_KEY_1: ${{ secrets.GEMINI_API_KEY }}
+          POSTAL_KEY_2: ${{ secrets.GEMINI_API_KEY2 }}
+          POSTAL_KEY_3: ${{ secrets.GEMINI_API_KEY3 }}
+          POSTAL_KEY_4: ${{ secrets.GEMINI_API_KEY4 }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          DEEP_FAST_QUOTA_FAIL: '1'
+        run: |
+          python - <<'PY'
+          import json; c=json.load(open('brand_config.json'))['character_voices']
+          assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
+          PY
+          ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
+          for role in golu bhaiya; do
+            ok=0
+            for i in 1 2 3 4 5 6; do
+              if python -u ../production/oneoffs/fb_ad_voice/record.py "$ref" $role /tmp/v; then ok=1; break; fi
+              echo "Gemini busy (503) - $role, try $i, 90s ruk kar dobara"; sleep 90
+            done
+            [ $ok = 1 ] || exit 1
+          done
+      - name: Awaaz branch par (preview/fb-ad-voice-out)
+        run: |
+          mkdir -p /tmp/pub && cp /tmp/v/*.wav /tmp/v/lines.json /tmp/pub/
+          cd /tmp/pub && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=postal-bot -c user.email=bot@postaledge.in commit -qm "fb ad voice (run ${{ github.run_id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" out:preview/fb-ad-voice-out
