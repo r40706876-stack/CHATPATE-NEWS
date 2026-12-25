@@ -111,7 +111,7 @@ jobs:
     needs: part
     if: ${{ !cancelled() && needs.part.result == 'success' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -125,7 +125,9 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y --no-install-recommends ffmpeg
           mkdir -p /tmp/parts
           for p in a b c d; do git fetch -q --depth=1 origin premium-jp25$p-yt-v2 && git archive FETCH_HEAD | tar -x -C /tmp/parts; done
-          python3 deep/premium/papers/join.py /tmp/parts /tmp/jharkhand_2025_mts_poora_paper.mp4 jp25
+          pip install -q numpy opencv-python-headless
+          python3 deep/premium/papers/join.py /tmp/parts /tmp/joda.mp4 jp25
+          python3 deep/premium/papers/tight.py /tmp/joda.mp4 /tmp/parts /tmp/jharkhand_2025_mts_poora_paper.mp4 jp25   # sirf faltu rukaav hatao
           ls -la /tmp/*.mp4; cat /tmp/*_chapters.txt
           R=r40706876-stack/postal-wala-core
           gh release view paper-jp25 -R $R >/dev/null 2>&1 || gh release create paper-jp25 -R $R -t "Jharkhand 2025 MTS poora paper video" -n "Ek hi video, 50 sawal"
