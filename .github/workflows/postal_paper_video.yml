@@ -1,8 +1,8 @@
 name: Postal poora paper video (ek hi YouTube video)
 
 # 2026-12-25: 50 sawal ki video 4 bhaag me saath-saath banti hai (awaaz wahi pakki Golu/Bhaiya), phir bina dobara encode kiye EK video me judti hai.
-# Awaaz branch premium-jh25X-yt-v2 me bachti hai: dobara chalane par Gemini call nahi (script na badli ho to).
-# Poori video: core repo Release "paper-jh25". Sirf ek bhaag dobara: parts me us bhaag ka akshar.
+# Awaaz branch premium-jp25X-yt-v2 me bachti hai: dobara chalane par Gemini call nahi (script na badli ho to).
+# Poori video: core repo Release "paper-jp25". Sirf ek bhaag dobara: parts me us bhaag ka akshar.
 on:
   workflow_dispatch:
     inputs:
@@ -41,7 +41,7 @@ jobs:
           ref: main
       - name: Clause + purani awaaz
         run: |
-          N="jh25${{ matrix.p }}"
+          N="jp25${{ matrix.p }}"
           echo "N=$N" >> $GITHUB_ENV
           mkdir -p demo_out/deep /tmp/keep
           BR="premium-$N"; [ "$LAND" = "1" ] && BR="premium-$N-yt"; BR="$BR$BR_SUFFIX"; echo "BR=$BR" >> $GITHUB_ENV
@@ -124,9 +124,31 @@ jobs:
         run: |
           sudo apt-get update -qq; sudo apt-get install -y --no-install-recommends ffmpeg
           mkdir -p /tmp/parts
-          for p in a b c d; do git fetch -q --depth=1 origin premium-jh25$p-yt-v2 && git archive FETCH_HEAD | tar -x -C /tmp/parts; done
-          python3 deep/premium/papers/join.py /tmp/parts /tmp/jharkhand_2025_mts_poora_paper.mp4
+          for p in a b c d; do git fetch -q --depth=1 origin premium-jp25$p-yt-v2 && git archive FETCH_HEAD | tar -x -C /tmp/parts; done
+          python3 deep/premium/papers/join.py /tmp/parts /tmp/jharkhand_2025_mts_poora_paper.mp4 jp25
           ls -la /tmp/*.mp4; cat /tmp/*_chapters.txt
           R=r40706876-stack/postal-wala-core
-          gh release view paper-jh25 -R $R >/dev/null 2>&1 || gh release create paper-jh25 -R $R -t "Jharkhand 2025 MTS poora paper video" -n "Ek hi video, 50 sawal"
-          gh release upload paper-jh25 /tmp/jharkhand_2025_mts_poora_paper.mp4 /tmp/jharkhand_2025_mts_poora_paper_chapters.txt --clobber -R $R
+          gh release view paper-jp25 -R $R >/dev/null 2>&1 || gh release create paper-jp25 -R $R -t "Jharkhand 2025 MTS poora paper video" -n "Ek hi video, 50 sawal"
+          gh release upload paper-jp25 /tmp/jharkhand_2025_mts_poora_paper.mp4 /tmp/jharkhand_2025_mts_poora_paper_chapters.txt --clobber -R $R
+
+  suno:
+    needs: part
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        p: ${{ fromJSON(inputs.parts || '["a","b","c","d"]') }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: r40706876-stack/postal-wala-core
+          token: ${{ secrets.CORE_TOKEN }}
+          ref: main
+      - name: Har line suno (Gemini nahi)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends ffmpeg >/dev/null
+          pip install -q numpy faster-whisper
+          N="jp25${{ matrix.p }}"; git fetch -q --depth=1 origin "premium-$N-yt-v2"; mkdir -p /tmp/o; git archive FETCH_HEAD | tar -x -C /tmp/o
+          python deep/premium/papers/suno.py $N /tmp/o
