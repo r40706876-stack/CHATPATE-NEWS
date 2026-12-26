@@ -1,0 +1,18 @@
+name: Thumbnail chitra (muft FLUX)
+on:
+  workflow_dispatch:
+  push:
+    paths: [tools/thumb_prompts.json]
+jobs:
+  banao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY2: ${{ secrets.GEMINI_API_KEY2 }}
+          GEMINI_API_KEY3: ${{ secrets.GEMINI_API_KEY3 }}
+        run: python3 tools/thumb_img.py tools/thumb_prompts.json out
+      - uses: actions/upload-artifact@v4
+        with: {name: thumb, path: out, retention-days: 5}

@@ -1,0 +1,29 @@
+{
+ "go3d": {
+  "p": "close-up of a young Indian man, 22, spiky black hair, round black glasses, light blue checked shirt, red shoulder bag strap, extremely shocked, mouth wide open, eyes wide, both hands on his head, holding nothing, plain dark navy background, high quality 3D animated feature film character render, expressive big eyes, detailed skin and fabric, dramatic cinematic rim lighting, vivid saturated colors, sharp focus, no text, no letters, no logo, no watermark",
+  "w": 1024,
+  "h": 1024,
+  "seeds": [
+   11,
+   12
+  ]
+ },
+ "bh3d": {
+  "p": "waist-up of a friendly Indian village postman, around 40, thick black moustache, khaki uniform shirt, khaki peaked cap with dark red band, brown leather satchel strap across chest, big confident smile, pointing his index finger to the left side of the frame, plain dark navy background, high quality 3D animated feature film character render, expressive big eyes, detailed skin and fabric, dramatic cinematic rim lighting, vivid saturated colors, sharp focus, no text, no letters, no logo, no watermark",
+  "w": 1024,
+  "h": 1024,
+  "seeds": [
+   21,
+   22
+  ]
+ },
+ "duo3d": {
+  "p": "two characters side by side: on the left a young Indian man, 22, spiky black hair, round black glasses, light blue checked shirt, red shoulder bag strap, extremely shocked with mouth wide open and hands on his head; on the right a friendly Indian village postman, around 40, thick black moustache, khaki uniform shirt, khaki peaked cap with dark red band, brown leather satchel strap across chest, smiling and holding up a glowing sheet of paper; dark red and gold background with light rays, high quality 3D animated feature film character render, expressive big eyes, detailed skin and fabric, dramatic cinematic rim lighting, vivid saturated colors, sharp focus, no text, no letters, no logo, no watermark",
+  "w": 1280,
+  "h": 720,
+  "seeds": [
+   31,
+   32
+  ]
+ }
+}
