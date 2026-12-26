@@ -12,8 +12,3 @@ for n, x in P.items():
             except Exception as e: print("X", n, sd, repr(e)[:120]); time.sleep(12)
         time.sleep(4)
 
-# ek-ek chitra Gemini image model se bhi aazmao (free quota ho to)
-import sys as _s; _s.path.insert(0, "."); from pathlib import Path
-os.environ.setdefault("GEMINI_IMAGE_MODELS", "gemini-2.5-flash-image,gemini-3.1-flash-image-preview")
-import scene_images as SI
-for n, x in P.items(): print("gemini", n, SI._gemini(x["p"] + (". Wide 16:9 frame" if x["w"] > x["h"] else ". Square frame"), Path(f"{O}/g_{n}.png")))
