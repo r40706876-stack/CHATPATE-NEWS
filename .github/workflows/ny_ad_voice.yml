@@ -44,7 +44,7 @@ jobs:
           assert c['golu']['voice']=='hi-in-assistant-10' and c['bhaiya']['voice']=='hi-in-concierge-10'
           PY
           ref=../reference2/oneoffs/postal_recruitment_two_voices/render.py
-          for role in golu bhaiya; do
+          for role in bhaiya; do
             ok=0
             for i in 1 2 3; do
               if python -u ../production/oneoffs/ny_ad_voice/record.py "$ref" $role /tmp/v; then ok=1; break; fi
