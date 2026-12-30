@@ -1,0 +1,14 @@
+name: naya saal stock footage
+on: {push: {branches: [naya-saal-stock]}}
+permissions: {contents: write}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null; python3 fetch.py
+        env: {PIXABAY_API_KEY: "${{ secrets.PIXABAY_API_KEY }}"}
+      - run: |
+          cd out && git init -q && git checkout -q -b x && git add . && git -c user.name=bot -c user.email=bot@x commit -qm stock
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" x:naya-saal-stock-out
